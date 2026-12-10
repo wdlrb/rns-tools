@@ -168,7 +168,7 @@ footer{color:var(--faint);font-size:13px}
 <body>
 <header class="band"><div class="wrap">
 <h1 id="title">Spellsword tier list</h1>
-<p class="sub" id="lede">Spellsword chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on 20,500 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
+<p class="sub" id="lede">Spellsword chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on 40,000 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
     <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button>
@@ -218,11 +218,11 @@ footer{color:var(--faint);font-size:13px}
 <section class="band"><div class="wrap">
   <h2>How it was measured</h2>
   <div class="notes">
-    <p><b>Search labels.</b> At each labelled decision, every option was tried in the same 16 to 64 imagined futures that match only what had been revealed; the trained actor played three events on and its critic scored the result (the last chest is scored by the fight simulator). An item's value is its estimate minus the average of the items offered with it, averaged over every chest that offered it (<span id="offers">106 to 265</span> offers each).</p>
+    <p><b>Search labels.</b> At each labelled decision, every option was tried in the same 16 to 64 imagined futures that match only what had been revealed; the trained actor played three events on and its critic scored the result (the last chest is scored by the fight simulator). An item's value is its estimate minus the average of the items offered with it, averaged over every chest that offered it (<span id="offers">187 to 499</span> offers each).</p>
     <p><b>What it covers.</b> Final-build DPS in the modelled fight: luck 0, crits off, tuned rotation, typical gold and XP. Not survival, dodging, team roles or clear rate. The decisions come from runs played the way the trained network plays them, so a build-dependent item is judged in the builds that network reaches.</p>
     <p><b>Reading the tiers.</b> Values depend on the build and what else is offered: a C item can be the right pick in the right build, and an F item is rarely worth taking over an average alternative. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds (wide means synergy-dependent).</p>
   </div>
-  <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over the 2026-12-09 v6 search labels (engine at main 3704822; the Spellsword rule changes since then, Magicked Fleche and stock resets, are not in these numbers).</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.</p></footer>
+  <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.</p></footer>
 </div></section>
 
 <script>
@@ -244,13 +244,13 @@ const $ = id => document.getElementById(id);
 const CLS = {
   spellsword: {
     name: 'Spellsword', file: 'tiers.json',
-    src: 'Data: seeds/tier-list.js over the 2026-12-09 v6 search labels (engine at main 3704822; the Spellsword rule changes since then, Magicked Fleche and stock resets, are not in these numbers, nor is Tranquility lasting 3 s, which makes Clay Rabbit and Jade Staff worth less than shown).' },
+    src: 'Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).' },
   ancient: {
     name: 'Ancient', file: 'tiers-ancient.json',
     src: 'Data: seeds/tier-list.js over the Ancient v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 4a3fcb8, post-Tranquility 3 s, Hexed Blindfold fix and codebase audit — the labels the promoted Ancient v2 policy was trained on).' },
   defender: {
     name: 'Defender', file: 'tiers-defender.json',
-    src: 'Data: seeds/tier-list.js over the Defender 2026-12-10 search labels, rounds 1 and 2 (engine at ca1c1f2, which includes Tranquility lasting 3 s but predates the charge-stacking fix: 9 of 1,296 gem sets moved by more than 1%).' },
+    src: 'Data: seeds/tier-list.js over the Defender v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-loot-rotation fixes, and post-Phalanx single-invuln fix 4fefe6e, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Defender v2 policy was trained on).' },
   druid: {
     name: 'Druid', file: 'tiers-druid.json',
     src: 'Data: seeds/tier-list.js over the Druid 2026-12-09 search labels, rounds 1 and 2 (engine at 4052045, which includes Tranquility lasting 3 s but predates the charge-stacking fix and the sFb/sTrig Druid loot rotation fixes, so Primary-blocking and timed Secondary-trigger items like Firststrike Bracelet, Sand Shovel, Unsacred Pendant and Vega Spear are undervalued).' },
