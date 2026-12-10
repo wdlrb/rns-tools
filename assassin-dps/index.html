@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assassin Gem DPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful fan tool: playful game lettering, exact numbers, every rule stated.
+   IDEA: the Assassin's loadout screen: four ability sockets, a gem in each, and the fight log it produces.
+   PICTURE: the live DPS beside the sockets, then a 24-second lane timeline of the simulated rotation with Vanish windows.
+   COLOUR and TYPE: moonlit-kingdom night indigo, moon-cream ink, the five gem colours as the only accents; Pixelify Sans + Atkinson Hyperlegible.
+   LAYOUT: sockets left, result right; timeline full width; rankings; then the rules and the wiki numbers. */
+:root{color-scheme:dark;--bg:#16112a;--bg2:#1f1838;--card:#261d45;--line:#3b2f63;--ink:#f4efe3;--mute:#b9b0d4;--faint:#8b80ad;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--moon:#f6dd9c;
+--cP:#f6dd9c;--cS:#b49cff;--cSp:#ff86b6;--cB:#ff9a4d;--cC:#5fd4c9;--cL:#ffe066;--cLX:#e9e4f5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--moon)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px;background:radial-gradient(1200px 300px at 85% -40%,#3a2c6b 0,transparent 70%)}
+.sub{color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0;padding-top:0}
+.slothead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.slothead b{font-size:17px}.slothead span{color:var(--faint);font-size:14px}
+.gems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gem{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;min-height:64px;padding:6px 2px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;font-size:13px;line-height:1.1;cursor:pointer}
+.gem svg{width:32px;height:32px}
+.gem[aria-checked=true]{border-color:var(--moon);background:#33285a;box-shadow:inset 0 0 0 1px var(--moon)}
+.gem:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.desc{font-size:15px;color:var(--mute);margin-top:8px}
+.stats{font-size:14px;color:var(--faint);margin-top:2px}
+.stats b{color:var(--ink);font-weight:700}
+.result{position:sticky;top:12px}
+.big{font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--moon);white-space:nowrap}
+.big small{font-size:.32em;color:var(--mute);margin-left:6px}
+.build{font-size:16px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px}.build .g{display:inline-flex;align-items:center;gap:5px}.build svg{width:18px;height:18px}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#33285a;border:1px solid var(--moon);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Pixelify Sans",sans-serif;font-size:22px;color:var(--moon)}
+@media(max-width:980px){.mini.on{display:block}body{padding-bottom:64px}}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg2);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:19px}.kv span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg2);margin:14px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:15px}
+.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.legend em{width:12px;height:12px;border-radius:3px;display:block}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mute{color:var(--mute)}.faint{color:var(--faint);font-size:14px}
+.rot{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+.rot li{margin:2px 0}
+button.act{appearance:none;border:1px solid var(--moon);background:transparent;color:var(--moon);border-radius:10px;min-height:44px;padding:8px 14px;font-family:inherit;font-size:15px;cursor:pointer}
+button.act:hover{background:#3a2f5e}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.field label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field input[type=number],.field select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}
+.field input[type=range]{width:100%;min-height:44px;accent-color:var(--moon)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--moon)}
+.fig{position:relative;min-height:300px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tl-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.tl-key span{display:inline-flex;align-items:center;gap:6px}.tl-key em{width:14px;height:10px;border-radius:2px;display:inline-block}
+.rankbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.rankbar .field{width:150px}
+.prog{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--moon);width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:400;font-size:14px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#2b2150}#rank tbody tr:focus-visible{outline:3px solid var(--moon);outline-offset:-3px}
+tr.sel{background:#3a2c63}
+td .g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}td .g svg{width:16px;height:16px}
+.combo{display:none}.cg{display:grid;grid-template-columns:repeat(2,max-content);gap:4px 14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.rules li{margin:6px 0}
+details.more{margin-top:10px;border-top:1px solid var(--line)}details.more summary{cursor:pointer;color:var(--moon);min-height:44px;display:flex;align-items:center;font-size:17px}
+.datat td,.datat th{font-size:14px;padding:6px 8px}
+pre,.scroll{overflow-x:auto}
+footer{color:var(--faint);font-size:14px}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#rank .sc,#rank .se{display:none}#rank .combo{display:table-cell}.gems{grid-template-columns:repeat(3,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.settings{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.prog i{transition:width .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Assassin gem DPS calculator</h1>
+  <p class="sub">Pick a gem per ability: the page simulates a single-target fight from the <a href="https://rns.miraheze.org/wiki/Assassin">wiki</a> numbers and ranks all 1,296 gem builds.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap top">
+  <div class="card" id="loadout" aria-label="Gem loadout"></div>
+  <div class="card result" aria-live="polite">
+    <div class="faint">Expected damage per second</div>
+    <div class="big" id="dps">…</div>
+    <div class="build" id="buildname"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="kv" id="kv"></div>
+    <div id="compare" class="mute"></div>
+    <ul class="rot" id="rot"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap" id="lootwrap"></div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Fight settings</h2>
+  <p class="mute">Used by the result and the rankings.</p>
+  <div class="settings">
+    <div class="field"><label for="T">Fight length (seconds)</label><input id="T" type="number" min="10" max="600" step="10" value="120"></div>
+    <div class="field"><label for="level">Your level</label><input id="level" type="number" min="1" max="99" step="1" value="1"></div>
+    <div class="field"><label for="bs">Target facing away: <b id="bsv">100%</b></label><input id="bs" type="range" min="0" max="100" step="5" value="100"></div>
+    <div class="field"><label for="luck">Extra luck (beyond your loot)</label><input id="luck" type="number" min="0" max="200" step="1" value="0"></div>
+    <div class="field"><label for="gl">Luck from Garnet Swift Cut</label><input id="gl" type="number" min="0" max="100" step="1" value="10"></div>
+    <div class="field"><label for="runs">Precision</label><select id="runs"><option value="60">60 runs per build</option><option value="200">200 runs per build (slower)</option></select></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="ghost" type="checkbox"> Get hit when Emerald Knife Juggle's shield is ready (grants Ghost)</label></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>The first 24 seconds of the fight</h2>
+  <p class="mute" id="tlnote">One simulated fight. Hover a block for details.</p>
+  <div class="fig" id="tlfig"><svg id="tl" role="img" aria-label="Rotation timeline"></svg></div>
+  <div class="tl-key" id="tlkey"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every gem combination, ranked</h2>
+  <p class="mute">Lock slots to compare; tap a row to load it. Builds within about 1% are inside the noise.</p>
+  <div class="rankbar" id="filters"></div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="faint" id="rankstatus"></div>
+  <div class="scroll"><table id="rank"><thead><tr><th>#</th><th class="sc">Swift Cut</th><th class="sc">Knife Juggle</th><th class="sc">Assassinate</th><th class="sc">Shadowstep</th><th class="combo">Build (P · S · Sp · D)</th><th class="num">DPS</th><th class="num">vs best</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px"><button class="act" id="more" type="button">Show 20 more</button></p>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Rules and assumptions</h2>
+  <details class="more"><summary>How a hit is worked out</summary>
+    <ol class="rules mute">
+      <li><b>Strength</b> = (listed damage + flat) × (1 + buffs) × level (+1% per level above 1). Flat: +20 from Emerald Knife Juggle. Buffs: Vanish +30%, Ghost +60%, added.</li>
+      <li>× 1.5 Charge or × 2 Supercharge, if the ability holds one.</li>
+      <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%.</li>
+      <li>× backstab (Assassinate +30%, Emerald +200%, Ruby none), scaled by the "facing away" share. With loot it also multiplies the Bleed and Sap added to the hit.</li>
+      <li><b>Burn</b> (Ruby Assassinate): the hit as dealt, crit and Charge included, +20 with Emerald Knife Juggle. It lands 0.125 s after the hit and bursts 3 s later.</li>
+    </ol>
+    <p class="mute">% chances get +1 point per luck, up to double (System page); Opal Assassinate turns them off. Random effects are averaged over many fights, shown with ± one standard error.</p>
+  </details>
+  <details class="more"><summary>How the rotation is chosen</summary>
+    <p class="mute">Each build tries these, keeping the best (listed under the result):</p>
+    <ul class="rules mute">
+      <li>Shadowstep when ready, or held until Assassinate can follow; Opal Shadowstep can instead wait until a GCD has just started (the next one 0.8 s or more away), with Assassinate waiting for its Vanish.</li>
+      <li>Spend the last Assassinate use, or keep it if Shadowstep is back before the next GCD.</li>
+      <li>Assassinate freely, or saved for Vanish or Ghost; on every use, or only when it beats Swift Cut per second of GCD.</li>
+      <li>Ruby Assassinate while its last Burn is still on (the new Burn is lost), or only once the new one can land; optionally leave the GCD empty until then.</li>
+      <li>Knife Juggle to reset Shadowstep always, only with over a GCD left on it, or never.</li>
+      <li>Garnet Knife Juggle for any reset, only for Assassinate (or only when empty, or only to fill it), or never; optionally leave the GCD empty a moment rather than delay it.</li>
+      <li>Ruby Knife Juggle on cooldown, held while Shadowstep is ready, or held up to a GCD to pair with Shadowstep.</li>
+      <li>Opal Knife Juggle: delay Assassinate until its knives can reset Shadowstep.</li>
+      <li>Ruby Swift Cut spends its Supercharge before the next Shadowstep.</li>
+    </ul>
+    <p class="mute">A rotation is only played where it differs from one already played at a choice the fight reached; otherwise that result is reused, so the best is the same as trying every one.</p>
+    <p class="mute">Fixed: the attack after Shadowstep takes the Vanish or Ghost; attacks that keep Vanish go first while another GCD fits; Ruby Knife Juggle follows Shadowstep.
+      Timing, from the game's code: two abilities you press are at least 0.15 s apart, so Shadowstep and a GCD ability can't go in the same instant.
+      A reset lands 0.1 s after it procs, and never inside the ability's hidden cooldown: 1 s from the use for Shadowstep and Ruby Knife Juggle, 0.3 s for abilities with a GCD.
+      Shadowstep's and Opal Assassinate's need more than 0.6 s left. A reset on Assassinate (2 uses) works whenever a use is missing and gives back one use at once; if that fills it the recharge stops, otherwise it keeps running.</p>
+  </details>
+  <details class="more"><summary>Where the wiki is silent</summary>
+    <p class="mute">Each line was checked against the game's own ability data (<code>reference/game-data/abilities/assassin.txt</code> in the repo).</p>
+    <ul class="rules mute">
+      <li>A blank gem field keeps the base value and effect: Swift Cut gems but Opal keep the 15% Shadowstep reset (Opal resets Assassinate instead, 50%), Opal and Sapphire Knife Juggle the Shadowstep reset, Shadowstep gems but Ruby and Emerald keep Vanish.</li>
+      <li>Knife Juggle's "5 seconds or less" is under 6 s in the game (less than 5.999 s left).</li>
+      <li>Assassinate's reset gives back one use at once (game code). It works whenever a use is missing, whatever the time left on the recharge. If that fills both uses the recharge stops and the next use starts a full one; otherwise the recharge keeps running.</li>
+      <li>Opal Assassinate has one use on a plain 10 s cooldown (game data: a gcd-type cooldown), so a reset needs more than 0.6 s left and lands 0.1 s later, like Shadowstep's.</li>
+      <li>Garnet Swift Cut's "slightly luckier" is 10 luck.</li>
+      <li>Opal Assassinate stops % procs, not crits.</li>
+      <li>Ruby Assassinate's Burn copies the hit as dealt (crit, Charge and Curse included), +20 with Emerald Knife Juggle. A Burn applied while the last one is still on is lost. Burns after the fight ends don't count.</li>
+      <li>Opal Shadowstep's clone hits 0.8 s after Shadowstep for the Special's damage, Emerald Knife Juggle's +20 included (game code). Its buffs are the ones on when you press Shadowstep, not Shadowstep's own Vanish. It can crit, gets no backstab and doesn't spend Vanish.</li>
+      <li>Shadowstep's Vanish and Ghost and Emerald Knife Juggle's Ghost start at once (game code), not 0.125 s later like debuffs.</li>
+      <li>Ruby Assassinate's Burn burst is not Special damage (game code), so it doesn't set off Ruby Assassinate's own Burn.</li>
+      <li>Opal Knife Juggle fires every time Assassinate (after it, so without its Vanish) or Shadowstep (with Vanish) is used, and when loot with a cooldown activates. It has no hidden cooldown and ignores its own use even when loot adds a Secondary cooldown (game code: <code>tcond_hb_not_self</code>).</li>
+      <li>Sapphire Knife Juggle counts every damage instance except its own knives (the clone, Burns and loot count). Every 10th gives it one throw; it holds one at most and throws it once its 1 s hidden cooldown and any loot-added Secondary cooldown are over.</li>
+      <li>One Charge or Supercharge per ability, spent by its next cast, except Emerald Swift Cut, which holds up to 3 Charges. Ruby Swift Cut gains Supercharge from every Shadowstep; Ruby Shadowstep Supercharges Assassinate.</li>
+      <li>Off-GCD abilities fit inside a GCD, 0.15 s from the last ability. Everything is ready at the pull except Emerald Knife Juggle's shield (5 s); Sapphire Knife Juggle can't throw in the first second.</li>
+      <li>One target, always in range, no cast times, movement, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>How sure is this?</summary>
+    <ul class="rules mute">
+      <li><b>Wiki numbers:</b> every value and gem text checked by script against the Assassin page, no mismatches. The luck maths matches the System page's table, with and without Pointed Ring.</li>
+      <li><b>Simulation:</b> a separately written simulator, in whole milliseconds, matched it exactly in 2,592 fights without procs (four rotations), and within noise in 4,680 random comparisons (worst z 3.07).</li>
+      <li><b>Rotation:</b> on the top 15 with procs off, a beam search found more on six builds (Ruby / Garnet / Ruby / Ruby 5.4%, Sapphire / Sapphire / Ruby / Ruby 5.0%, Emerald / Garnet / Opal / Opal 2.8%, Ruby / Garnet / Opal / Ruby 1.5%, two under 0.3%), the same on three, and less on six (up to 3.7%; it keeps only 100 states, so it is a lower bound). On 110 sampled builds (120 s fights) the search is ahead by 0.2% on average (median 0), by over 2% on 12 and over 5% on three (Ruby / Garnet / Sapphire / Emerald 8.8%).</li>
+      <li><b>Loot:</b> 42 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Not checked in game:</b> the timings and rules read from the game's data and code (resets, locks, hidden cooldowns, Burn, the clone, Knife Juggle).</li>
+    </ul>
+  </details>
+  <details class="more"><summary>The wiki numbers used</summary>
+    <p class="mute">From the Assassin page. A dash means blank: the base value carries over.</p>
+    <div class="scroll"><table class="datat" id="datat"></table></div>
+  </details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Sources (rns.miraheze.org): <a href="https://rns.miraheze.org/wiki/Assassin">Assassin</a>, <a href="https://rns.miraheze.org/wiki/Status_Effects">Status Effects</a>, <a href="https://rns.miraheze.org/wiki/Damage_Calculation">Damage Calculation</a>, <a href="https://rns.miraheze.org/wiki/System">System</a> (luck, resets, hidden cooldowns). Rabbit and Steel is by mino_dev; this is an unofficial fan calculator.
+</div></footer>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+<!-- The shared loot files (RNS_ITEM_TEXT, RNS_LOOT_UI): in loot/ in the repo (serve the repo root), next to the page in the published copy. -->
+<script>['item-text.js', 'loot-ui.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
+<script src="engine.js"></script>
+<script>
+{
+const E = window.RNS;
+const $ = id => document.getElementById(id);
+const SLOTS = [
+  { k: 'P', name: 'Primary', ab: 'Swift Cut' },
+  { k: 'S', name: 'Secondary', ab: 'Knife Juggle' },
+  { k: 'Sp', name: 'Special', ab: 'Assassinate' },
+  { k: 'D', name: 'Defensive', ab: 'Shadowstep' }
+];
+const GN = { none: 'No gem', opal: 'Opal', sapphire: 'Sapphire', ruby: 'Ruby', garnet: 'Garnet', emerald: 'Emerald' };
+const GC = { // rim, body, shade
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'] };
+const SHAPE = { // outline in a 24 box, and the point it shrinks towards
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12]
+};
+const GLYPH = { // slot marks in a 24 box
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>'
+};
+// Wiki text, verbatim from the Assassin page (desc fields; <br> as line breaks)
+const DESC = {
+  P: { none: 'Deals 100 damage twice to an area infront of you. Has a 15% chance of resetting your Defensive\'s cooldown.',
+    opal: 'Deals more damage. Has a 50% chance of resetting your Special. No longer resets your Defensive\'s cooldown.',
+    sapphire: 'Damage is reduced, but deals damage more times.',
+    ruby: 'Damage, size, and GCD are greatly increased, and only hits once. Gains Supercharge when you use your Defensive.',
+    garnet: 'You become slightly luckier at all times.',
+    emerald: 'Using this ability no longer breaks Vanish. Gains Charge when you gain a buff.' },
+  S: { none: 'Deals 50 damage 3 times to targeted enemy from a range. If your Defensive has 5 seconds or less on its cooldown, it will reset instantly.',
+    opal: 'No longer a usable ability, instead only activating when any ability or loot with a cooldown activates.',
+    sapphire: 'Deals slightly more damage. This ability no longer has a GCD, and can\'t be manually activated. Instead, it activates automatically every 10 times you deal damage.',
+    ruby: 'Deals more damage and has a larger radius, but only hits once. No longer has a GCD, and gains a cooldown of 12 seconds. Will now always reset your Defensive.',
+    garnet: 'Resets your Special and Defensive and gives you a brief boost to movement speed. No longer deals damage. GCD is reduced, and now has a cooldown of 5 seconds.',
+    emerald: 'No longer a usable ability, and no longer deals damage. Whenever you would take damage, this ability will instead shield you and grant you Ghost (3s). This effect has a cooldown of 25 seconds, starts battle on a 5 second cooldown, and cannot be reset. All other abilities, loot and debuffs deal 20 more damage.' },
+  Sp: { none: 'Deals 250 damage to a point in front of you. Deals 30% more damage if the enemy is facing away from you.',
+    opal: 'Deals significantly more damage. Has a longer cooldown and no longer has multiple uses. % chance triggers no longer happen for any loot or abilities.',
+    sapphire: 'Deals more damage, and is now a ranged attack.',
+    ruby: 'Deals more damage and radius is greatly increased, but no longer deals additional damage to enemies facing away from you. Inflicts Burn (3s).',
+    garnet: 'Deals more damage. Cooldown has a 50% chance of instantly resetting.',
+    emerald: 'Base damage is decreased. Deals 200% more damage if the enemy is facing away from you. Using this ability doesn\'t break Vanish.' },
+  D: { none: 'Gain Vanish (3s) for 3 seconds and gain invulnerability and a momentary boost in speed. Also erases nearby projectiles.',
+    opal: 'Sends a shadow clone to deal damage to your target, with the damage amount being equal to your Special\'s damage.',
+    sapphire: 'Cooldown is reduced, but can no longer be reset by ability or loot effects.',
+    ruby: 'Supercharge your Special ability. No longer gains Vanish.',
+    garnet: 'Cooldown has a 30% chance of instantly resetting.',
+    emerald: 'Gain Ghost (3s) instead. No longer gains a speed boost. Movement speed is moderately increased at all times.' }
+};
+// Wiki stat fields: [dmg, gcd, cd, max_uses]; '' = blank on the wiki
+const WIKI = {
+  P: { none: ['100(x2)', '1.2', '0', ''], opal: ['120(x2)', '', '', ''], sapphire: ['70(x4)', '', '', ''], ruby: ['250', '1.7', '', ''], garnet: ['', '', '', ''], emerald: ['', '', '', ''] },
+  S: { none: ['50(x3)', '1.2', '0', ''], opal: ['50(x2)', '0', '', ''], sapphire: ['60(x3)', '0', '', ''], ruby: ['550', '0', '12', ''], garnet: ['0', '0.8', '5', ''], emerald: ['0', '0', '25', ''] },
+  Sp: { none: ['250', '1.2', '6', '2'], opal: ['600', '', '10', '1'], sapphire: ['370', '', '', ''], ruby: ['320', '', '', ''], garnet: ['280', '', '', ''], emerald: ['150', '', '', ''] },
+  D: { none: ['', '0', '12', ''], opal: ['', '', '', ''], sapphire: ['', '', '7', ''], ruby: ['', '', '', ''], garnet: ['', '', '', ''], emerald: ['', '', '', ''] }
+};
+const SRC = [
+  { k: 'Primary', label: 'Swift Cut', c: 'var(--cP)' },
+  { k: 'Secondary', label: 'Knife Juggle', c: 'var(--cS)' },
+  { k: 'Special', label: 'Assassinate', c: 'var(--cSp)' },
+  { k: 'Burn', label: 'Burn', c: 'var(--cB)' },
+  { k: 'Clone', label: 'Shadow clone', c: 'var(--cC)' },
+  { k: 'Loot', label: 'Loot hits', c: 'var(--cL)' },
+  { k: 'Debuffs', label: 'Debuffs from loot', c: 'var(--cLX)' }
+];
+
+function gemSVG(g, slot) {
+  if (g === 'none') return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#8b80ad" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>';
+  const [rim, body, shade] = GC[g], [d, cx, cy] = SHAPE[g];
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="' + rim + '" stroke="#140d26" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/><path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') + '</svg>';
+}
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = x => (Math.round(x * 100) / 100) + ' s';
+const buildName = g => SLOTS.every(s => g[s.k] === 'none') ? 'No gems on any ability' :
+  SLOTS.map(s => '<span class="g">' + (g[s.k] === 'none' ? '' : gemSVG(g[s.k])) + (g[s.k] === 'none' ? s.ab + ' (no gem)' : GN[g[s.k]] + ' ' + s.ab) + '</span>').join(' ');
+const keyOf = g => g.P + '/' + g.S + '/' + g.Sp + '/' + g.D;
+
+// ---- state ----
+const clamp = (v, lo, hi, dflt) => { if (v === '' || v === null || v === undefined) return dflt; v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+let gems = { P: 'none', S: 'none', Sp: 'none', D: 'none' };
+let opt = { T: 120, level: 1, backstab: 1, luck: 0, garnetLuck: 10, ghostOnHit: false, runs: 60, noCrit: true, items: [], gold: 0, spent: 0 };
+let locks = { P: 'any', S: 'any', Sp: 'any', D: 'any' };
+let shown = 20, ranking = null, rankByKey = null, job = 0, lootUI = null, lastR = null, rankTmr = null;
+const scheduleRank = (ms = 600) => { clearTimeout(rankTmr); rankTmr = setTimeout(startRanking, ms); };
+try {
+  const s = JSON.parse(localStorage.getItem('rns-assassin-dps') || 'null');
+  if (s && s.gems) SLOTS.forEach(sl => { if (E.GEMS.includes(s.gems[sl.k])) gems[sl.k] = s.gems[sl.k]; });
+  if (s && s.opt) {
+    if ('T' in s.opt) opt.T = clamp(s.opt.T, 10, 600, 120);
+    if ('level' in s.opt) opt.level = Math.round(clamp(s.opt.level, 1, 99, 1));
+    if ('backstab' in s.opt) opt.backstab = clamp(s.opt.backstab, 0, 1, 1);
+    if ('luck' in s.opt) opt.luck = clamp(s.opt.luck, 0, 200, 0);
+    if ('garnetLuck' in s.opt) opt.garnetLuck = clamp(s.opt.garnetLuck, 0, 100, 10);
+    if ('ghostOnHit' in s.opt) opt.ghostOnHit = !!s.opt.ghostOnHit;
+    if ('runs' in s.opt) opt.runs = Number(s.opt.runs) === 200 ? 200 : 60;
+    if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
+    if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
+    if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
+  }
+  if (s && s.v !== 2) opt.noCrit = true; // crits off became the default
+} catch (e) {}
+function save() { try { localStorage.setItem('rns-assassin-dps', JSON.stringify({ v: 2, gems, opt })); } catch (e) {} }
+
+// ---- loadout ----
+function statLine(slot, g) {
+  const tbl = { P: E.PRIMARY, S: E.SECONDARY, Sp: E.SPECIAL, D: E.DEFENSIVE }[slot.k][g];
+  const parts = [];
+  if (slot.k === 'P') parts.push('<b>' + tbl.dmg + (tbl.hits > 1 ? ' × ' + tbl.hits : '') + '</b> damage', 'GCD <b>' + sec(tbl.gcd) + '</b>');
+  if (slot.k === 'S') {
+    if (tbl.hits) parts.push('<b>' + tbl.dmg + (tbl.hits > 1 ? ' × ' + tbl.hits : '') + '</b> damage'); else parts.push('<b>no</b> damage');
+    parts.push(tbl.gcd ? 'GCD <b>' + sec(tbl.gcd) + '</b>' : '<b>no</b> GCD');
+    if (tbl.cd) parts.push('cooldown <b>' + sec(tbl.cd) + '</b>');
+  }
+  if (slot.k === 'Sp') parts.push('<b>' + tbl.dmg + '</b> damage', 'GCD <b>1.2 s</b>', 'cooldown <b>' + sec(tbl.cd) + '</b>', '<b>' + tbl.uses + '</b> use' + (tbl.uses > 1 ? 's' : ''),
+    tbl.back ? 'backstab <b>+' + Math.round(tbl.back * 100) + '%</b>' : '<b>no</b> backstab');
+  if (slot.k === 'D') parts.push('cooldown <b>' + sec(tbl.cd) + '</b>', tbl.buff ? (tbl.buff === 'ghost' ? 'Ghost <b>+60%</b>, 3 s' : 'Vanish <b>+30%</b>, 3 s') : 'Supercharge on Special (<b>×2</b>)');
+  return parts.join(' · ');
+}
+function buildLoadout() {
+  $('loadout').innerHTML = SLOTS.map(s =>
+    '<div class="slot" data-slot="' + s.k + '"><div class="slothead"><b>' + s.ab + '</b><span>' + s.name + '</span></div>' +
+    '<div class="gems" role="radiogroup" aria-label="' + s.name + ' gem">' +
+    E.GEMS.map(g => '<button type="button" class="gem" role="radio" id="g-' + s.k + '-' + g + '" data-slot="' + s.k + '" data-gem="' + g + '" aria-checked="false">' + gemSVG(g, s.k) + '<span>' + GN[g] + '</span></button>').join('') +
+    '</div><div class="desc" id="d-' + s.k + '"></div><div class="stats" id="st-' + s.k + '"></div></div>').join('');
+  $('loadout').addEventListener('click', e => {
+    const b = e.target.closest('.gem'); if (!b) return;
+    gems[b.dataset.slot] = b.dataset.gem; save(); renderSelected();
+  });
+  $('loadout').addEventListener('keydown', e => {
+    const b = e.target.closest('.gem'); if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const i = E.GEMS.indexOf(b.dataset.gem), n = E.GEMS.length;
+    const ng = E.GEMS[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? n - 1 : 1)) % n];
+    gems[b.dataset.slot] = ng; save(); renderSelected(); $('g-' + b.dataset.slot + '-' + ng).focus();
+  });
+}
+function renderLoadout() {
+  SLOTS.forEach(s => {
+    E.GEMS.forEach(g => {
+      const b = $('g-' + s.k + '-' + g); const on = gems[s.k] === g;
+      b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+    });
+    $('d-' + s.k).textContent = DESC[s.k][gems[s.k]];
+    $('st-' + s.k).innerHTML = statLine(s, gems[s.k]);
+  });
+}
+
+// ---- result ----
+function rotationText(g, r) {
+  const p = r.policy, tch = r.touched, out = [];
+  out.push(p.hold === 'clone' ? 'Shadowstep waits until a GCD has just started (the next one 0.8 s or more away); Assassinate waits for its Vanish.' :
+    p.hold ? 'Shadowstep is held until Assassinate can follow it.' : 'Shadowstep goes out as soon as it is ready.');
+  if (tch.save && p.save) out.push('The last Assassinate use is kept when Shadowstep is back before the next GCD.');
+  if (g.S === 'none' && g.D !== 'sapphire') out.push(p.minReset === 0 ? 'Knife Juggle whenever it can reset Shadowstep (under 6 s left).' :
+    p.minReset === Infinity ? 'Knife Juggle is never cast: Swift Cut does more than the reset is worth.' :
+    'Knife Juggle resets Shadowstep only when more than one GCD is left on it.');
+  if (g.S === 'garnet') out.push(({
+    any: 'Garnet Knife Juggle whenever it would reset Assassinate or Shadowstep.',
+    special: 'Garnet Knife Juggle only to give back an Assassinate use.',
+    empty: 'Garnet Knife Juggle only once Assassinate has no uses left.',
+    tomax: 'Garnet Knife Juggle only when it refills Assassinate to full.'
+  })[p.garnet] || 'Garnet Knife Juggle is never cast: Swift Cut does more.');
+  if (tch.spAlways) out.push(p.spAlways ? 'Assassinate on every use, even when Swift Cut hits harder per second.' : 'Assassinate only when it out-damages Swift Cut per second of GCD.');
+  if (tch.pool && p.pool) out.push('Assassinate uses are saved for the next Vanish or Ghost.');
+  if (tch.gwait && p.gwait) out.push('The GCD is left empty for a moment rather than let a Swift Cut delay Garnet Knife Juggle.');
+  if (tch.rkj) out.push(p.rkj === 'reset' ? 'Ruby Knife Juggle waits while Shadowstep is already ready, so its reset is not wasted.' :
+    p.rkj === 'pair' ? 'Ruby Knife Juggle waits up to a GCD for Shadowstep, so its reset gives a second Shadowstep.' : 'Ruby Knife Juggle fires on cooldown.');
+  if (tch.burn && p.burn) out.push(p.burn === 'idle' ? 'Ruby Assassinate waits until its new Burn can land, leaving the GCD empty for it when that is sooner than a Swift Cut.' :
+    'Ruby Assassinate waits until its new Burn can land (one still on would make it lost).');
+  if (tch.sync && p.sync) out.push(p.sync === 'wide' ? 'Assassinate waits until its Opal knives can reset Shadowstep.' : 'Assassinate waits one GCD when that lets its Opal knives reset Shadowstep.');
+  if (tch.pwait && p.pwait) out.push('Ruby Swift Cut spends its Supercharge before the next Shadowstep.');
+  if (tch.trig && p.trig) out.push('An ability goes first when its "when you use it" loot is ready.');
+  if (tch.fb) out.push(p.fb === 'wait' ? 'When loot puts the chosen ability on cooldown, the GCD waits for it.' : 'When loot puts the chosen ability on cooldown, the next ability that can be used goes instead.');
+  if (tch.noRepeat && p.noRepeat) out.push('No ability is used twice in a row (Dark Wings).');
+  if (tch.dnever && p.dnever) out.push('The Defensive is never used, so loot that ends on it lasts.');
+  if (tch.anyBuff && p.anyBuff) out.push('Timed loot damage buffs are spent straight away like Vanish or Ghost.');
+  return out;
+}
+function renderSelected() {
+  renderLoadout();
+  const r = E.evaluate(gems, opt);
+  $('dps').innerHTML = fmt(r.dps) + (r.random ? '<small>± ' + fmt(r.se, 1) + '</small>' : '');
+  $('buildname').innerHTML = buildName(gems);
+  $('mini').innerHTML = '<b>' + fmt(r.dps) + '</b> DPS' + (ranking ? ' · rank #' + rankByKey[keyOf(gems)].rank : '');
+  const dk = k => r.dmg[k] || 0, tot = SRC.reduce((a, s) => a + dk(s.k), 0) || 1;
+  $('bar').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s => '<i style="width:' + (100 * dk(s.k) / tot).toFixed(2) + '%;background:' + s.c + '"></i>').join('');
+  $('legend').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s =>
+    '<div><em style="background:' + s.c + '"></em><span>' + s.label + '</span><span class="num">' + fmt(r.dmg[s.k] / opt.T) + ' DPS</span><span class="num faint">' + fmt(100 * r.dmg[s.k] / tot) + '%</span></div>').join('');
+  const d = r.derived, perMin = x => fmt(x * 60 / opt.T, 1);
+  $('kv').innerHTML =
+    (d.critOn ? '<div><b>' + fmt(d.crit * 100) + '%</b><span>crit chance (luck ' + d.luck + ')</span></div>' :
+      '<div><b>off</b><span>critical hits (luck ' + d.luck + ')</span></div>') +
+    '<div><b>' + perMin(r.casts.Special) + '</b><span>Assassinates / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Defensive) + '</b><span>Shadowsteps / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Primary) + '</b><span>Swift Cuts / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Secondary) + '</b><span>Knife Juggles / min</span></div>' +
+    '<div><b>' + (d.procsOff ? 'off' : 'on') + '</b><span>% chance procs' + (d.procsOff ? ' (Opal Assassinate)' : '') + '</span></div>';
+  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
+  renderCompare(r);
+  drawTimeline(r);
+  if (ranking) renderRanking();
+  lastR = r; if (lootUI) lootUI.refresh();
+}
+function renderCompare(r) {
+  if (!ranking) { $('compare').textContent = 'Ranking all 1,296 builds…'; return; }
+  const me = rankByKey[keyOf(gems)], best = ranking[0], base = rankByKey['none/none/none/none'];
+  const vsBase = base.dps > 0 ? 100 * (me.dps / base.dps - 1) : null;
+  const vsBest = best.dps > 0 ? 100 * (1 - me.dps / best.dps) : 0;
+  const baseTxt = me === base ? 'this is the no-gem build' : vsBase === null ? 'no gems deals 0 DPS' : (vsBase >= 0 ? fmt(vsBase, 1) + '% more than' : fmt(-vsBase, 1) + '% less than') + ' no gems';
+  $('compare').innerHTML = 'Rank <b>#' + me.rank + '</b> of 1,296 · ' + baseTxt +
+    (me.rank === 1 ? ' · the best build for these settings.' : ' · ' + (best.dps > 0 ? fmt(vsBest, 1) + '% behind the best (' + fmt(best.dps) + ' DPS).' : 'tied with the best (0 DPS).') + ' <p style="margin-top:10px"><button type="button" class="act" id="loadbest">Load the best build</button></p>');
+  const lb = $('loadbest'); if (lb) lb.onclick = () => { gems = Object.assign({}, best.g); save(); renderSelected(); };
+}
+
+// ---- timeline ----
+const LANES = [
+  { k: 'P', label: 'Swift Cut', short: 'P', c: 'var(--cP)' },
+  { k: 'S', label: 'Knife Juggle', short: 'S', c: 'var(--cS)' },
+  { k: 'Sp', label: 'Assassinate', short: 'Sp', c: 'var(--cSp)' },
+  { k: 'D', label: 'Shadowstep', short: 'D', c: 'var(--cC)' },
+  { k: 'B', label: 'Burn', short: 'B', c: 'var(--cB)' },
+  { k: 'L', label: 'Loot', short: 'Loot', c: 'var(--cL)' }
+];
+let lastSim = null;
+function drawTimeline(r) {
+  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems) };
+  drawTL();
+  $('tlkey').innerHTML = '<span><em style="background:rgba(180,156,255,.28)"></em>Vanish (+30%)</span><span><em style="background:rgba(95,212,201,.3)"></em>Ghost (+60%)</span><span>Bar length = GCD time. Diamonds = instant or automatic.</span>' +
+    (opt.items.length ? '<span><em style="background:rgba(255,224,102,.3)"></em>Buffs from loot</span><span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots)</span>' : '');
+}
+function drawTL() {
+  if (!lastSim) return;
+  const svg = $('tl'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const narrow = W < 520, win = Math.min(24, opt.T);
+  const lootOn = lastSim.sim.log.some(e => e.kind === 'L' || e.kind === 'X');
+  const lanes = LANES.filter(l => (l.k !== 'B' || lastSim.g.Sp === 'ruby') && (l.k !== 'L' || lootOn));
+  const L = narrow ? 34 : 112, R = 12, top = 8, bottom = 26, pad = 12;
+  const lh = (H - top - bottom) / lanes.length;
+  const x = t => L + pad + (W - L - R - pad) * t / win;
+  const laneY = k => top + lanes.findIndex(l => l.k === k) * lh;
+  const P = E.PRIMARY[lastSim.g.P], S = E.SECONDARY[lastSim.g.S];
+  let s = '';
+  lastSim.sim.buffs.filter(b => b.start < win && b.end > b.start).forEach(b => {
+    s += '<rect x="' + x(b.start) + '" y="' + top + '" width="' + Math.max(1, x(Math.min(b.end, win)) - x(b.start)) + '" height="' + (H - top - bottom) +
+      '" fill="' + (b.kind === 'vanish' ? 'rgba(180,156,255,.22)' : b.kind === 'ghost' ? 'rgba(95,212,201,.24)' : 'rgba(255,224,102,.12)') + '"><title>' + (b.name || (b.kind === 'vanish' ? 'Vanish' : 'Ghost')) + ' ' + b.start.toFixed(2) + '–' + b.end.toFixed(2) + ' s</title></rect>';
+  });
+  lanes.forEach((l, i) => {
+    const y = top + i * lh;
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + lh) + '" y2="' + (y + lh) + '" stroke="#3b2f63"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y + lh / 2 + 5) + '" text-anchor="end" fill="#b9b0d4" font-size="13">' + (narrow ? l.short : l.label) + '</text>';
+  });
+  const step = narrow ? 4 : 2;
+  for (let t = 0; t <= win + 1e-9; t += step) {
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + top + '" y2="' + (H - bottom) + '" stroke="#3b2f63" stroke-dasharray="2 4"/>';
+    s += '<text x="' + x(t) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8b80ad" font-size="12">' + t + 's</text>';
+  }
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  lastSim.sim.log.filter(e => e.t < win - 0.2).forEach(e => {
+    if (e.kind === 'X' && lootOn) { // loot debuff ticks: dots on the loot lane
+      s += '<circle cx="' + x(e.t) + '" cy="' + (laneY('L') + lh / 2) + '" r="' + Math.min(4, lh * .14) + '" fill="var(--cLX)"><title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + ' · ' + fmt(e.dmg) + ' damage</title></circle>';
+      return;
+    }
+    const lane = lanes.find(l => l.k === e.kind); if (!lane) return;
+    const y = laneY(e.kind), tip = '<title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + (e.dmg ? ' · ' + fmt(e.dmg) + ' damage' : '') + '</title>';
+    let dur = 0;
+    if (e.kind === 'P') dur = P.gcd;
+    else if (e.kind === 'Sp') dur = 1.2;
+    else if (e.kind === 'S' && S.gcd && !/auto|Shield/.test(e.label)) dur = S.gcd;
+    if (dur) {
+      const w = Math.max(2, x(Math.min(e.t + dur, win)) - x(e.t) - 2);
+      s += '<rect x="' + (x(e.t) + 1) + '" y="' + (y + lh * .2) + '" width="' + w + '" height="' + (lh * .6) + '" rx="3" fill="' + lane.c + '"' +
+        (/supercharged|charged/.test(e.label) ? ' stroke="#fff" stroke-width="2"' : '') + '>' + tip + '</rect>';
+    } else {
+      const cx = x(e.t), cy = y + lh / 2, rr = Math.min(9, lh * .32);
+      s += '<path d="M' + cx + ' ' + (cy - rr) + 'l' + rr + ' ' + rr + 'l' + -rr + ' ' + rr + 'l' + -rr + ' ' + -rr + 'z" fill="' + lane.c + '" stroke="#16112a" stroke-width="1.5">' + tip + '</path>';
+    }
+  });
+  svg.innerHTML = s;
+}
+const tlObs = new ResizeObserver(drawTL); tlObs.observe($('tl'));
+
+// ---- ranking ----
+function buildFilters() {
+  $('filters').innerHTML = SLOTS.map(s => '<div class="field"><label for="f-' + s.k + '">' + s.ab + '</label><select id="f-' + s.k + '"><option value="any">Any gem</option>' +
+    E.GEMS.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div>').join('') +
+    '<div class="field" style="width:auto"><button type="button" class="act" id="lockmine">Lock to my build</button></div>';
+  SLOTS.forEach(s => $('f-' + s.k).addEventListener('change', e => { locks[s.k] = e.target.value; shown = 20; renderRanking(); }));
+  $('lockmine').addEventListener('click', () => {
+    const all = SLOTS.every(s => locks[s.k] === gems[s.k]);
+    SLOTS.forEach(s => { locks[s.k] = all ? 'any' : gems[s.k]; $('f-' + s.k).value = locks[s.k]; });
+    $('lockmine').textContent = all ? 'Lock to my build' : 'Clear locks';
+    shown = 20; renderRanking();
+  });
+}
+const lootTxt = o => o.items.length ? ', ' + o.items.length + ' loot item' + (o.items.length > 1 ? 's' : '') + ' (' + o.items.map(id => window.RNS_ITEM_TEXT[id][0]).join(', ') + ')' : ', no loot';
+function startRanking() {
+  const my = ++job, combos = E.allCombos(), out = [], o = Object.assign({}, opt);
+  ranking = null; rankByKey = null; renderCompare({ dps: 0 });
+  $('rank').tBodies[0].innerHTML = ''; $('more').hidden = true;
+  let i = 0;
+  (function chunk() {
+    if (my !== job) return;
+    const t0 = performance.now();
+    while (i < combos.length && performance.now() - t0 < 30) { const g = combos[i++]; const r = E.evaluate(g, o); out.push({ g, dps: r.dps, se: r.se }); }
+    $('prog').firstElementChild.style.width = (100 * i / combos.length) + '%';
+    $('rankstatus').textContent = i < combos.length ? 'Ranking ' + fmt(i) + ' of 1,296 builds…' : '';
+    if (i < combos.length) { setTimeout(chunk, 0); return; }
+    out.sort((a, b) => b.dps - a.dps);
+    rankByKey = {}; out.forEach((x, n) => { x.rank = n + 1; rankByKey[keyOf(x.g)] = x; });
+    ranking = out;
+    $('rankstatus').textContent = 'Ranked for ' + o.T + ' s fights, level ' + o.level + ', ' + Math.round(o.backstab * 100) + '% facing away, crits ' + (o.noCrit ? 'off' : 'on') + lootTxt(o) + ', ' + o.runs + ' runs per build.';
+    renderSelected();
+  })();
+}
+function renderRanking() {
+  if (!ranking) return;
+  const best = ranking[0].dps, mine = keyOf(gems);
+  const rows = ranking.filter(x => SLOTS.every(s => locks[s.k] === 'any' || x.g[s.k] === locks[s.k]));
+  const cell = g => '<span class="g">' + gemSVG(g) + GN[g] + '</span>';
+  $('rank').tBodies[0].innerHTML = rows.slice(0, shown).map(x =>
+    '<tr data-k="' + keyOf(x.g) + '" tabindex="0"' + (keyOf(x.g) === mine ? ' class="sel"' : '') + '><td>' + x.rank + '</td>' +
+    SLOTS.map(s => '<td class="sc">' + cell(x.g[s.k]) + '</td>').join('') +
+    '<td class="combo"><div class="cg">' + SLOTS.map(s => cell(x.g[s.k])).join('') + '</div></td>' +
+    '<td class="num"><b>' + fmt(x.dps) + '</b>' + (x.se ? ' <span class="faint se">±' + fmt(x.se, 1) + '</span>' : '') + '</td><td class="num">' + (x.rank === 1 ? 'best' : best > 0 ? '−' + fmt(100 * (1 - x.dps / best), 1) + '%' : '—') + '</td></tr>').join('') ||
+    '<tr><td colspan="8" class="mute">No build matches these locks.</td></tr>';
+  $('more').hidden = rows.length <= shown;
+  $('rankstatus').dataset.count = rows.length;
+}
+function loadRankRow(tr) {
+  const [P, S, Sp, D] = tr.dataset.k.split('/'); gems = { P, S, Sp, D }; save(); renderSelected();
+  $('loadout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('rank').tBodies[0].addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-k]'); if (tr) loadRankRow(tr);
+});
+$('rank').tBodies[0].addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  e.preventDefault(); loadRankRow(tr);
+});
+$('more').addEventListener('click', () => { shown += 20; renderRanking(); });
+
+// ---- data table ----
+function buildDataTable() {
+  const head = '<thead><tr><th>Ability</th><th>Gem</th><th class="num">Damage</th><th class="num">GCD</th><th class="num">Cooldown</th><th class="num">Uses</th></tr></thead>';
+  const body = SLOTS.map(s => E.GEMS.map(g => {
+    const w = WIKI[s.k][g], c = v => '<td class="num">' + (v === '' ? '<span class="faint">–</span>' : v) + '</td>';
+    return '<tr><td>' + (g === 'none' ? s.ab : '') + '</td><td><span class="g">' + gemSVG(g) + GN[g] + '</span></td>' + c(w[0]) + c(w[1]) + c(w[2]) + c(w[3]) + '</tr>';
+  }).join('')).join('');
+  $('datat').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+
+// ---- settings ----
+function bindSettings() {
+  $('T').value = opt.T; $('level').value = opt.level; $('bs').value = Math.round(opt.backstab * 100); $('bsv').textContent = Math.round(opt.backstab * 100) + '%';
+  $('luck').value = opt.luck; $('gl').value = opt.garnetLuck; $('runs').value = String(opt.runs); $('ghost').checked = opt.ghostOnHit; $('crit').checked = !opt.noCrit;
+  function read() {
+    opt.T = clamp($('T').value, 10, 600, 120);
+    opt.level = Math.round(clamp($('level').value, 1, 99, 1));
+    opt.backstab = clamp($('bs').value, 0, 100, 100) / 100;
+    opt.luck = clamp($('luck').value, 0, 200, 0);
+    opt.garnetLuck = clamp($('gl').value, 0, 100, 10);
+    opt.runs = Number($('runs').value) === 200 ? 200 : 60;
+    opt.ghostOnHit = $('ghost').checked;
+    opt.noCrit = !$('crit').checked;
+    $('T').value = opt.T; $('level').value = opt.level; $('bs').value = Math.round(opt.backstab * 100);
+    $('luck').value = opt.luck; $('gl').value = opt.garnetLuck; $('runs').value = String(opt.runs);
+    $('bsv').textContent = Math.round(opt.backstab * 100) + '%';
+    save(); renderSelected();
+    scheduleRank(350);
+  }
+  ['T', 'level', 'bs', 'luck', 'gl', 'runs', 'ghost', 'crit'].forEach(id => $(id).addEventListener(id === 'bs' ? 'input' : 'change', read));
+}
+
+buildLoadout(); buildFilters(); buildDataTable(); bindSettings();
+lootUI = RNS_LOOT_UI.mount({
+  el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT,
+  items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
+  gold: () => opt.gold, spent: () => opt.spent,
+  setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
+  current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
+  notes: [
+    'Shadowstep gives invulnerability and erases projectiles on every use.',
+    'Opal Knife Juggle also fires when loot with a cooldown activates; Sapphire Knife Juggle counts loot hits and debuff ticks as damage dealt. Automatic Knife Juggles count as using your Secondary.',
+    'Swift Cut\'s, Garnet Assassinate\'s and Garnet Shadowstep\'s resets count as "a % chance succeeded" only when they reset something.',
+    'Emerald Knife Juggle\'s +20 reaches loot and debuffs. Opal Assassinate stops loot % chances too. Sapphire Shadowstep can\'t be reset by loot.',
+    'Emerald Swift Cut gains Charge from loot buffs too (up to 3). Ruby Assassinate\'s Burn counts as a debuff for loot when it lands; it keeps the hit after Curse, and debuff % (Witch\'s Cloak) and flat debuff damage (Venom Hood) raise it. Vanish and Ghost raise loot hits.',
+    'Backstab multiplies Assassinate and the Bleed and Sap added to its hit. Items that need the enemy facing away still do nothing.',
+    'Loot that Charges your Special Charges Assassinate; Omega makes the next one deal triple damage.'
+  ]
+});
+const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));
+miniObs.observe(document.querySelector('.result'));
+renderSelected();
+startRanking();
+}
+</script>
+</body>
+</html>

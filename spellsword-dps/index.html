@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spellsword Gem DPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful fan tool: playful game lettering, exact numbers, every rule stated.
+   IDEA: the Spellsword's spell sheet: four sockets, a gem in each, and the Darkspell counter that every ability spends.
+   PICTURE: the live DPS beside the sockets, then a 30-second lane timeline with the Darkspell counter drawn as its own lane.
+   COLOUR and TYPE: dark-magic violet night, lilac ink, the five gem colours as the only accents; Pixelify Sans + Atkinson Hyperlegible (same family as the Assassin and Ancient calculators).
+   LAYOUT: sockets left, result right; timeline full width; rankings; then the rules and the wiki numbers. */
+:root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff;
+--cP:#8fc3ff;--cS:#b48cff;--cSp:#ff86b6;--cD:#5fd4c9;--cX:#9be38f;--cB:#ff9a4d;--cDS:#8a68e0;--cL:#ffe066;--cLX:#e9e4f5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--lilac)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px;background:radial-gradient(1200px 300px at 85% -40%,#3b2462 0,transparent 70%)}
+.sub{color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0;padding-top:0}
+.slothead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.slothead b{font-size:17px}.slothead span{color:var(--faint);font-size:14px}
+.gems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gem{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;min-height:64px;padding:6px 2px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;font-size:13px;line-height:1.1;cursor:pointer}
+.gem svg{width:32px;height:32px}
+.gem[aria-checked=true]{border-color:var(--lilac);background:#33264d;box-shadow:inset 0 0 0 1px var(--lilac)}
+.gem:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.desc{font-size:15px;color:var(--mute);margin-top:8px}
+.stats{font-size:14px;color:var(--faint);margin-top:2px}
+.stats b{color:var(--ink);font-weight:700}
+.result{position:sticky;top:12px}
+.big{font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--lilac);white-space:nowrap}
+.big small{font-size:.32em;color:var(--mute);margin-left:6px}
+.build{font-size:16px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px}.build .g{display:inline-flex;align-items:center;gap:5px}.build svg{width:18px;height:18px}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#33264d;border:1px solid var(--lilac);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Pixelify Sans",sans-serif;font-size:22px;color:var(--lilac)}
+@media(max-width:980px){.mini.on{display:block}body{padding-bottom:64px}}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg2);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:19px}.kv span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg2);margin:14px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:15px}
+.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.legend em{width:12px;height:12px;border-radius:3px;display:block}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mute{color:var(--mute)}.faint{color:var(--faint);font-size:14px}
+.rot{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+.rot li{margin:2px 0}
+button.act{appearance:none;border:1px solid var(--lilac);background:transparent;color:var(--lilac);border-radius:10px;min-height:44px;padding:8px 14px;font-family:inherit;font-size:15px;cursor:pointer}
+button.act:hover{background:#3a2b58}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.field label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field input[type=number],.field select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--lilac)}
+.fig{position:relative;min-height:360px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tl-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.tl-key span{display:inline-flex;align-items:center;gap:6px}.tl-key em{width:14px;height:10px;border-radius:2px;display:inline-block}
+.rankbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.rankbar .field{width:170px}
+.prog{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--lilac);width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:400;font-size:14px}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover{background:#2a2040}#rank tbody tr:focus-visible{outline:3px solid var(--lilac);outline-offset:-3px}
+tr.sel{background:#3a2a5a}
+td .g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}td .g svg{width:16px;height:16px}
+.combo{display:none}.cg{display:grid;grid-template-columns:repeat(2,max-content);gap:4px 14px}
+.loot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+.loot h3,.band h3{font-family:"Pixelify Sans","Atkinson Hyperlegible",sans-serif;font-size:20px;margin:0 0 8px}
+.ilist{list-style:none;margin:0;padding:0}
+.iico{width:40px;height:40px;display:block;border-radius:8px;background-color:var(--bg2);background-repeat:no-repeat;margin:2px;flex:none}.sugt .iico{display:inline-block;width:32px;height:32px}
+.irow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.irow:first-child{border-top:0}
+.iname{font-weight:700}.iset{color:var(--faint);font-size:13px;font-weight:400;margin-left:6px}
+.itext{font-size:14px;color:var(--mute)}.inone{font-size:13px;color:var(--faint);font-style:italic}
+.igain{font-size:14px;color:var(--lilac)}
+.ibtn{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;font-size:15px;font-family:inherit;cursor:pointer;padding:0 10px}
+.ibtn:hover{border-color:var(--lilac)}.ibtn:disabled{opacity:.45;cursor:default}
+.hits{max-height:520px;overflow-y:auto;margin-top:10px;border-top:1px solid var(--line);padding-right:6px}
+.lootbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.lootbar .field{flex:1 1 180px}
+.field input[type=search]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}
+details.more{margin-top:10px;border-top:1px solid var(--line)}details.more summary{cursor:pointer;color:var(--lilac);min-height:44px;display:flex;align-items:center;font-size:17px}
+.sugt td{vertical-align:top}.sugt .itext{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.rules li{margin:6px 0}
+.datat td,.datat th{font-size:14px;padding:6px 8px}
+.bufft td,.bufft th{font-size:14px;padding:5px 8px}.bufft td:first-child{white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+footer{color:var(--faint);font-size:14px}
+@media(max-width:980px){.loot{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#rank .sc,#rank .se{display:none}#rank .combo{display:table-cell}.gems{grid-template-columns:repeat(3,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.settings{grid-template-columns:minmax(0,1fr)}.settings .field{grid-column:auto!important}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.prog i{transition:width .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Spellsword gem DPS calculator</h1>
+  <p class="sub">Pick a gem per ability and the loot you carry: the page simulates a single-target fight from the <a href="https://rns.miraheze.org/wiki/Spellsword">wiki</a> numbers, Darkspell included, and ranks all 1,296 gem builds.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap top">
+  <div class="card" id="loadout" aria-label="Gem loadout"></div>
+  <div class="card result" aria-live="polite">
+    <div class="faint">Expected damage per second</div>
+    <div class="big" id="dps">…</div>
+    <div class="build" id="buildname"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="kv" id="kv"></div>
+    <div id="compare" class="mute"></div>
+    <ul class="rot" id="rot"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Loot</h2>
+  <p class="mute">Your items count everywhere on the page. Each one's share is the DPS lost without it. The target is a dummy, so items that need you to be hit, to move or to face its back do nothing.</p>
+  <div class="loot">
+    <div class="card">
+      <h3 id="minehead">Your loot</h3>
+      <ul class="ilist" id="mine"></ul>
+      <p style="margin:12px 0 0"><button type="button" class="act" id="clearloot">Remove all loot</button></p>
+    </div>
+    <div class="card">
+      <h3>Add an item</h3>
+      <div class="lootbar">
+        <div class="field"><label for="q">Search name, set or effect</label><input id="q" type="search" autocomplete="off" placeholder="e.g. Curse, Haste, Ruins"></div>
+        <div class="field"><label for="qc">Chest colour</label><select id="qc"><option value="">Any colour</option><option value="opal">Opal</option><option value="sapphire">Sapphire</option><option value="ruby">Ruby</option><option value="garnet">Garnet</option><option value="emerald">Emerald</option></select></div>
+      </div>
+      <div class="faint" id="qcount" style="margin-top:8px"></div>
+      <ul class="ilist hits" id="hits" aria-label="Items"></ul>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">Best item to add</h3>
+  <p class="mute">Tries each item on top of your build (a few seconds).</p>
+  <p><button type="button" class="act" id="suggest">Try every item with this build</button></p>
+  <div class="prog" id="sprog"><i></i></div>
+  <div class="faint" id="sstatus"></div>
+  <div class="scroll"><table class="sugt stack" id="sugt"></table></div>
+  <details class="more"><summary>How loot is simulated</summary>
+    <div class="cols" style="margin-top:10px">
+      <div>
+        <p class="mute">Item text: the wiki's Loot page via <a href="https://github.com/cronox123/RabbitAndSteel-WebTool">cronox123/RabbitAndSteel-WebTool</a>. Order (Damage Calculation page): base, +%, flat, × buffs, × level, × Charge, + Bleed and Sap, × crit, × (1 + Curse or Hex). Debuffs: base × (1 + debuff %) + flat, × carried buffs, × level. Cooldowns and GCDs follow the System page.</p>
+        <p class="mute">Debuff numbers from the game:</p>
+        <div class="scroll"><table class="datat" id="stt"></table></div>
+      </div>
+      <div>
+        <ul class="rules mute">
+          <li>Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end. Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).</li>
+          <li>A debuff isn't refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit, and damage over time ticks on the fight's whole seconds (game code).</li>
+          <li>Random buffs: Garnet Novi Dark uses the Ancient page's pool; Usagi Kamen, Desert Earrings, Butterfly Hairpin, Aquamarine Bracelet and Shield of Smiles draw from the Status Effects list, each buff lasting the item's own time (5 s, Aquamarine Bracelet 10 s, Shield of Smiles 8 s).</li>
+          <li>Novi Dark gives invulnerability once per use and erases projectiles once per hit (twice with Darkspell).</li>
+          <li>Repeat resets Magicked Fleche after each use, like Heaven's Codex (game data).</li>
+          <li>Never hit: items that break on hits never break, standing-still items are always on.</li>
+          <li>Carried into debuffs: every buff, as into hits (game code). Burn takes none: it copies its hit.</li>
+          <li>Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Staff of Sorrow: every 30 s. Memory set "set to N s" is literal, so Memory Greatsword and Staff of Sorrow never fire. Book of Cheats and Red Tanzaku do nothing.</li>
+          <li>Gold and spent loot come from the settings. Rainbow Cape's copy isn't modelled.</li>
+          <li>Loot adds rotation options, tried for every build: Siphon Spell as the filler; an ability first when its "when you use" loot is ready, or while a timed bonus favours it; letting Magicked Fleche uses go to waste; and when loot puts the choice on cooldown, waiting for it or taking another. Loot that ends on Novi Dark adds "never use Novi Dark"; Dark Wings adds "never repeat an ability".</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Fight settings</h2>
+  <p class="mute">Used by the result and the rankings.</p>
+  <div class="settings">
+    <div class="field"><label for="T">Fight length (seconds)</label><input id="T" type="number" min="10" max="600" step="10" value="120"></div>
+    <div class="field"><label for="level">Your level</label><input id="level" type="number" min="1" max="99" step="1" value="1"></div>
+    <div class="field"><label for="luck">Extra luck (beyond the loot above)</label><input id="luck" type="number" min="0" max="200" step="1" value="0"></div>
+    <div class="field"><label for="runs">Precision</label><select id="runs"><option value="60">60 runs per build</option><option value="200">200 runs per build (slower)</option></select></div>
+    <div class="field"><label for="gold">Gold you hold (Royal Staff, Queen's Crown)</label><input id="gold" type="number" min="0" max="999" step="1" value="0"></div>
+    <div class="field"><label for="spent">Spent loot (Fanciful Book, Apple Plate)</label><input id="spent" type="number" min="0" max="20" step="1" value="0"></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>The first 30 seconds of the fight</h2>
+  <p class="mute" id="tlnote">One simulated fight. Hover a block for details.</p>
+  <div class="fig" id="tlfig"><svg id="tl" role="img" aria-label="Rotation timeline with the Darkspell counter"></svg></div>
+  <div class="tl-key" id="tlkey"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every gem combination, ranked</h2>
+  <p class="mute">Lock slots to compare; tap a row to load it. ± is one standard error for builds with random effects; the top 40 of those are re-run at 600 fights, so builds within about 0.6% are tied.</p>
+  <div class="rankbar" id="filters"></div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="faint" id="rankstatus"></div>
+  <div class="scroll"><table id="rank"><thead><tr><th>#</th><th class="sc">Sword Thrust</th><th class="sc">Siphon Spell</th><th class="sc">Magicked Fleche</th><th class="sc">Novi Dark</th><th class="combo">Build (P · S · Sp · D)</th><th class="num">DPS</th><th class="num">vs best</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px"><button class="act" id="more" type="button">Show 20 more</button></p>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Rules and assumptions</h2>
+  <details class="more"><summary>How a hit is worked out</summary>
+    <ol class="rules mute">
+      <li><b>Strength</b> = listed damage × (1 + buffs) × level (+1% per level above 1). Ruby Siphon Spell ×4 at 3 Darkspell or less; Ruby Magicked Fleche × your Darkspell.</li>
+      <li>× 1.5 Charge (Magicked Fleche) or × 2 Supercharge (Siphon Spell).</li>
+      <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%. Off by default.</li>
+      <li>× (1 + Hex 10%, Superhex 20% or Poisonhex 10%) while it's on the target.</li>
+    </ol>
+    <p class="mute">"90(x2)" is 90 per hit: 1 hit, plus 1 for each Darkspell the ability spends, as far as you have them (game code). So 2 hits with Darkspell, 1 without; Opal's (x3) needs 2 Darkspell and Ruby Sword Thrust's (x4) needs 3. % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
+  </details>
+  <details class="more"><summary>How the rotation is chosen</summary>
+    <p class="mute">Each GCD, the first that applies:</p>
+    <ul class="rules mute">
+      <li><b>Emerald Magicked Fleche</b> at exactly 5 Darkspell. Siphon Spell if it lands on 5, else Sword Thrust.</li>
+      <li><b>Ruby Magicked Fleche</b> at a set Darkspell (1–9), optionally building up with Siphon Spell first.</li>
+      <li><b>Other Magicked Fleche</b> when it has a use and leaves a set Darkspell (0–6), unless uses would go to waste. Or never.</li>
+      <li><b>Siphon Spell</b> at a set Darkspell or less (0–5), optionally before Magicked Fleche.</li>
+      <li><b>Sword Thrust</b> otherwise. With Ruby Sword Thrust, Siphon Spell can wait for its Supercharge.</li>
+    </ul>
+    <p class="mute">Novi Dark has no GCD: used when ready, only at 0 Darkspell, only with Darkspell, or held for the next Magicked Fleche or Siphon Spell. Every combination the fight reaches is tried and the best kept; the choice is listed under the result. Timing from the game code: a reset only happens with more than 0.6 s left, and the cooldown then ends 100 ms later (Magicked Fleche with uses can be reset whenever one is missing: all its uses come back at once, its recharge stops and the next use starts a new one). Each use starts a hidden cooldown on that ability that a reset can't cut short: 0.7 s for Novi Dark, 0.3 s for an ability with a GCD, 1 s for the automatic Siphon Spell. Two uses you make are at least 150 ms apart. From the System page: Haste ×0.8 GCD, GCD at least 0.3 s.</p>
+  </details>
+  <details class="more"><summary>Where the wiki is silent</summary>
+    <ul class="rules mute">
+      <li>Darkspell starts at 0, max 9.</li>
+      <li>(xN) hits: 1, plus 1 per Darkspell the ability spends, as far as you have them (game code). Opal hits twice with 1 left. Emerald Sword Thrust spends none but still needs 1 for its second hit.</li>
+      <li>Every ability spends 1 Darkspell unless its gem says otherwise, Novi Dark included. Emerald Sword Thrust and Ruby and Emerald Siphon Spell spend none.</li>
+      <li>Siphon Spell spends, then gains once per cast (1 → 5, 4 → 8): only its first hit gains, not its second or Sapphire's 4 extra hits (game code).</li>
+      <li>Siphon Spell's "3 or less" counts Darkspell before use; Ruby Sword Thrust's counts what's left, so it also Supercharges from 0.</li>
+      <li>Emerald Siphon Spell hits once ("80", no x2), first about 1 s into the fight (game code: it waits out its 1 s hidden cooldown), then every 4 s.</li>
+      <li>Supercharge holds 1, Charge holds 3 (shared with Garnet Magicked Fleche); one spent per cast.</li>
+      <li>Magicked Fleche's cooldown starts on a use from full and refills all uses at once. Garnet's extra use comes back at once; a reset from loot or Repeat refills all uses at once and stops the recharge (game code).</li>
+      <li>Ruby Magicked Fleche is a plain 10 s cooldown with its 1.5 s GCD, not a use (game data), so loot resets it only with more than 0.6 s left.</li>
+      <li>Ruby Magicked Fleche is one hit of 140 × Darkspell (0 with none); Charge applies.</li>
+      <li>Every Novi Dark hit applies its Hex again, 125 ms after the hit (game code). A new one keeps the later end and the larger strength; they don't stack.</li>
+      <li>Poisonhex: 40 a tick for 7 s, on the game's 1 s clock (whole seconds of the fight; game code); gets level and its +10%, no crit.</li>
+      <li>Opal Siphon Spell's extra hit (80, +5 Darkspell) comes 125 ms after each debuff lands, so twice after a Novi Dark that hits twice (game code), and gets it; it spends no Supercharge. Garnet Novi Dark never triggers it.</li>
+      <li>Garnet Novi Dark's buff: one of the Ancient page's 11, equally likely, for 8 s, after its hits. "Smite 4" and the like count as one stack.</li>
+      <li>Smite, Counter, Vanish, Blackstrike and Antihex raise all damage but Poisonhex. Flash-Chr and Wavestrike raise attacks only; Novi Dark and Opal Siphon Spell's extra hit aren't attacks, Emerald's automatic Siphon Spell is.</li>
+      <li>Novi Dark is ready and Magicked Fleche full at the pull. One target, every hit lands, no potions, allies or movement, no prolonged-fight crit growth.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>Garnet Novi Dark's buffs</summary>
+    <p class="mute">Antihex, plus one of these at random for 8 s (Status Effects page):</p>
+    <div class="scroll"><table class="bufft" id="bufft"></table></div>
+  </details>
+  <details class="more"><summary>How sure is this?</summary>
+    <ul class="rules mute" id="sure">
+      <li><b>Wiki numbers:</b> 227 values and every gem and buff text checked by script against the saved wiki pages, no mismatches. The luck maths matches the System page's table.</li>
+      <li><b>Simulation:</b> a separately written 5 ms tick simulator matched it exactly in 19,440 fights, and within noise in 2,128 random comparisons.</li>
+      <li><b>Rotation:</b> a beam search beat these rules by 0.1–2.8% on the 10 best builds (1.3% on average), mostly through timing the rules don't attempt. The top two don't change.</li>
+      <li><b>Loot:</b> 86 hand-worked checks (<code>check-items.js</code>). No item has been measured in game.</li>
+      <li><b>Not checked:</b> the calls under "Where the wiki is silent" that the game data doesn't settle. Settled by the game data: Novi Dark spending 1 Darkspell, Ruby Sword Thrust Supercharging from 0 (it checks Darkspell before spending, 6 or less), Ruby Siphon Spell's ×4 on its strength (so Supercharge doubles it), and Siphon Spell's one gain per cast.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>The wiki numbers used</summary>
+    <p class="mute">From the Spellsword page. A dash means blank: the base value carries over.</p>
+    <div class="scroll"><table class="datat" id="datat"></table></div>
+  </details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Sources (rns.miraheze.org): <a href="https://rns.miraheze.org/wiki/Spellsword">Spellsword</a>, <a href="https://rns.miraheze.org/wiki/Status_Effects">Status Effects</a>, <a href="https://rns.miraheze.org/wiki/Damage_Calculation">Damage Calculation</a>, <a href="https://rns.miraheze.org/wiki/System">System</a> (luck, Haste, the random buff pool), <a href="https://rns.miraheze.org/wiki/Ancient">Ancient</a> (that pool's list), <a href="https://rns.miraheze.org/wiki/Loot">Loot</a> (via <a href="https://github.com/cronox123/RabbitAndSteel-WebTool">cronox123/RabbitAndSteel-WebTool</a>'s transcription). Hit counts, resets, hidden cooldowns and status timing: the game's own ability data. Rabbit and Steel is by mino_dev; this is an unofficial fan calculator.
+</div></footer>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+<!-- The shared loot files (RNS_ITEM_TEXT): in loot/ in the repo (serve the repo root), next to the page in the published copy. -->
+<script>['item-text.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
+<script src="engine.js"></script>
+<script>
+{
+const E = window.RNS_SPELLSWORD;
+const $ = id => document.getElementById(id);
+const SLOTS = [
+  { k: 'P', name: 'Primary', ab: 'Sword Thrust' },
+  { k: 'S', name: 'Secondary', ab: 'Siphon Spell' },
+  { k: 'Sp', name: 'Special', ab: 'Magicked Fleche' },
+  { k: 'D', name: 'Defensive', ab: 'Novi Dark' }
+];
+const GN = { none: 'No gem', opal: 'Opal', sapphire: 'Sapphire', ruby: 'Ruby', garnet: 'Garnet', emerald: 'Emerald' };
+const GC = { // rim, body, shade
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'] };
+const SHAPE = { // outline in a 24 box, and the point it shrinks towards
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12]
+};
+const GLYPH = { // slot marks in a 24 box
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>'
+};
+// Wiki text, verbatim from the Spellsword page (desc fields; <br> as spaces, {{Status|X|t=Y}} as X (Y), '''bold''' as plain)
+const DESC = {
+  P: {
+    none: 'Deals 90 damage to an area infront of you. Hits twice when you have Darkspell.',
+    opal: 'Deals more damage and hits more times, but now consumes 2 Darkspell.',
+    sapphire: 'GCD is reduced. You will be unaffected by any loot or abilities that change movement speed.',
+    ruby: 'Hits more times, but now consumes 3 Darkspell and has a longer GCD. If this ability leaves you with 3 Darkspell or less, Supercharge your Secondary.',
+    garnet: 'Charge your Special once, up to maximum of 3 times.',
+    emerald: 'No longer consumes Darkspell. Range is increased.'
+  },
+  S: {
+    none: 'Deals 80 damage in a moderate radius near your target Hits twice when you have Darkspell. Gain 5 Darkspell for each enemy you hit, up to a maximum of 9.',
+    opal: 'Additionally deals listed damage (only 1 hit) to enemies you apply debuffs to. Darkspell is gained via these hits as well.',
+    sapphire: 'Amount of Darkspell gained is increased to 7. No longer slows movement. Hits 4 additional times if you have 3 Darkspell or less.',
+    ruby: 'Amount of Darkspell gained is increased to 9. No longer deals damage twice and no longer consumes Darkspell Deals 4x damage if used with 3 Darkspell or less.',
+    garnet: 'Amount of Darkspell gained is increased to 7. If used when you have 3 Darkspell or less, has 50% chance to reset your Defensive.',
+    emerald: 'Amount of Darkspell gained is increased to 9. No longer consumes Darkspell. You can no longer activate this ability manually; instead, it activates automatically every 4 seconds.'
+  },
+  Sp: {
+    none: 'Deals 120 damage to a line in the direction you\'re facing. Hits twice when you have Darkspell. Gains 3 uses per cooldown.',
+    opal: 'Now consumes 2 Darkspell.',
+    sapphire: 'Gains 5 uses per cooldown.',
+    ruby: 'Deals listed damage multiplied by amount of Darkspell you currently have. Width of attack is larger, GCD is longer, consumes all Darkspell, and slows movement upon use. No longer gains multiple uses.',
+    garnet: 'On use, has a 30% chance to gain an extra use and Charge itself.',
+    emerald: 'Deals significantly more damage and no longer has a cooldown. Only usable when you have exactly 5 Darkspell.'
+  },
+  D: {
+    none: 'Gain brief invulnerability, erase projectiles in a radius around you, and deal 50 damage to all enemies. Additionally, applies Hex (5s) to all enemies. Hits twice when you have Darkspell.',
+    opal: 'Now inflicts Superhex (7s) instead.',
+    sapphire: 'No special effect.',
+    ruby: 'Only hits in a radius around user.',
+    garnet: 'Deals more damage and no longer inflicts Hex. Now grants a random buff for 8 seconds and Antihex (8s) to all allies.',
+    emerald: 'Now inflicts Poisonhex (7s, 40) instead.'
+  }
+};
+// Wiki stat fields: [dmg, gcd, cd, max_uses]; '' = blank on the wiki
+const WIKI = {
+  P: { none: ['90(x2)', '1.0', '', ''], opal: ['110(x3)', '', '', ''], sapphire: ['', '0.6', '', ''], ruby: ['90(x4)', '1.4', '', ''], garnet: ['110(x2)', '', '', ''], emerald: ['140(x2)', '', '', ''] },
+  S: { none: ['80(x2)', '1.5', '', ''], opal: ['', '', '', ''], sapphire: ['60(x2)', '1.1', '', ''], ruby: ['160', '1.8', '', ''], garnet: ['120(x2)', '', '', ''], emerald: ['80', '0', '4', ''] },
+  Sp: { none: ['120(x2)', '0.8', '10', '3'], opal: ['140(x3)', '', '', ''], sapphire: ['160(x2)', '', '', '5'], ruby: ['140', '1.5', '', '1'], garnet: ['140(x2)', '', '', ''], emerald: ['340(x2)', '1.0', '0', '1'] },
+  D: { none: ['50(x2)', '', '15', ''], opal: ['', '', '', ''], sapphire: ['', '', '10', ''], ruby: ['300(x2)', '', '', ''], garnet: ['150(x2)', '', '', ''], emerald: ['', '', '', ''] }
+};
+// Status Effects page text for Garnet Novi Dark's buffs, and how the sim applies each
+const BUFF_INFO = {
+  antihex: ['Deal 20% more damage.', '+20% to all damage (every Garnet Novi Dark)'],
+  smite: ['Deal 10% more damage.', '+10% to all damage'],
+  haste: ['Hastens GCD actions by 20%. Movement speed is increased.', 'GCDs × 0.8 (min 0.3 s)'],
+  counter: ['Deal 50% more damage. Wears off when you use an attack.', '+50% until your next attack'],
+  flutterstep: ['Movement speed and mobility are increased.', 'no damage effect'],
+  flowStr: ['Your Primary deals 70% more damage.', '+70% to Sword Thrust'],
+  flowDex: ['Your Secondary deals 70% more damage.', '+70% to Siphon Spell'],
+  flowInt: ['Your Special deals 70% more damage.', '+70% to Magicked Fleche'],
+  flashChr: ['Your next attack deals 70% more damage.', '+70% to your next attack'],
+  vanish: ['Disappear and evade attacks until you use an attack. Increases damage dealt by 30%.', '+30% until your next attack'],
+  blackstrike: ['Deal 200% more damage. Wears off when you use an attack.', '+200% until your next attack'],
+  wavestrike: ['Your next two attacks deal 100% more damage.', '+100% to your next two attacks']
+};
+const BUFF_SHORT = { antihex: 'Anti', smite: 'Smite', haste: 'Haste', counter: 'Counter', flutterstep: 'Flutter', flowStr: 'Str', flowDex: 'Dex', flowInt: 'Int', flashChr: 'Flash', vanish: 'Vanish', blackstrike: 'Black', wavestrike: 'Wave' };
+const HEX_NAME = { hex: 'Hex', superhex: 'Superhex', poisonhex: 'Poisonhex' };
+const IT = window.RNS_ITEM_TEXT; // id -> [name, chest colour, set, text]
+const IDS = Object.keys(IT).map(Number).filter(id => E.ITEMS[id]);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NONE_PAGE = { 'the run model adds the copy': 'copies another item; not modelled on this page', 'gold or XP: counted by the run model': 'gold or XP only' };
+const noneTxt = id => { const n = E.ITEMS[id].none; return n ? 'No damage here: ' + (NONE_PAGE[n] || n) + '.' : ''; };
+// Item icons: one sprite sheet (loot/icons.png, make-icon-atlas.py): cell i = the i-th item id in numeric order, 20 per row. The ring is the chest colour.
+const ICON_ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b), ICON_SHEET = (/-dps\//.test(location.pathname) ? '../loot/' : '') + 'icons.png';
+const dot = (id, px = 40) => { const i = ICON_ORDER.indexOf(id);
+  return '<span class="iico" role="img" aria-label="' + esc(IT[id][0]) + '" title="' + GN[IT[id][1]] + ' chest" style="box-shadow:0 0 0 2px ' + GC[IT[id][1]][1] +
+    ';background-image:url(' + ICON_SHEET + ');background-size:' + 20 * px + 'px ' + Math.ceil(ICON_ORDER.length / 20) * px + 'px;background-position:-' + (i % 20) * px + 'px -' + Math.floor(i / 20) * px + 'px"></span>'; };
+const SRC = [
+  { k: 'Primary', label: 'Sword Thrust', c: 'var(--cP)' },
+  { k: 'Secondary', label: 'Siphon Spell', c: 'var(--cS)' },
+  { k: 'Special', label: 'Magicked Fleche', c: 'var(--cSp)' },
+  { k: 'Defensive', label: 'Novi Dark', c: 'var(--cD)' },
+  { k: 'Poison', label: 'Poisonhex ticks', c: 'var(--cX)' },
+  { k: 'Loot', label: 'Loot hits', c: 'var(--cL)' },
+  { k: 'Debuffs', label: 'Debuffs from loot', c: 'var(--cLX)' }
+];
+
+function gemSVG(g, slot) {
+  if (g === 'none') return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#8f84aa" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>';
+  const [rim, body, shade] = GC[g], [d, cx, cy] = SHAPE[g];
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="' + rim + '" stroke="#140d26" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/><path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') + '</svg>';
+}
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = x => (Math.round(x * 100) / 100) + ' s';
+const pct = x => Math.round(x * 100) + '%';
+const buildName = g => SLOTS.every(s => g[s.k] === 'none') ? 'No gems on any ability' :
+  SLOTS.map(s => '<span class="g">' + (g[s.k] === 'none' ? '' : gemSVG(g[s.k])) + (g[s.k] === 'none' ? s.ab + ' (no gem)' : GN[g[s.k]] + ' ' + s.ab) + '</span>').join(' ');
+const keyOf = g => g.P + '/' + g.S + '/' + g.Sp + '/' + g.D;
+const settingsTxt = o => o.T + ' s fights, level ' + o.level + ', luck ' + o.luck + ', crits ' + (o.noCrit ? 'off' : 'on') +
+  (o.items.length ? ', ' + o.items.length + ' loot item' + (o.items.length > 1 ? 's' : '') + ' (' + o.items.map(id => IT[id][0]).join(', ') + ')' : ', no loot');
+
+// ---- state ----
+const clamp = (v, lo, hi, dflt) => { if (v === '' || v === null || v === undefined) return dflt; v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+let gems = { P: 'none', S: 'none', Sp: 'none', D: 'none' };
+let opt = { T: 120, level: 1, luck: 0, runs: 60, noCrit: true, items: [], gold: 0, spent: 0 };
+let locks = { P: 'any', S: 'any', Sp: 'any', D: 'any' };
+let shown = 20, ranking = null, rankByKey = null, shownDps = null, rankTmr = null;
+const scheduleRank = (ms = 600) => { clearTimeout(rankTmr); rankTmr = setTimeout(startRanking, ms); };
+try {
+  const s = JSON.parse(localStorage.getItem('rns-spellsword-dps') || 'null');
+  if (s && s.gems) SLOTS.forEach(sl => { if (E.GEMS.includes(s.gems[sl.k])) gems[sl.k] = s.gems[sl.k]; });
+  if (s && s.opt) {
+    if ('T' in s.opt) opt.T = clamp(s.opt.T, 10, 600, 120);
+    if ('level' in s.opt) opt.level = Math.round(clamp(s.opt.level, 1, 99, 1));
+    if ('luck' in s.opt) opt.luck = clamp(s.opt.luck, 0, 200, 0);
+    if ('runs' in s.opt) opt.runs = Number(s.opt.runs) === 200 ? 200 : 60;
+    if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
+    if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
+    if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && IT[id] && a.indexOf(id) === i);
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem('rns-spellsword-dps', JSON.stringify({ v: 1, gems, opt })); } catch (e) {} }
+
+// ---- loadout ----
+const hitsTxt = (d, h) => '<b>' + d + (h > 1 ? ' × ' + h : '') + '</b>' + (h > 2 ? ' with ' + (h - 1) + ' Darkspell' : h > 1 ? ' with Darkspell' : '');
+const spendTxt = n => n === 0 ? '<b>no</b> Darkspell spent' : 'spends <b>' + n + '</b> Darkspell';
+function statLine(slot, g) {
+  const parts = [];
+  if (slot.k === 'P') {
+    const t = E.PRIMARY[g];
+    parts.push(hitsTxt(t.dmg, t.hits), 'GCD <b>' + sec(t.gcd) + '</b>', spendTxt(t.use));
+    if (t.superAt !== undefined) parts.push('left with <b>' + t.superAt + '</b> or less: Supercharges Siphon Spell');
+    if (t.chargeSp) parts.push('Charges Magicked Fleche, up to <b>' + t.chargeSp + '</b>');
+  }
+  if (slot.k === 'S') {
+    const t = E.SECONDARY[g];
+    parts.push((t.hits > 1 ? hitsTxt(t.dmg, t.hits) : '<b>' + t.dmg + '</b>, one hit'), t.auto ? '<b>automatic</b> every <b>' + sec(t.cd) + '</b>, no GCD' : 'GCD <b>' + sec(t.gcd) + '</b>, no cooldown',
+      spendTxt(t.use), 'gains <b>' + t.gain + '</b> Darkspell (max 9)');
+    if (t.lowHits) parts.push('<b>+' + t.lowHits + '</b> hits with 3 or less');
+    if (t.lowMult) parts.push('<b>× ' + t.lowMult + '</b> with 3 or less');
+    if (t.lowReset) parts.push('with 3 or less: <b>' + pct(t.lowReset) + '</b> to reset Novi Dark');
+    if (t.onDebuff) parts.push('<b>' + t.dmg + '</b> and <b>+5</b> Darkspell whenever Novi Dark applies its debuff (once per hit)');
+  }
+  if (slot.k === 'Sp') {
+    const t = E.SPECIAL[g];
+    parts.push(t.perDs ? '<b>' + t.dmg + ' × your Darkspell</b>, one hit' : hitsTxt(t.dmg, t.hits), 'GCD <b>' + sec(t.gcd) + '</b>',
+      t.cd ? (t.stock ? '<b>' + t.uses + '</b> uses, all back every <b>' + sec(t.cd) + '</b>' : 'cooldown <b>' + sec(t.cd) + '</b>') : '<b>no</b> cooldown',
+      t.perDs ? 'spends <b>all</b> Darkspell' : spendTxt(t.use));
+    if (t.need !== undefined) parts.push('only with exactly <b>' + t.need + '</b> Darkspell');
+    if (t.extra) parts.push('<b>' + pct(t.extra) + '</b>: a use back and a Charge');
+  }
+  if (slot.k === 'D') {
+    const t = E.DEFENSIVE[g];
+    parts.push(hitsTxt(t.dmg, t.hits), 'cooldown <b>' + sec(t.cd) + '</b>', '<b>no</b> GCD', 'spends <b>1</b> Darkspell');
+    if (t.debuff) parts.push(HEX_NAME[t.debuff] + ' <b>+' + pct(t.pct) + '</b> damage taken for <b>' + t.time + ' s</b>' + (t.dot ? ', plus <b>' + t.dot + '</b> a second' : ''));
+    if (t.buff) parts.push('Antihex <b>+20%</b> and a random buff for <b>8 s</b>');
+  }
+  return parts.join(' · ');
+}
+function buildLoadout() {
+  $('loadout').innerHTML = SLOTS.map(s =>
+    '<div class="slot" data-slot="' + s.k + '"><div class="slothead"><b>' + s.ab + '</b><span>' + s.name + '</span></div>' +
+    '<div class="gems" role="radiogroup" aria-label="' + s.name + ' gem">' +
+    E.GEMS.map(g => '<button type="button" class="gem" role="radio" id="g-' + s.k + '-' + g + '" data-slot="' + s.k + '" data-gem="' + g + '" aria-checked="false">' + gemSVG(g, s.k) + '<span>' + GN[g] + '</span></button>').join('') +
+    '</div><div class="desc" id="d-' + s.k + '"></div><div class="stats" id="st-' + s.k + '"></div></div>').join('');
+  $('loadout').addEventListener('click', e => {
+    const b = e.target.closest('.gem'); if (!b) return;
+    gems[b.dataset.slot] = b.dataset.gem; save(); renderSelected();
+  });
+  $('loadout').addEventListener('keydown', e => {
+    const b = e.target.closest('.gem'); if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const i = E.GEMS.indexOf(b.dataset.gem), n = E.GEMS.length;
+    const ng = E.GEMS[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? n - 1 : 1)) % n];
+    gems[b.dataset.slot] = ng; save(); renderSelected(); $('g-' + b.dataset.slot + '-' + ng).focus();
+  });
+}
+function renderLoadout() {
+  SLOTS.forEach(s => {
+    E.GEMS.forEach(g => {
+      const b = $('g-' + s.k + '-' + g); const on = gems[s.k] === g;
+      b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+    });
+    $('d-' + s.k).textContent = DESC[s.k][gems[s.k]];
+    $('st-' + s.k).innerHTML = statLine(s, gems[s.k]);
+  });
+}
+
+// ---- result ----
+function rotationText(g, r) {
+  const p = r.policy, tch = r.touched || {}, out = [], manual = g.S !== 'emerald';
+  if (!manual) out.push('Siphon Spell fires by itself about 1 s into the fight and every 4 s after, topping Darkspell up to 9.');
+  if (g.Sp === 'emerald' && !r.casts.Special) out.push('Magicked Fleche needs exactly 5 Darkspell, which this build never reaches' + (manual ? '' : ': the automatic Siphon Spell keeps topping it back up to 9') + ', so it\'s never cast.');
+  else if (g.Sp === 'emerald') out.push('Magicked Fleche whenever you have exactly 5 Darkspell.' + (manual ? ' Siphon Spell when it would land you on exactly 5' + (p.sMax > 0 && tch.sMax ? ' or you have ' + p.sMax + ' or less' : '') + '.' : ''));
+  else if (g.Sp === 'ruby') {
+    const m = parseInt(p.rf, 10);
+    out.push('Ruby Magicked Fleche when it\'s ready and you have ' + (m <= 1 ? 'any' : m + ' or more') + ' Darkspell' + (p.rf.endsWith('+') ? ', using Siphon Spell to build up to that first' : '') + '.');
+  } else if (p.spKeep === 'off') out.push('Magicked Fleche is never used: its GCD is worth more spent on the others.');
+  else {
+    const waste = tch.spWaste && p.spWaste;
+    out.push('Magicked Fleche whenever it has a use' + (p.spKeep > 0 ? ' and leaves ' + p.spKeep + ' Darkspell or more' + (waste ? '' : ' (or would otherwise waste uses)') : '') + '.' +
+      (waste ? ' Uses may go to waste: with your loot that beats casting at a bad moment.' : ''));
+    if (tch.order && p.order === 's') out.push(manual ? 'At or below the Siphon Spell count below, Siphon Spell goes before Magicked Fleche.' : 'At 0 Darkspell, Magicked Fleche waits for the automatic Siphon Spell.');
+  }
+  if (manual && g.Sp !== 'emerald') out.push(p.sMax >= 9 ? 'Siphon Spell whenever nothing above applies: with your loot it beats Sword Thrust as the filler.' :
+    'Siphon Spell when you have ' + (p.sMax === 0 ? 'no Darkspell' : p.sMax + ' Darkspell or less') + ', otherwise Sword Thrust.');
+  else if (manual) out.push('Otherwise Sword Thrust.');
+  else out.push('Sword Thrust on every other GCD.');
+  if (tch.superWait && p.superWait) out.push('A Siphon Spell that isn\'t Supercharged waits for a Ruby Sword Thrust that will Supercharge it.');
+  const dm = { asap: 'Novi Dark as soon as it\'s ready', ds0: 'Novi Dark only at 0 Darkspell, so it doesn\'t spend one', ds1: 'Novi Dark only while you have Darkspell, so it hits twice',
+    sp: 'Novi Dark held for the next Magicked Fleche', s: 'Novi Dark held for the next Siphon Spell',
+    never: 'Never use Novi Dark (keeps the loot bonus that ends on your Defensive)' }[p.dMode];
+  out.push(dm + (g.Sp === 'emerald' && p.dMode !== 'never' ? ', never at exactly 5 Darkspell, and always when it would bring you to 5' : '') + '.');
+  // options only loot opens up
+  if (tch.trig && p.trig) out.push('Loot: when an item that fires "when you use" an ability is ready, that ability goes first.');
+  if (tch.boost && p.boost) out.push('Loot: while a timed loot bonus favours one ability by 50% or more (Tiny Fork, Stirring Spoon), that ability goes first.');
+  if (tch.fb) out.push('Loot: when the choice above is on a cooldown from loot, ' +
+    (p.fb === 'wait' ? 'wait for it.' : p.fb === 'sp' ? 'Sword Thrust, else Magicked Fleche, else Siphon Spell.' : 'Sword Thrust, else Siphon Spell, else Magicked Fleche.'));
+  if (tch.noRepeat && p.noRepeat) out.push('Loot: never use the same ability twice in a row (Dark Wings).');
+  return out;
+}
+function renderSelected() {
+  renderLoadout();
+  const rk = rankByKey && rankByKey[keyOf(gems)];
+  let r = E.evaluate(gems, opt);
+  if (rk && rk.full) r = Object.assign({}, r, rk.full, { derived: Object.assign({}, r.derived, rk.full.derived) }); // a re-run top build shows its re-run numbers
+  $('dps').innerHTML = fmt(r.dps) + (r.random ? '<small>± ' + fmt(r.se, 1) + '</small>' : '');
+  $('buildname').innerHTML = buildName(gems);
+  $('mini').innerHTML = '<b>' + fmt(r.dps) + '</b> DPS' + (ranking ? ' · rank #' + rankByKey[keyOf(gems)].rank : '');
+  const tot = SRC.reduce((a, s) => a + r.dmg[s.k], 0) || 1;
+  $('bar').innerHTML = SRC.filter(s => r.dmg[s.k] > 0).map(s => '<i style="width:' + (100 * r.dmg[s.k] / tot).toFixed(2) + '%;background:' + s.c + '"></i>').join('');
+  $('legend').innerHTML = SRC.filter(s => r.dmg[s.k] > 0).map(s =>
+    '<div><em style="background:' + s.c + '"></em><span>' + s.label + '</span><span class="num">' + fmt(r.dmg[s.k] / opt.T) + ' DPS</span><span class="num faint">' + fmt(100 * r.dmg[s.k] / tot) + '%</span></div>').join('');
+  const dv = r.derived, perMin = x => fmt(x * 60 / opt.T, 1);
+  const D = E.DEFENSIVE[gems.D];
+  const sixth = D.buff ? '<div><b>' + fmt(100 * r.buffDmg / tot) + '%</b><span>of damage from Antihex and buffs</span></div>' :
+    '<div><b>' + fmt(100 * r.hexDmg / tot) + '%</b><span>of damage from ' + HEX_NAME[D.debuff] + '</span></div>';
+  $('kv').innerHTML =
+    (dv.critOn ? '<div><b>' + fmt(dv.crit * 100) + '%</b><span>crit chance (luck ' + fmt(dv.luck) + ')</span></div>' :
+      '<div><b>off</b><span>critical hits (luck ' + fmt(dv.luck) + ')</span></div>') +
+    '<div><b>' + fmt(100 * r.dsShare) + '%</b><span>of casts with Darkspell</span></div>' +
+    '<div><b>' + perMin(r.casts.Special) + '</b><span>Magicked Fleches / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Secondary) + '</b><span>Siphon Spells / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Primary) + '</b><span>Sword Thrusts / min</span></div>' + sixth;
+  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
+  renderCompare(r);
+  drawTimeline(r);
+  if (ranking) renderRanking();
+  shownDps = r;
+  if (sugg && sugg.k !== stateKey()) { sugg = null; renderSuggest(); } // the build changed: the old suggestions no longer apply
+  renderMine();
+}
+function renderCompare(r) {
+  if (!ranking) { $('compare').textContent = 'Ranking all 1,296 builds…'; return; }
+  const me = rankByKey[keyOf(gems)], best = ranking[0], base = rankByKey['none/none/none/none'];
+  const vsBase = base.dps > 0 ? 100 * (me.dps / base.dps - 1) : null;
+  const vsBest = best.dps > 0 ? 100 * (1 - me.dps / best.dps) : 0;
+  const baseTxt = me === base ? 'this is the no-gem build' : vsBase === null ? 'no gems deals 0 DPS' : (vsBase >= 0 ? fmt(vsBase, 1) + '% more than' : fmt(-vsBase, 1) + '% less than') + ' no gems';
+  $('compare').innerHTML = 'Rank <b>#' + me.rank + '</b> of 1,296 · ' + baseTxt +
+    (me.rank === 1 ? ' · the best build for these settings.' : ' · ' + (best.dps > 0 ? fmt(vsBest, 1) + '% behind the best (' + fmt(best.dps) + ' DPS).' : 'tied with the best (0 DPS).') + ' <p style="margin-top:10px"><button type="button" class="act" id="loadbest">Load the best build</button></p>');
+  const lb = $('loadbest'); if (lb) lb.onclick = () => { gems = Object.assign({}, best.g); save(); renderSelected(); };
+}
+
+// ---- timeline ----
+const LANES = [
+  { k: 'P', label: 'Sword Thrust', short: 'P', c: 'var(--cP)' },
+  { k: 'S', label: 'Siphon Spell', short: 'S', c: 'var(--cS)' },
+  { k: 'Sp', label: 'Magicked Fleche', short: 'Sp', c: 'var(--cSp)' },
+  { k: 'D', label: 'Novi Dark', short: 'D', c: 'var(--cD)' },
+  { k: 'DS', label: 'Darkspell', short: 'DS', c: 'var(--cDS)', h: 1.7 },
+  { k: 'B', label: 'Hex', short: 'Hex', c: 'var(--cB)' },
+  { k: 'L', label: 'Loot', short: 'Loot', c: 'var(--cL)' }
+];
+const isPoisonhex = e => e.kind === 'X' && e.label === 'Poisonhex tick';
+const WIN = 30, REFINE_TOP = 40;
+const refineRuns = o => (o.runs >= 200 ? 1000 : 600);
+let lastSim = null;
+function drawTimeline(r) {
+  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems), loot: opt.items.length > 0 };
+  drawTL();
+  const D = E.DEFENSIVE[gems.D];
+  $('tlnote').textContent = 'One simulated fight' + (r.random ? ' (one roll; the DPS averages ' + r.runs + ')' : '') + '. Hover a block for details.';
+  const lootOn = opt.items.length > 0;
+  $('tlkey').innerHTML = '<span>Bar length = GCD time. Diamonds = no GCD or automatic.</span><span><em style="background:none;border:2px solid #fff"></em>White outline = Charged or Supercharged</span>' +
+    '<span><em style="background:var(--cDS)"></em>Darkspell count, 0 to 9</span>' +
+    (D.buff ? '<span><em style="background:var(--cB)"></em>Antihex and Garnet buff' + (lootOn ? ', and buffs from loot' : '') + ', until it ends or is used up</span>' :
+      '<span><em style="background:var(--cB)"></em>' + HEX_NAME[D.debuff] + ' on the target' + (D.dot ? ' (dots: Poisonhex ticks)' : '') + (lootOn ? ', and buffs from loot' : '') + '</span>') +
+    (lootOn ? '<span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots)</span>' : '');
+}
+function drawTL() {
+  if (!lastSim) return;
+  const svg = $('tl'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const narrow = W < 520, win = Math.min(WIN, opt.T), g = lastSim.g, sim = lastSim.sim, D = E.DEFENSIVE[g.D];
+  const hasLoot = sim.log.some(e => e.kind === 'L' || (e.kind === 'X' && !isPoisonhex(e))) || lastSim.loot;
+  const lootBuffs = !D.buff && sim.buffs.length > 0;
+  const lanes = LANES.filter(l => l.k !== 'L' || hasLoot).map(l => l.k === 'B' ? Object.assign({}, l, D.buff ? { label: 'Buffs', short: 'Buff' } :
+    lootBuffs ? { label: HEX_NAME[D.debuff] + ', buffs', short: 'Hex+' } : { label: HEX_NAME[D.debuff], short: 'Hex' }) : l);
+  const L = narrow ? 40 : 128, R = 12, top = 8, bottom = 26, pad = 12;
+  const units = lanes.reduce((a, l) => a + (l.h || 1), 0), unit = (H - top - bottom) / units;
+  const ys = {}; let acc = top; lanes.forEach(l => { ys[l.k] = { y: acc, h: unit * (l.h || 1) }; acc += unit * (l.h || 1); });
+  const x = t => L + pad + (W - L - R - pad) * t / win;
+  let s = '';
+  lanes.forEach(l => {
+    const { y, h } = ys[l.k];
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + h) + '" y2="' + (y + h) + '" stroke="#3a2d52"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y + h / 2 + 5) + '" text-anchor="end" fill="#bdb3d3" font-size="13">' + (narrow ? l.short : l.label) + '</text>';
+  });
+  const step = narrow ? 5 : 2;
+  for (let t = 0; t <= win + 1e-9; t += step) {
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + top + '" y2="' + (H - bottom) + '" stroke="#3a2d52" stroke-dasharray="2 4"/>';
+    s += '<text x="' + x(t) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8f84aa" font-size="12">' + t + 's</text>';
+  }
+  { // Darkspell counter as a stepped area
+    const { y, h } = ys.DS, yv = v => y + h - 4 - (h - 10) * v / 9;
+    const pts = sim.dsLog.filter(e => e.t <= win);
+    let d = 'M' + x(0) + ' ' + yv(0), last = 0;
+    pts.forEach(e => { d += 'L' + x(e.t) + ' ' + yv(last) + 'L' + x(e.t) + ' ' + yv(e.ds); last = e.ds; });
+    d += 'L' + x(win) + ' ' + yv(last);
+    const marks = [];
+    if (E.SPECIAL[g.Sp].need !== undefined) marks.push([E.SPECIAL[g.Sp].need, 'exactly 5']);
+    if (E.PRIMARY[g.P].superAt !== undefined || E.SECONDARY[g.S].lowHits || E.SECONDARY[g.S].lowMult || E.SECONDARY[g.S].lowReset) marks.push([3, '3 or less']);
+    marks.forEach(([v, lab]) => {
+      s += '<line x1="' + x(0) + '" x2="' + x(win) + '" y1="' + yv(v) + '" y2="' + yv(v) + '" stroke="#d2b4ff" stroke-dasharray="4 4" opacity=".55"/>';
+      if (!narrow) s += '<text x="' + (x(win) - 4) + '" y="' + (yv(v) - 4) + '" text-anchor="end" fill="#d2b4ff" font-size="12" opacity=".8">' + lab + '</text>';
+    });
+    s += '<path d="' + d + 'L' + x(win) + ' ' + yv(0) + 'L' + x(0) + ' ' + yv(0) + 'Z" fill="var(--cDS)" opacity=".35"/>';
+    s += '<path d="' + d + '" fill="none" stroke="var(--cDS)" stroke-width="2"/>';
+    s += '<text x="' + (x(0) - 4) + '" y="' + (yv(9) + 4) + '" text-anchor="end" fill="#8f84aa" font-size="11">9</text><text x="' + (x(0) - 4) + '" y="' + (yv(0) + 4) + '" text-anchor="end" fill="#8f84aa" font-size="11">0</text>';
+  }
+  { // Hex windows or Garnet buffs, packed into rows when they overlap
+    const list = (D.buff ? [] : sim.hexLog.map(b => Object.assign({ name: HEX_NAME[b.kind], hex: true }, b))).concat(sim.buffs)
+      .filter(b => b.start < win && b.end > b.start).sort((a, b) => a.start - b.start);
+    const rowsEnd = [], placed = list.map(b => {
+      let r = rowsEnd.findIndex(e => e <= b.start + 1e-9); if (r < 0) { r = rowsEnd.length; rowsEnd.push(0); }
+      rowsEnd[r] = b.end; return { b, r };
+    });
+    const { y: by, h: bh } = ys.B, nr = Math.max(1, rowsEnd.length), y0 = by + bh * .12, rh = bh * .76 / nr;
+    placed.forEach(({ b, r }) => {
+      const x0 = x(b.start), w = Math.max(3, x(Math.min(b.end, win)) - x0 - 1), y = y0 + r * rh;
+      const info = b.hex ? '+' + pct(D.pct) + ' damage taken' : BUFF_INFO[b.kind] ? BUFF_INFO[b.kind][1] : 'from loot';
+      const tip = '<title>' + esc(b.name) + ' ' + b.start.toFixed(2) + '–' + b.end.toFixed(2) + ' s · ' + esc(info) + '</title>';
+      s += '<g><rect x="' + x0 + '" y="' + (y + 1) + '" width="' + w + '" height="' + Math.max(4, rh - 2) + '" rx="3" fill="var(--cB)" opacity="' + (info === 'no damage effect' ? .45 : .9) + '">' + tip + '</rect>';
+      const short = b.hex ? b.name : BUFF_SHORT[b.kind] || b.name.slice(0, 5);
+      const label = w > b.name.length * 7 + 8 ? b.name : w > short.length * 7 + 6 ? short : '';
+      if (label && rh >= 13) s += '<text x="' + (x0 + 4) + '" y="' + (y + rh / 2 + 4) + '" fill="#130e1c" font-size="' + Math.min(12, rh - 3) + '" font-weight="700" pointer-events="none">' + esc(label) + '</text>';
+      s += '</g>';
+    });
+    sim.log.filter(e => isPoisonhex(e) && e.t < win).forEach(e => {
+      s += '<circle cx="' + x(e.t) + '" cy="' + (by + bh - 5) + '" r="3" fill="var(--cX)"><title>' + e.t.toFixed(2) + ' s · Poisonhex tick · ' + fmt(e.dmg) + ' damage</title></circle>';
+    });
+  }
+  if (hasLoot) { // loot debuff ticks as dots on the loot lane
+    const { y, h } = ys.L;
+    sim.log.filter(e => e.kind === 'X' && !isPoisonhex(e) && e.t < win).forEach(e => {
+      s += '<circle cx="' + x(e.t) + '" cy="' + (y + h - 6) + '" r="3" fill="var(--cLX)"><title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + ' · ' + fmt(e.dmg) + ' damage</title></circle>';
+    });
+  }
+  sim.log.filter(e => e.t < win - 0.2 && e.kind !== 'X').forEach(e => {
+    const lane = lanes.find(l => l.k === e.kind); if (!lane) return;
+    const { y, h } = ys[e.kind], tip = '<title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + (e.dmg ? ' · ' + fmt(e.dmg) + ' damage' : '') + '</title>';
+    const dur = e.gcd || 0, hl = /charged/.test(e.label);
+    if (dur) {
+      const w = Math.max(2, x(Math.min(e.t + dur, win)) - x(e.t) - 2);
+      s += '<rect x="' + (x(e.t) + 1) + '" y="' + (y + h * .2) + '" width="' + w + '" height="' + (h * .6) + '" rx="3" fill="' + lane.c + '"' +
+        (hl ? ' stroke="#fff" stroke-width="2"' : '') + '>' + tip + '</rect>';
+    } else {
+      const cx = x(e.t), cy = y + h / 2, rr = Math.min(9, h * .32);
+      s += '<path d="M' + cx + ' ' + (cy - rr) + 'l' + rr + ' ' + rr + 'l' + -rr + ' ' + rr + 'l' + -rr + ' ' + -rr + 'z" fill="' + lane.c + '" stroke="' + (hl ? '#fff' : '#130e1c') + '" stroke-width="' + (hl ? 2 : 1.5) + '">' + tip + '</path>';
+    }
+  });
+  svg.innerHTML = s;
+}
+const tlObs = new ResizeObserver(drawTL); tlObs.observe($('tl'));
+
+// ---- ranking: spread over Web Workers when the browser allows them, else in slices on this thread ----
+function buildFilters() {
+  $('filters').innerHTML = SLOTS.map(s => '<div class="field"><label for="f-' + s.k + '">' + s.ab + '</label><select id="f-' + s.k + '"><option value="any">Any gem</option>' +
+    E.GEMS.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div>').join('') +
+    '<div class="field" style="width:auto"><button type="button" class="act" id="lockmine">Lock to my build</button></div>';
+  SLOTS.forEach(s => $('f-' + s.k).addEventListener('change', e => { locks[s.k] = e.target.value; shown = 20; renderRanking(); }));
+  $('lockmine').addEventListener('click', () => {
+    const all = SLOTS.every(s => locks[s.k] === gems[s.k]);
+    SLOTS.forEach(s => { locks[s.k] = all ? 'any' : gems[s.k]; $('f-' + s.k).value = locks[s.k]; });
+    $('lockmine').textContent = all ? 'Lock to my build' : 'Clear locks';
+    shown = 20; renderRanking();
+  });
+}
+// A runner owns its own workers, so the ranking and the loot searches don't cancel each other.
+// run() drops whatever the runner was doing; its callbacks only fire for the latest run.
+function makeRunner(maxWorkers) {
+  let pool = null, job = 0;
+  const spawn = count => {
+    try {
+      const n = Math.max(1, Math.min(maxWorkers, count, (navigator.hardwareConcurrency || 4) - 1)), ws = [];
+      for (let i = 0; i < n; i++) ws.push(new Worker('rank-worker.js'));
+      return ws;
+    } catch (e) { return null; }
+  };
+  const evalHere = (tk, x, o) => {
+    const oo = x.loot ? Object.assign({}, o, { items: x.loot }) : o;
+    if (tk.kind === 'refine') {
+      const r = E.average(x.g, oo, x.policy, tk.runs);
+      return { i: x.i, dps: r.dps, se: r.se, runs: r.runs, random: r.random, dmg: r.dmg, casts: r.casts, derived: r.derived, touched: r.touched, policy: x.policy, dsShare: r.dsShare, buffDmg: r.buffDmg, hexDmg: r.hexDmg };
+    }
+    const r = E.evaluate(x.g, oo);
+    return { i: x.i, dps: r.dps, se: r.se, policy: r.policy, random: r.random };
+  };
+  function cancel() { job++; if (pool && pool.length) pool.forEach(w => w.terminate()); pool = null; }
+  // Runs tasks ({ items, kind, runs }) on the workers, or here in slices; calls onResults(results) per task and done() at the end.
+  function run(tasks, o, onResults, done) {
+    cancel();
+    const my = job;
+    if (!tasks.length) { done(); return; }
+    const doneFlags = new Array(tasks.length).fill(false);
+    let next = 0, open = 0, failed = false, finished = false;
+    const finish = () => {
+      if (finished || my !== job) return;
+      finished = true;
+      const p = pool; pool = null;
+      if (p) p.forEach(w => w.terminate());
+      done();
+    };
+    const local = () => { // fallback: this thread, 30 ms at a time
+      (function chunk() {
+        if (my !== job) return;
+        const t0 = performance.now();
+        while (next < tasks.length && performance.now() - t0 < 30) {
+          const idx = next++;
+          if (doneFlags[idx]) continue;
+          const tk = tasks[idx];
+          doneFlags[idx] = true;
+          onResults(tk.items.map(x => evalHere(tk, x, o)));
+        }
+        if (next < tasks.length) setTimeout(chunk, 0); else finish();
+      })();
+    };
+    pool = spawn(tasks.length);
+    if (!pool) { local(); return; }
+    const feed = w => {
+      if (my !== job || failed) return;
+      if (next >= tasks.length) { if (open === 0) finish(); return; }
+      const idx = next++; w._idx = idx; open++;
+      const tk = tasks[idx];
+      w.postMessage({ job: my, kind: tk.kind, items: tk.items, opt: o, runs: tk.runs });
+    };
+    pool.forEach(w => {
+      w.onmessage = e => { if (e.data.job !== my || my !== job || failed) return; open--; doneFlags[w._idx] = true; onResults(e.data.results); feed(w); };
+      w.onerror = () => { if (failed || my !== job) return; failed = true; const p = pool; pool = null; if (p) p.forEach(x => x.terminate()); next = 0; open = 0; local(); };
+    });
+    pool.forEach(feed);
+  }
+  return { run, cancel };
+}
+const ranker = makeRunner(8), looter = makeRunner(4);
+function startRanking() {
+  const combos = E.allCombos(), out = combos.map(g => ({ g })), o = Object.assign({}, opt, { items: opt.items.slice() });
+  ranking = null; rankByKey = null; renderCompare({ dps: 0 });
+  $('rank').tBodies[0].innerHTML = ''; $('more').hidden = true;
+  const t0 = performance.now();
+  const per = o.items.length ? 3 : 12;
+  const tasks = []; for (let i = 0; i < combos.length; i += per) tasks.push({ kind: 'eval', items: combos.slice(i, i + per).map((g, k) => ({ i: i + k, g })) });
+  let doneN = 0;
+  $('rankstatus').textContent = o.items.length ? 'Ranking with your loot: up to a minute…' : '';
+  ranker.run(tasks, o, res => {
+    res.forEach(x => Object.assign(out[x.i], { dps: x.dps, se: x.se, policy: x.policy, random: x.random }));
+    doneN += res.length;
+    $('prog').firstElementChild.style.width = (90 * doneN / combos.length) + '%';
+    $('rankstatus').textContent = 'Ranking ' + fmt(doneN) + ' of 1,296 builds' + (o.items.length ? ' with your loot' : '') + '…';
+  }, () => {
+    // second pass: the best builds that roll dice are re-run with many more fights, so the top of the list isn't luck
+    const sorted = out.slice().sort((a, b) => b.dps - a.dps);
+    const redo = sorted.filter(x => x.se > 0).slice(0, REFINE_TOP);
+    const rt = redo.map(x => ({ kind: 'refine', runs: refineRuns(o), items: [{ i: out.indexOf(x), g: x.g, policy: x.policy }] }));
+    let j = 0;
+    $('rankstatus').textContent = 'Re-running the top builds with ' + refineRuns(o) + ' fights each…';
+    ranker.run(rt, o, res => {
+      res.forEach(x => {
+        const y = out[x.i]; y.dps = x.dps; y.se = x.se;
+        y.full = { dps: x.dps, se: x.se, runs: x.runs, random: x.random, dmg: x.dmg, casts: x.casts, derived: x.derived, touched: x.touched, policy: x.policy, dsShare: x.dsShare, buffDmg: x.buffDmg, hexDmg: x.hexDmg };
+      });
+      j += res.length;
+      $('prog').firstElementChild.style.width = (90 + 10 * j / Math.max(1, rt.length)) + '%';
+    }, () => {
+      out.sort((a, b) => b.dps - a.dps);
+      rankByKey = {}; out.forEach((x, n) => { x.rank = n + 1; rankByKey[keyOf(x.g)] = x; });
+      ranking = out;
+      $('rankstatus').textContent = 'Ranked for ' + settingsTxt(o) + ', ' + o.runs + ' runs per build, in ' + fmt((performance.now() - t0) / 1000, 1) + ' s.';
+      renderSelected();
+    });
+  });
+}
+function renderRanking() {
+  if (!ranking) return;
+  const best = ranking[0].dps, mine = keyOf(gems);
+  const rows = ranking.filter(x => SLOTS.every(s => locks[s.k] === 'any' || x.g[s.k] === locks[s.k]));
+  const cell = g => '<span class="g">' + gemSVG(g) + GN[g] + '</span>';
+  $('rank').tBodies[0].innerHTML = rows.slice(0, shown).map(x =>
+    '<tr data-k="' + keyOf(x.g) + '" tabindex="0"' + (keyOf(x.g) === mine ? ' class="sel"' : '') + '><td>' + x.rank + '</td>' +
+    SLOTS.map(s => '<td class="sc">' + cell(x.g[s.k]) + '</td>').join('') +
+    '<td class="combo"><div class="cg">' + SLOTS.map(s => cell(x.g[s.k])).join('') + '</div></td>' +
+    '<td class="num"><b>' + fmt(x.dps) + '</b>' + (x.se ? ' <span class="faint se">±' + fmt(x.se, 1) + '</span>' : '') + '</td><td class="num">' + (x.rank === 1 ? 'best' : best > 0 ? '−' + fmt(100 * (1 - x.dps / best), 1) + '%' : '—') + '</td></tr>').join('') ||
+    '<tr><td colspan="8" class="mute">No build matches these locks.</td></tr>';
+  $('more').hidden = rows.length <= shown;
+  $('rankstatus').dataset.count = rows.length;
+}
+function loadRankRow(tr) {
+  const [P, S, Sp, D] = tr.dataset.k.split('/'); gems = { P, S, Sp, D }; save(); renderSelected();
+  $('loadout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('rank').tBodies[0].addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-k]'); if (tr) loadRankRow(tr);
+});
+$('rank').tBodies[0].addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  e.preventDefault(); loadRankRow(tr);
+});
+$('more').addEventListener('click', () => { shown += 20; renderRanking(); });
+
+// ---- loot ----
+let shares = {}, sharesKey = '', sugg = null;
+const stateKey = () => keyOf(gems) + '|' + opt.items.join(',') + '|' + [opt.T, opt.level, opt.luck, opt.runs, opt.noCrit, opt.gold, opt.spent].join(',');
+const itemHead = id => dot(id) + '<div><span class="iname">' + esc(IT[id][0]) + '</span><span class="iset">' + esc(IT[id][2]) + ' set</span>';
+function lootChanged() {
+  save(); sugg = null; renderSuggest(); renderSelected(); renderHits();
+  scheduleRank(600);
+}
+function addItem(id) { if (opt.items.includes(id)) return; opt.items = opt.items.concat(id); lootChanged(); }
+function dropItem(id) { opt.items = opt.items.filter(x => x !== id); lootChanged(); }
+// Each item's share: the DPS lost by taking it out, with the same gems, loot and settings.
+function computeShares() {
+  const k = stateKey();
+  if (k === sharesKey) return;
+  sharesKey = k; shares = {};
+  const active = opt.items.filter(id => !noneTxt(id));
+  if (!active.length) { looter.cancel(); return; }
+  const o = Object.assign({}, opt, { items: opt.items.slice() });
+  const tasks = active.map((id, i) => ({ kind: 'eval', items: [{ i, g: Object.assign({}, gems), loot: opt.items.filter(x => x !== id) }] }));
+  looter.run(tasks, o, res => {
+    if (sharesKey !== k) return;
+    res.forEach(x => { shares[active[x.i]] = x; });
+    renderMine();
+  }, () => {});
+}
+function renderMine() {
+  const n = opt.items.length, full = shownDps;
+  $('minehead').textContent = n ? 'Your loot (' + n + ')' : 'Your loot';
+  $('clearloot').hidden = !n;
+  if (!n) { $('mine').innerHTML = '<li class="mute" style="padding:6px 0">No loot yet.</li>'; return; }
+  computeShares();
+  $('mine').innerHTML = opt.items.map(id => {
+    const sh = shares[id], none = noneTxt(id);
+    let gain = '<span class="faint">working out…</span>';
+    if (none) gain = '<span class="inone">' + esc(none) + '</span>';
+    else if (sh && full) {
+      const d = full.dps - sh.dps, noisy = full.random || sh.random;
+      gain = Math.abs(d) < 0.05 ? '<span class="faint">adds nothing here</span>' :
+        (d > 0 ? 'adds <b>' + fmt(d, 1) + '</b> DPS' : 'costs <b>' + fmt(-d, 1) + '</b> DPS') + ' (' + (d > 0 ? '+' : '−') + fmt(Math.abs(100 * d / Math.max(1e-9, sh.dps)), 1) + '%)' + (noisy ? ' <span class="faint">±' + fmt(Math.hypot(full.se || 0, sh.se || 0), 1) + '</span>' : '');
+    }
+    return '<li class="irow">' + itemHead(id) + '<div class="itext">' + esc(IT[id][3]) + '</div><div class="igain">' + gain + '</div></div>' +
+      '<button type="button" class="ibtn" data-drop="' + id + '" aria-label="Remove ' + esc(IT[id][0]) + '">Remove</button></li>';
+  }).join('');
+}
+function renderHits() {
+  const q = $('q').value.trim().toLowerCase(), c = $('qc').value;
+  const list = IDS.filter(id => (!c || IT[id][1] === c) && (!q || (IT[id][0] + ' ' + IT[id][2] + ' set ' + IT[id][3]).toLowerCase().includes(q)));
+  $('qcount').textContent = list.length === IDS.length ? 'All ' + IDS.length + ' chest items' : list.length + ' of ' + IDS.length + ' chest items';
+  $('hits').innerHTML = list.map(id => {
+    const have = opt.items.includes(id), none = noneTxt(id);
+    return '<li class="irow">' + itemHead(id) + '<div class="itext">' + esc(IT[id][3]) + '</div>' + (none ? '<div class="inone">' + esc(none) + '</div>' : '') + '</div>' +
+      '<button type="button" class="ibtn" data-add="' + id + '"' + (have ? ' disabled' : '') + ' aria-label="Add ' + esc(IT[id][0]) + '">' + (have ? 'Added' : 'Add') + '</button></li>';
+  }).join('') || '<li class="mute" style="padding:6px 0">No item matches.</li>';
+}
+// Best item to add: every item that can deal damage here, added to the current gems and loot.
+function runSuggest() {
+  const cands = IDS.filter(id => !opt.items.includes(id) && !E.ITEMS[id].none);
+  const o = Object.assign({}, opt, { items: opt.items.slice() }), k = stateKey(), g = Object.assign({}, gems);
+  const base = E.evaluate(g, o), out = [];
+  const tasks = []; for (let i = 0; i < cands.length; i += 2) tasks.push({ kind: 'eval', items: cands.slice(i, i + 2).map((id, j) => ({ i: i + j, g, loot: o.items.concat(id) })) });
+  sugg = { k, base, rows: null };
+  $('suggest').disabled = true; $('sugt').innerHTML = '';
+  $('sstatus').textContent = 'Trying ' + cands.length + ' items…';
+  looter.run(tasks, o, res => {
+    res.forEach(x => out.push({ id: cands[x.i], dps: x.dps, se: x.se, random: x.random }));
+    $('sprog').firstElementChild.style.width = (cands.length ? 100 * out.length / cands.length : 100) + '%';
+    $('sstatus').textContent = 'Trying items: ' + out.length + ' of ' + cands.length + '…';
+  }, () => {
+    sugg.rows = out.sort((a, b) => b.dps - a.dps);
+    sharesKey = ''; // the looter was busy: recompute the shares
+    $('suggest').disabled = false;
+    renderSuggest(); renderMine();
+  });
+}
+function renderSuggest() {
+  if (!sugg) { $('sugt').innerHTML = ''; $('sstatus').textContent = ''; $('sprog').firstElementChild.style.width = '0'; $('suggest').disabled = false; return; }
+  if (!sugg.rows) return;
+  const base = sugg.base.dps, top = sugg.rows.slice(0, 15), lose = sugg.rows.filter(r => r.dps < base - 0.05).length;
+  $('sstatus').textContent = 'From ' + fmt(base) + ' DPS. ' + sugg.rows.length + ' items tried' + (lose ? ', ' + lose + ' would lower it' : '') + '; ' + (IDS.length - opt.items.length - sugg.rows.length) + ' with no damage here skipped.';
+  $('sugt').innerHTML = '<thead><tr><th>#</th><th>Item</th><th>Effect</th><th class="num">DPS with it</th><th class="num">Gain</th><th></th></tr></thead><tbody>' +
+    top.map((r, i) => '<tr><td>' + (i + 1) + '</td><td><span class="g">' + dot(r.id, 32) + esc(IT[r.id][0]) + '</span> <span class="faint">' + esc(IT[r.id][2]) + '</span></td>' +
+      '<td><span class="itext">' + esc(IT[r.id][3]) + '</span></td><td class="num"><b>' + fmt(r.dps) + '</b>' + (r.random ? ' <span class="faint">±' + fmt(r.se, 1) + '</span>' : '') + '</td>' +
+      '<td class="num">' + (base > 0 ? (r.dps >= base ? '+' : '−') + fmt(Math.abs(100 * (r.dps / base - 1)), 1) + '%' : '—') + '</td>' +
+      '<td><button type="button" class="ibtn" data-add="' + r.id + '"' + (opt.items.includes(r.id) ? ' disabled' : '') + ' aria-label="Add ' + esc(IT[r.id][0]) + '">Add</button></td></tr>').join('') + '</tbody>';
+}
+function bindLoot() {
+  $('q').addEventListener('input', renderHits); $('qc').addEventListener('change', renderHits);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'), d = e.target.closest('[data-drop]');
+    if (a && !a.disabled) addItem(Number(a.dataset.add));
+    if (d) dropItem(Number(d.dataset.drop));
+  });
+  $('clearloot').addEventListener('click', () => { opt.items = []; lootChanged(); });
+  $('suggest').addEventListener('click', runSuggest);
+  $('stt').innerHTML = '<thead><tr><th>Debuff</th><th>Strength</th><th>Lasts</th></tr></thead><tbody>' + [
+    ['Curse', '+10% damage taken', '5 s (9 s Darkmagic Blade, 10 s Opal Necklace)'], ['Bleed', '+20 to each hit and debuff tick', '5 s (10 s Bloody Bandage, Bloodhound Greatsword)'], ['Sap', '+20 to each hit and debuff tick', '99 s'],
+    ['Poison', '40 a second (50 from Deathcap Tome, Spiderbite Bow, Poisonfrog Charm, Chemist\'s Coat)', '5 s (8 s Chemist\'s Coat, 99 s Poisonfrog Charm)'],
+    ['Decay', '50 a second, 2 stacks per item, the second ending with the first; Compound Gloves stops rolling at 2', '10 s'], ['Spark', '20 a second (30 Shockwave Tome, 40 Raiju Crown)', '5 s'],
+    ['Burn', 'the damage of the hit that applied it, Curse and Hex included, when it wears off', '3 s'], ['Ghostflame', '325 (400 Cursed Candlestaff), on landing and on wearing off', '5 s'],
+    ['Freeze', '50, 100, 150 on the 1st to 3rd application, back to 50 once it wears off', '5 s'], ['Deep Freeze', '100, rising up to 600 over 6 applications', '20 s'],
+    ['Paint', '70 when it wears off, then a random debuff', '5 s']
+  ].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</tbody>';
+  $('stt').classList.add('stack');
+}
+
+// ---- data tables ----
+function buildDataTable() {
+  const head = '<thead><tr><th>Ability</th><th>Gem</th><th class="num">Damage</th><th class="num">GCD</th><th class="num">Cooldown</th><th class="num">Uses</th></tr></thead>';
+  const body = SLOTS.map(s => E.GEMS.map(g => {
+    const w = WIKI[s.k][g], c = v => '<td class="num">' + (v === '' ? '<span class="faint">–</span>' : v) + '</td>';
+    return '<tr><td>' + (g === 'none' ? s.ab : '') + '</td><td><span class="g">' + gemSVG(g) + GN[g] + '</span></td>' + c(w[0]) + c(w[1]) + c(w[2]) + c(w[3]) + '</tr>';
+  }).join('')).join('');
+  $('datat').innerHTML = head + '<tbody>' + body + '</tbody>';
+  $('bufft').innerHTML = '<thead><tr><th>Buff</th><th>Wiki text</th><th>In the sim</th></tr></thead><tbody>' +
+    ['antihex'].concat(E.GARNET_BUFFS).map(b => '<tr><td>' + E.BUFF_NAME[b] + '</td><td>' + BUFF_INFO[b][0] + '</td><td>' + BUFF_INFO[b][1] + '</td></tr>').join('') + '</tbody>';
+  $('bufft').classList.add('stack');
+}
+
+// ---- settings ----
+function bindSettings() {
+  $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit;
+  $('gold').value = opt.gold; $('spent').value = opt.spent;
+  function read() {
+    opt.T = clamp($('T').value, 10, 600, 120);
+    opt.level = Math.round(clamp($('level').value, 1, 99, 1));
+    opt.luck = clamp($('luck').value, 0, 200, 0);
+    opt.runs = Number($('runs').value) === 200 ? 200 : 60;
+    opt.noCrit = !$('crit').checked;
+    opt.gold = Math.round(clamp($('gold').value, 0, 999, 0));
+    opt.spent = Math.round(clamp($('spent').value, 0, 20, 0));
+    $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs);
+    $('gold').value = opt.gold; $('spent').value = opt.spent;
+    save(); sugg = null; renderSuggest(); renderSelected();
+    scheduleRank(350);
+  }
+  ['T', 'level', 'luck', 'runs', 'crit', 'gold', 'spent'].forEach(id => $(id).addEventListener('change', read));
+}
+
+buildLoadout(); buildFilters(); buildDataTable(); bindSettings(); bindLoot(); renderHits();
+const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));
+miniObs.observe(document.querySelector('.result'));
+renderSelected();
+startRanking();
+}
+</script>
+</body>
+</html>

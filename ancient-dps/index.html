@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ancient Gem DPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful fan tool: playful game lettering, exact numbers, every rule stated.
+   IDEA: the Ancient's command sheet: four command sockets, a gem in each, and the fight log her pet produces.
+   PICTURE: the live DPS beside the sockets, then a 30-second lane timeline of the simulated rotation with a lane for Garnet Abyssal Call's buffs.
+   COLOUR and TYPE: moonlit-kingdom night indigo, moon-cream ink, the five gem colours as the only accents; Pixelify Sans + Atkinson Hyperlegible (same family as the Assassin calculator).
+   LAYOUT: sockets left, result right; timeline full width; rankings; then the rules and the wiki numbers. */
+:root{color-scheme:dark;--bg:#16112a;--bg2:#1f1838;--card:#261d45;--line:#3b2f63;--ink:#f4efe3;--mute:#b9b0d4;--faint:#8b80ad;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--moon:#f6dd9c;
+--cP:#f6dd9c;--cS:#b49cff;--cSp:#ff86b6;--cD:#5fd4c9;--cB:#ff9a4d;--cL:#ffe066;--cLX:#e9e4f5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--moon)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px;background:radial-gradient(1200px 300px at 85% -40%,#3a2c6b 0,transparent 70%)}
+.sub{color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0;padding-top:0}
+.slothead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.slothead b{font-size:17px}.slothead span{color:var(--faint);font-size:14px}
+.gems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gem{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;min-height:64px;padding:6px 2px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;font-size:13px;line-height:1.1;cursor:pointer}
+.gem svg{width:32px;height:32px}
+.gem[aria-checked=true]{border-color:var(--moon);background:#33285a;box-shadow:inset 0 0 0 1px var(--moon)}
+.gem:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.desc{font-size:15px;color:var(--mute);margin-top:8px}
+.stats{font-size:14px;color:var(--faint);margin-top:2px}
+.stats b{color:var(--ink);font-weight:700}
+.result{position:sticky;top:12px}
+.big{font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--moon);white-space:nowrap}
+.big small{font-size:.32em;color:var(--mute);margin-left:6px}
+.build{font-size:16px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px}.build .g{display:inline-flex;align-items:center;gap:5px}.build svg{width:18px;height:18px}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#33285a;border:1px solid var(--moon);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Pixelify Sans",sans-serif;font-size:22px;color:var(--moon)}
+@media(max-width:980px){.mini.on{display:block}body{padding-bottom:64px}}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg2);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:19px}.kv span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg2);margin:14px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:15px}
+.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.legend em{width:12px;height:12px;border-radius:3px;display:block}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mute{color:var(--mute)}.faint{color:var(--faint);font-size:14px}
+.rot{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+.rot li{margin:2px 0}
+button.act{appearance:none;border:1px solid var(--moon);background:transparent;color:var(--moon);border-radius:10px;min-height:44px;padding:8px 14px;font-family:inherit;font-size:15px;cursor:pointer}
+button.act:hover{background:#3a2f5e}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.field label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field input[type=number],.field select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--moon)}
+.fig{position:relative;min-height:320px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tl-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.tl-key span{display:inline-flex;align-items:center;gap:6px}.tl-key em{width:14px;height:10px;border-radius:2px;display:inline-block}
+.rankbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.rankbar .field{width:170px}
+.prog{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--moon);width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:400;font-size:14px}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover{background:#2b2150}#rank tbody tr:focus-visible{outline:3px solid var(--moon);outline-offset:-3px}
+tr.sel{background:#3a2c63}
+td .g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}td .g svg{width:16px;height:16px}
+.combo{display:none}.cg{display:grid;grid-template-columns:repeat(2,max-content);gap:4px 14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.rules li{margin:6px 0}
+details.more{margin-top:10px;border-top:1px solid var(--line)}details.more summary{cursor:pointer;color:var(--moon);min-height:44px;display:flex;align-items:center;font-size:17px}
+.datat td,.datat th{font-size:14px;padding:6px 8px}
+.bufft td,.bufft th{font-size:14px;padding:5px 8px}.bufft td:first-child{white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+footer{color:var(--faint);font-size:14px}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#rank .sc,#rank .se{display:none}#rank .combo{display:table-cell}.gems{grid-template-columns:repeat(3,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.settings{grid-template-columns:minmax(0,1fr)}.settings .field{grid-column:auto!important}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.prog i{transition:width .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Ancient gem DPS calculator</h1>
+  <p class="sub">Pick a gem per command: the page simulates a single-target fight from the <a href="https://rns.miraheze.org/wiki/Ancient">wiki</a> numbers and ranks all 1,296 gem builds.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap top">
+  <div class="card" id="loadout" aria-label="Gem loadout"></div>
+  <div class="card result" aria-live="polite">
+    <div class="faint">Expected damage per second</div>
+    <div class="big" id="dps">…</div>
+    <div class="build" id="buildname"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="kv" id="kv"></div>
+    <div id="compare" class="mute"></div>
+    <ul class="rot" id="rot"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap" id="lootwrap"></div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Fight settings</h2>
+  <p class="mute">Used by the result and the rankings. Longer fights favour Opal Abyssal Call, which starts with no stacks.</p>
+  <div class="settings">
+    <div class="field"><label for="T">Fight length (seconds)</label><input id="T" type="number" min="10" max="600" step="10" value="120"></div>
+    <div class="field"><label for="level">Your level</label><input id="level" type="number" min="1" max="99" step="1" value="1"></div>
+    <div class="field"><label for="luck">Extra luck (beyond your loot)</label><input id="luck" type="number" min="0" max="200" step="1" value="0"></div>
+    <div class="field"><label for="runs">Precision</label><select id="runs"><option value="60">60 runs per build</option><option value="200">200 runs per build (slower)</option></select></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>The first 30 seconds of the fight</h2>
+  <p class="mute" id="tlnote">One simulated fight. Hover a block for details.</p>
+  <div class="fig" id="tlfig"><svg id="tl" role="img" aria-label="Rotation timeline"></svg></div>
+  <div class="tl-key" id="tlkey"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every gem combination, ranked</h2>
+  <p class="mute">Lock slots to compare; tap a row to load it. ± is one standard error for builds with Garnet gems; the top 40 of those are re-run at 600 fights, so builds within about 0.6% are tied.</p>
+  <div class="rankbar" id="filters"></div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="faint" id="rankstatus"></div>
+  <div class="scroll"><table id="rank"><thead><tr><th>#</th><th class="sc">Strike Command</th><th class="sc">March Command</th><th class="sc">Abyssal Call</th><th class="sc">Protect Command</th><th class="combo">Build (P · S · Sp · D)</th><th class="num">DPS</th><th class="num">vs best</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px"><button class="act" id="more" type="button">Show 20 more</button></p>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Rules and assumptions</h2>
+  <details class="more"><summary>How a hit is worked out</summary>
+    <ol class="rules mute">
+      <li><b>Strength</b> = listed damage × (1 + gem bonuses) × (1 + buffs) × level (+1% per level above 1). Gem bonuses add up (player-confirmed): Ruby Protect Command +20% to all, Emerald Strike Command +40% to March Command and Abyssal Call, Opal Abyssal Call +10% per earlier cast (max 20).</li>
+      <li>× 2 Supercharge when Ruby March Command spends a stock.</li>
+      <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%. Off by default.</li>
+    </ol>
+    <p class="mute">Strike Command's "70(x2)" is your blast plus your pet's hit; Abyssal Call's "(x4)" is four hits. % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
+  </details>
+  <details class="more"><summary>How the rotation is chosen</summary>
+    <p class="mute">Each GCD: Abyssal Call when ready (Sapphire: right after each March Command), then March Command while it has a use, then Strike Command. Emerald March Command and Abyssal Call fire by themselves; Protect Command has no GCD, goes first when it is ready at the same moment, and waits while Sapphire Abyssal Call is open (it would lock it again). Each build also tries these, keeping the best (listed under the result):</p>
+    <ul class="rules mute">
+      <li>Protect Command when ready, or held while it would do nothing.</li>
+      <li>Protect Command held while its restore would be wasted: March Command full, also after Opal's cut (Sapphire: also until both restored uses fit).</li>
+      <li>Opal Protect Command held until Abyssal Call has 3 s or more left.</li>
+      <li>March Command always, or saved for after an Abyssal Call that's nearly back.</li>
+      <li>Ruby Strike Command first while it would hit twice.</li>
+      <li>Ruby March Command every use, or held for a Supercharge unless full.</li>
+    </ul>
+    <p class="mute">Game code timing: a reset lands 100 ms after the proc, and only when more than 0.6 s are left; March Command, which has uses, resets whenever a use is missing and gets its uses at once (if that fills it, its recharge stops, and the next use starts a full one); a cut has no floor; neither brings an ability back within its hidden cooldown of its last use (0.3 s with a GCD, Protect Command 0.7 s, Garnet Protect Command and the automatic Emerald Abyssal Call 1 s, Emerald March Command 1.5 s); two pressed abilities are at least 0.15 s apart, so Protect Command and a GCD ability can't go at the same moment. Haste ×0.8 GCD, GCD at least 0.3 s (System page).</p>
+  </details>
+  <details class="more"><summary>Where the wiki is silent</summary>
+    <ul class="rules mute">
+      <li>A blank gem field keeps the base value and effect: Sapphire and Ruby March Command keep the 4 s Abyssal Call cut, every Protect Command but Ruby restores a March Command use.</li>
+      <li>"Smite 4", "Haste 3", "Counter 3" are one stack each; the number names the source.</li>
+      <li>The 11 buffs are equally likely, always reach you, and reset (not stack) on repeat. They land 0.2 s after the Abyssal Call that grants them (game code), so its own hits and GCD don't get them.</li>
+      <li>Smite, Counter, Vanish and Blackstrike raise all damage, Garnet Protect Command's 200 included. Flash-Chr and Wavestrike raise attacks only.</li>
+      <li>Protect Command isn't an attack: it doesn't spend next-attack buffs or count for Ruby Strike Command. It does lock Sapphire Abyssal Call again, as any ability but March Command does (game code). Emerald's automatic casts are attacks.</li>
+      <li>"Restores a use" gives one back and the recharge keeps running (player-confirmed); with Sapphire March Command, two, up to 3 (confirmed). In the game code it is a reset: the uses come at once, whenever a use is missing after Opal's cut, however close the recharge is to done; if they fill March Command its recharge stops, and the next use starts a full one. Garnet Strike Command's restore is one use at once, and a fill stops the recharge too (game code). A cut bigger than the time left is lost. Opal Protect Command's "all other cooldowns" covers March Command and Abyssal Call.</li>
+      <li>Ruby March Command's stocks come only from invulnerability: each Protect Command, or with Emerald Protect Command each Abyssal Call (game code: the pet's invulnerability covers you and counts once per Abyssal Call; its renewals every 0.25 s don't). One per March Command.</li>
+      <li>Ruby Strike Command's first attack hits once.</li>
+      <li>Emerald March Command and Abyssal Call fire as soon as available, with no GCD. Emerald March Command first fires 1 s into the fight (game code: its hidden cooldown is held until the fight starts), then at least 1.5 s apart (game data: hiddenCooldown=1500, owner-confirmed; the System page says 1 s).</li>
+      <li>Opal Protect Command can't be reset, by abilities or loot (game code); loot's cooldown cuts still reach it.</li>
+      <li>At the pull March Command is full and Protect Command ready; Abyssal Call starts on cooldown (20 s, Ruby 28 s, Emerald 16 s, Sapphire none).</li>
+      <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>Garnet Abyssal Call's buffs</summary>
+    <p class="mute">One at random for 7 s (Status Effects page):</p>
+    <div class="scroll"><table class="bufft" id="bufft"></table></div>
+  </details>
+  <details class="more"><summary>How sure is this?</summary>
+    <ul class="rules mute">
+      <li><b>Wiki numbers:</b> 193 values, the buff list and every gem text checked by script against the Ancient page, and the hidden cooldowns against the System page's list. The game data is taken where it differs: Emerald March Command's 1.5 s hidden cooldown (the System page lists 1 s); no other mismatches. The luck maths matches the System page's table.</li>
+      <li><b>Simulation:</b> a separately written 10 ms tick simulator matched it exactly in 23,328 fights, and within noise in 2,684 random comparisons.</li>
+      <li><b>Rotation:</b> a beam search beat these rules by 0.56% on average over 110 builds (median 0.2%, worst 9.7% on Emerald / Sapphire / Emerald / Opal at 397 DPS), at most 2.4% on the top 15 (the rules beat it on four). A look-ahead player with the dice on gained 0–1.7% on the 12 top builds; its 1.7% on the #2 comes from a single decision, holding March Command for about a second at 86 s. The top two are 11 DPS apart, so a better rotation for the #2 could swap them; ranks 4 to 9 are within 7 DPS and could reorder.</li>
+      <li><b>Loot:</b> 30 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Game code:</b> the cooldown rules (March Command's uses back at once from a reset), Sapphire Abyssal Call's lock, the 0.2 s buff delay, Emerald March Command's 1 s start and 1.5 s hidden cooldown and Opal Protect Command's idle second trigger come from the game's own data and code (game-code audit), not from play. The owner confirmed the game data wins.</li>
+      <li><b>Not checked:</b> the calls under "Where the wiki is silent". The biggest: how the Garnet buffs apply (the #1 build relies on them).</li>
+    </ul>
+  </details>
+  <details class="more"><summary>The wiki numbers used</summary>
+    <p class="mute">From the Ancient page. A dash means blank: the base value carries over.</p>
+    <div class="scroll"><table class="datat" id="datat"></table></div>
+  </details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Sources (rns.miraheze.org): <a href="https://rns.miraheze.org/wiki/Ancient">Ancient</a>, <a href="https://rns.miraheze.org/wiki/Status_Effects">Status Effects</a>, <a href="https://rns.miraheze.org/wiki/Damage_Calculation">Damage Calculation</a>, <a href="https://rns.miraheze.org/wiki/System">System</a> (luck, resets, hidden cooldowns, Haste). Rabbit and Steel is by mino_dev; this is an unofficial fan calculator.
+</div></footer>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+<!-- The shared loot files (RNS_ITEM_TEXT, RNS_LOOT_UI): in loot/ in the repo (serve the repo root), next to the page in the published copy. -->
+<script>['item-text.js', 'loot-ui.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
+<script src="engine.js"></script>
+<script>
+{
+const E = window.RNS_ANCIENT;
+const $ = id => document.getElementById(id);
+const SLOTS = [
+  { k: 'P', name: 'Primary', ab: 'Strike Command' },
+  { k: 'S', name: 'Secondary', ab: 'March Command' },
+  { k: 'Sp', name: 'Special', ab: 'Abyssal Call' },
+  { k: 'D', name: 'Defensive', ab: 'Protect Command' }
+];
+const GN = { none: 'No gem', opal: 'Opal', sapphire: 'Sapphire', ruby: 'Ruby', garnet: 'Garnet', emerald: 'Emerald' };
+const GC = { // rim, body, shade
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'] };
+const SHAPE = { // outline in a 24 box, and the point it shrinks towards
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12]
+};
+const GLYPH = { // slot marks in a 24 box
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>'
+};
+// Wiki text, verbatim from the Ancient page (desc fields; <br> as spaces, {{Status|X}} as X)
+const DESC = {
+  P: {
+    none: 'Fire a mid-range blast that deals 70 damage. Your pet additionally deals 70 damage in a radius around it.',
+    opal: 'Deals more damage. Reduces the cooldown of your Special by 1 second each time it is used.',
+    sapphire: 'Your pet attacks twice and GCD is much shorter but no longer fires a blast yourself.',
+    ruby: 'Deals more damage, but no longer fires a blast yourself. If used directly after using a different attack, will hit twice.',
+    garnet: 'Has a 30% chance of restoring a use of your secondary.',
+    emerald: 'Your pet no longer attacks alongside you. Your Secondary and Special deal 40% more damage.'
+  },
+  S: {
+    none: 'Commands your pet to jump towards the target and deal 240 damage. Reduces the cooldown of your Special by 4 seconds each time it is used.',
+    opal: 'Reduces the cooldown of your Special by 6 seconds each time it is used.',
+    sapphire: 'Now gains 2 uses per cooldown. Maximum usages are increased to 3.',
+    ruby: 'Damage and cooldown are greatly increased. Gains Supercharge when you gain invulnerability up to 2 stocks.',
+    garnet: 'No longer reduces the cooldown of your Special. Instead it has a 50% chance of resetting your Special.',
+    emerald: 'No longer reduces the cooldown of your Special. This ability can\'t be activated, it will now be activated when available.'
+  },
+  Sp: {
+    none: 'Commands your pet to unleash its true power, dealing 180 damage 4 times in a large radius around it. Starts battles on cooldown.',
+    opal: 'Each time this ability is used during combat, its damage increases by 10% up to 20 times for the rest of combat.',
+    sapphire: 'Damage is reduced, no longer has a cooldown, and no longer slows movement. Only usable directly after using your secondary.',
+    ruby: 'Damage is greatly increased. Cooldown is increased.',
+    garnet: 'Grants a random buff for 7 seconds to allies (and you) near your pet',
+    emerald: 'This ability can\'t be activated, it will now be activated when available.'
+  },
+  D: {
+    none: 'Commands your pet to jump to your side and protect you, erasing projectiles and granting you brief invulnerability. Restores 1 use of your Secondary when used.',
+    opal: 'Decreases all other cooldowns (including loot) by 3 seconds when used. Can no longer be reset by ability or loot effects.',
+    sapphire: 'Cooldown is reduced.',
+    ruby: 'No longer restores a usage of your Secondary. All damage you deal increases by 20%.',
+    garnet: 'Additionally deals damage to all enemies. Has a 30% chance of instantly resetting itself.',
+    emerald: 'Cooldown is greatly reduced. No longer erases projectiles or grants invulnerability. Instead, your pet will erase projectiles in a radius around it and grant brief invulnerability to all allies whenever you use your Special.'
+  }
+};
+// Wiki stat fields: [dmg, gcd, cd, max_uses]; '' = blank on the wiki
+const WIKI = {
+  P: { none: ['70(x2)', '1.2', '0', ''], opal: ['80(x2)', '', '', ''], sapphire: ['70(x2)', '0.7', '', ''], ruby: ['140', '', '', ''], garnet: ['90(x2)', '', '', ''], emerald: ['70', '', '', ''] },
+  S: { none: ['240', '1.2', '6', '2'], opal: ['290', '', '', ''], sapphire: ['', '', '', '3'], ruby: ['450', '', '20', ''], garnet: ['', '', '', ''], emerald: ['280', '0', '', ''] },
+  Sp: { none: ['180(x4)', '1.2', '20', ''], opal: ['', '', '', ''], sapphire: ['120(x4)', '', '0', ''], ruby: ['380(x4)', '', '28', ''], garnet: ['240(x4)', '', '', ''], emerald: ['', '0', '16', ''] },
+  D: { none: ['', '', '10', ''], opal: ['', '', '', ''], sapphire: ['', '', '6', ''], ruby: ['', '', '', ''], garnet: ['200', '', '', ''], emerald: ['', '', '4', ''] }
+};
+// Status Effects page text for Garnet Abyssal Call's buffs, and how the sim applies each
+const BUFF_INFO = {
+  smite: ['Deal 10% more damage.', '+10% to all damage'],
+  haste: ['Hastens GCD actions by 20%. Movement speed is increased.', 'GCDs × 0.8 (min 0.3 s)'],
+  counter: ['Deal 50% more damage. Wears off when you use an attack.', '+50% until your next attack'],
+  flutterstep: ['Movement speed and mobility are increased.', 'no damage effect'],
+  flowStr: ['Your Primary deals 70% more damage.', '+70% to Strike Command'],
+  flowDex: ['Your Secondary deals 70% more damage.', '+70% to March Command'],
+  flowInt: ['Your Special deals 70% more damage.', '+70% to Abyssal Call'],
+  flashChr: ['Your next attack deals 70% more damage.', '+70% to your next attack'],
+  vanish: ['Disappear and evade attacks until you use an attack. Increases damage dealt by 30%.', '+30% until your next attack'],
+  blackstrike: ['Deal 200% more damage. Wears off when you use an attack.', '+200% until your next attack'],
+  wavestrike: ['Your next two attacks deal 100% more damage.', '+100% to your next two attacks']
+};
+const BUFF_SHORT = { smite: 'Smite', haste: 'Haste', counter: 'Counter', flutterstep: 'Flutter', flowStr: 'Str', flowDex: 'Dex', flowInt: 'Int', flashChr: 'Flash', vanish: 'Vanish', blackstrike: 'Black', wavestrike: 'Wave' };
+const SRC = [
+  { k: 'Primary', label: 'Strike Command', c: 'var(--cP)' },
+  { k: 'Secondary', label: 'March Command', c: 'var(--cS)' },
+  { k: 'Special', label: 'Abyssal Call', c: 'var(--cSp)' },
+  { k: 'Defensive', label: 'Protect Command', c: 'var(--cD)' },
+  { k: 'Loot', label: 'Loot hits', c: 'var(--cL)' },
+  { k: 'Debuffs', label: 'Debuffs from loot', c: 'var(--cLX)' }
+];
+
+function gemSVG(g, slot) {
+  if (g === 'none') return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#8b80ad" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>';
+  const [rim, body, shade] = GC[g], [d, cx, cy] = SHAPE[g];
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="' + rim + '" stroke="#140d26" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/><path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') + '</svg>';
+}
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = x => (Math.round(x * 100) / 100) + ' s';
+const pct = x => Math.round(x * 100) + '%';
+const buildName = g => SLOTS.every(s => g[s.k] === 'none') ? 'No gems on any command' :
+  SLOTS.map(s => '<span class="g">' + (g[s.k] === 'none' ? '' : gemSVG(g[s.k])) + (g[s.k] === 'none' ? s.ab + ' (no gem)' : GN[g[s.k]] + ' ' + s.ab) + '</span>').join(' ');
+const keyOf = g => g.P + '/' + g.S + '/' + g.Sp + '/' + g.D;
+
+// ---- state ----
+const clamp = (v, lo, hi, dflt) => { if (v === '' || v === null || v === undefined) return dflt; v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+let gems = { P: 'none', S: 'none', Sp: 'none', D: 'none' };
+let opt = { T: 120, level: 1, luck: 0, runs: 60, noCrit: true, items: [], gold: 0, spent: 0 };
+let locks = { P: 'any', S: 'any', Sp: 'any', D: 'any' };
+let shown = 20, ranking = null, rankByKey = null, job = 0, lootUI = null, lastR = null, rankTmr = null;
+const scheduleRank = (ms = 600) => { clearTimeout(rankTmr); rankTmr = setTimeout(startRanking, ms); };
+try {
+  const s = JSON.parse(localStorage.getItem('rns-ancient-dps') || 'null');
+  if (s && s.gems) SLOTS.forEach(sl => { if (E.GEMS.includes(s.gems[sl.k])) gems[sl.k] = s.gems[sl.k]; });
+  if (s && s.opt) {
+    if ('T' in s.opt) opt.T = clamp(s.opt.T, 10, 600, 120);
+    if ('level' in s.opt) opt.level = Math.round(clamp(s.opt.level, 1, 99, 1));
+    if ('luck' in s.opt) opt.luck = clamp(s.opt.luck, 0, 200, 0);
+    if ('runs' in s.opt) opt.runs = Number(s.opt.runs) === 200 ? 200 : 60;
+    if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
+    if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
+    if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem('rns-ancient-dps', JSON.stringify({ v: 1, gems, opt })); } catch (e) {} }
+
+// ---- loadout ----
+function statLine(slot, g) {
+  const parts = [];
+  if (slot.k === 'P') {
+    const t = E.PRIMARY[g];
+    parts.push('<b>' + t.dmg + (t.hits > 1 ? ' × ' + t.hits : '') + '</b> damage' + (t.twice ? ' (<b>× 2</b> after another attack)' : ''), 'GCD <b>' + sec(t.gcd) + '</b>');
+    if (t.spCut) parts.push('Abyssal Call <b>−' + t.spCut + ' s</b>');
+    if (t.restore) parts.push('<b>' + pct(t.restore) + '</b>: a March Command use back');
+    if (t.boostSS) parts.push('March Command and Abyssal Call <b>+' + pct(t.boostSS) + '</b>');
+  }
+  if (slot.k === 'S') {
+    const t = E.SECONDARY[g];
+    parts.push('<b>' + t.dmg + '</b> damage', t.auto ? '<b>automatic</b>, no GCD' : 'GCD <b>' + sec(t.gcd) + '</b>',
+      '<b>' + t.uses + '</b> uses, ' + (t.per > 1 ? '<b>' + t.per + '</b> back' : 'one back') + ' every <b>' + sec(t.cd) + '</b>');
+    if (t.spCut) parts.push('Abyssal Call <b>−' + t.spCut + ' s</b>');
+    if (t.reset) parts.push('<b>' + pct(t.reset) + '</b>: resets Abyssal Call');
+    if (t.stocks) parts.push('Supercharge <b>× 2</b> on invulnerability, up to <b>' + t.stocks + '</b>');
+    if (t.defBack) parts.push('Protect Command gives <b>' + t.defBack + '</b> back');
+  }
+  if (slot.k === 'Sp') {
+    const t = E.SPECIAL[g];
+    parts.push('<b>' + t.dmg + ' × ' + t.hits + '</b> damage', t.auto ? '<b>automatic</b>, no GCD' : 'GCD <b>' + sec(t.gcd) + '</b>',
+      t.afterSec ? '<b>no</b> cooldown, only right after March Command' : 'cooldown <b>' + sec(t.cd) + '</b>, starts on cooldown');
+    if (t.stack) parts.push('<b>+' + pct(t.stack) + '</b> per earlier cast, up to <b>' + t.maxStack + '</b>');
+    if (t.buff) parts.push('random buff for <b>7 s</b>');
+  }
+  if (slot.k === 'D') {
+    const t = E.DEFENSIVE[g];
+    parts.push('cooldown <b>' + sec(t.cd) + '</b>', '<b>no</b> GCD');
+    const back = E.SECONDARY[gems.S].defBack;
+    parts.push(t.restore ? (back ? '<b>' + back + '</b> March Command uses back' : 'a March Command use back') : '<b>no</b> March Command use back');
+    if (t.dmg) parts.push('<b>' + t.dmg + '</b> damage', '<b>' + pct(t.selfReset) + '</b>: resets itself');
+    if (t.cut) parts.push('other cooldowns <b>−' + t.cut + ' s</b>');
+    if (t.boostAll) parts.push('all damage <b>+' + pct(t.boostAll) + '</b>');
+    if (t.spInvuln) parts.push('invulnerability on Abyssal Call instead');
+  }
+  return parts.join(' · ');
+}
+function buildLoadout() {
+  $('loadout').innerHTML = SLOTS.map(s =>
+    '<div class="slot" data-slot="' + s.k + '"><div class="slothead"><b>' + s.ab + '</b><span>' + s.name + '</span></div>' +
+    '<div class="gems" role="radiogroup" aria-label="' + s.name + ' gem">' +
+    E.GEMS.map(g => '<button type="button" class="gem" role="radio" id="g-' + s.k + '-' + g + '" data-slot="' + s.k + '" data-gem="' + g + '" aria-checked="false">' + gemSVG(g, s.k) + '<span>' + GN[g] + '</span></button>').join('') +
+    '</div><div class="desc" id="d-' + s.k + '"></div><div class="stats" id="st-' + s.k + '"></div></div>').join('');
+  $('loadout').addEventListener('click', e => {
+    const b = e.target.closest('.gem'); if (!b) return;
+    gems[b.dataset.slot] = b.dataset.gem; save(); renderSelected();
+  });
+  $('loadout').addEventListener('keydown', e => {
+    const b = e.target.closest('.gem'); if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const i = E.GEMS.indexOf(b.dataset.gem), n = E.GEMS.length;
+    const ng = E.GEMS[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? n - 1 : 1)) % n];
+    gems[b.dataset.slot] = ng; save(); renderSelected(); $('g-' + b.dataset.slot + '-' + ng).focus();
+  });
+}
+function renderLoadout() {
+  SLOTS.forEach(s => {
+    E.GEMS.forEach(g => {
+      const b = $('g-' + s.k + '-' + g); const on = gems[s.k] === g;
+      b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+    });
+    $('d-' + s.k).textContent = DESC[s.k][gems[s.k]];
+    $('st-' + s.k).innerHTML = statLine(s, gems[s.k]);
+  });
+}
+
+// ---- result ----
+function rotationText(g, r) {
+  const p = r.policy, tch = r.touched, out = [];
+  if (g.Sp === 'emerald') out.push('Abyssal Call fires by itself whenever its cooldown is up.');
+  else if (g.Sp === 'sapphire') out.push('Sapphire Abyssal Call right after every March Command.');
+  else out.push('Abyssal Call on every GCD it is ready for.');
+  if (g.S === 'emerald') out.push('March Command fires by itself whenever it has a use.');
+  else out.push('March Command on every GCD it has a use for' + (g.Sp === 'sapphire' || g.Sp === 'emerald' ? '' : ', after Abyssal Call') + ', otherwise Strike Command.');
+  let d = 'Protect Command as soon as it is ready';
+  const holds = [];
+  if (tch.dsave && p.dsave) holds.push('while it would do nothing');
+  if (tch.dfull && p.dfull) holds.push((p.dfull === 'room' ? 'until both March Command uses it restores fit, and ' : p.dfull === 'empty' ?
+    'until the 2 uses it restores don\'t fill March Command up, so its recharge keeps running, and ' : '') + 'while its restore would be wasted (March Command full, also after Opal\'s cut)');
+  if (tch.dcut && p.dcut) holds.push('until Abyssal Call has 3 s or more left, so the whole cut counts');
+  out.push(holds.length ? 'Protect Command is held ' + holds.join(', and ') + '.' : d + '.');
+  if (g.Sp === 'sapphire') out.push('Protect Command waits while Abyssal Call is open after March Command, as using it would lock Abyssal Call again.');
+  if (tch.shold && p.shold !== 'never') out.push(p.shold === 'gcd' ? 'March Command is kept for after Abyssal Call when Abyssal Call is back within one Strike Command.' :
+    'March Command is kept for after Abyssal Call when Abyssal Call has less left than March Command\'s cut.');
+  if (tch.ralt && p.ralt) out.push('Ruby Strike Command goes first while it would hit twice, then March Command.');
+  if (tch.rsec) out.push(p.rsec === 'stock' ? 'Ruby March Command waits for a Supercharge stock unless its uses are full.' : 'Ruby March Command on every use, Supercharged or not.');
+  if (tch.trig && p.trig) out.push('An ability goes first when its "when you use it" loot is ready.');
+  if (tch.fb) out.push(p.fb === 'wait' ? 'When loot puts the chosen ability on cooldown, the GCD waits for it.' : 'When loot puts the chosen ability on cooldown, the next ability that can be used goes instead.');
+  if (tch.noRepeat && p.noRepeat) out.push('No ability is used twice in a row (Dark Wings).');
+  if (tch.dnever && p.dnever) out.push('The Defensive is never used, so loot that ends on it lasts.');
+  if (tch.strikeFirst) out.push(p.strikeFirst ? 'With Abyssal Call unusable (Hexed Blindfold), Strike Command goes before March Command.' :
+    'With Abyssal Call unusable (Hexed Blindfold), March Command goes next, then Strike Command.');
+  return out;
+}
+function renderSelected() {
+  renderLoadout();
+  const rk = rankByKey && rankByKey[keyOf(gems)];
+  const r = rk && rk.full ? rk.full : E.evaluate(gems, opt); // a re-run top build shows its re-run numbers
+  $('dps').innerHTML = fmt(r.dps) + (r.random ? '<small>± ' + fmt(r.se, 1) + '</small>' : '');
+  $('buildname').innerHTML = buildName(gems);
+  $('mini').innerHTML = '<b>' + fmt(r.dps) + '</b> DPS' + (ranking ? ' · rank #' + rankByKey[keyOf(gems)].rank : '');
+  const dk = k => r.dmg[k] || 0, tot = SRC.reduce((a, s) => a + dk(s.k), 0) || 1;
+  $('bar').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s => '<i style="width:' + (100 * dk(s.k) / tot).toFixed(2) + '%;background:' + s.c + '"></i>').join('');
+  $('legend').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s =>
+    '<div><em style="background:' + s.c + '"></em><span>' + s.label + '</span><span class="num">' + fmt(r.dmg[s.k] / opt.T) + ' DPS</span><span class="num faint">' + fmt(100 * r.dmg[s.k] / tot) + '%</span></div>').join('');
+  const dv = r.derived, perMin = x => fmt(x * 60 / opt.T, 1);
+  const garnetProcs = [['P', E.PRIMARY.garnet.restore], ['S', E.SECONDARY.garnet.reset], ['D', E.DEFENSIVE.garnet.selfReset]].filter(([k]) => gems[k] === 'garnet');
+  let sixth;
+  if (gems.Sp === 'garnet') sixth = '<div><b>' + fmt(100 * r.buffDmg / tot) + '%</b><span>of damage from Garnet buffs</span></div>';
+  else if (garnetProcs.length) sixth = '<div><b>' + garnetProcs.map(([, b]) => fmt(100 * dv.proc(b)) + '%').join(' · ') + '</b><span>Garnet % chance' + (garnetProcs.length > 1 ? 's' : '') + ' (luck ' + dv.luck + ')</span></div>';
+  else sixth = '<div><b>none</b><span>% chance effects in this build</span></div>';
+  $('kv').innerHTML =
+    (dv.critOn ? '<div><b>' + fmt(dv.crit * 100) + '%</b><span>crit chance (luck ' + dv.luck + ')</span></div>' :
+      '<div><b>off</b><span>critical hits (luck ' + dv.luck + ')</span></div>') +
+    '<div><b>' + perMin(r.casts.Special) + '</b><span>Abyssal Calls / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Secondary) + '</b><span>March Commands / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Primary) + '</b><span>Strike Commands / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Defensive) + '</b><span>Protect Commands / min</span></div>' + sixth;
+  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
+  renderCompare(r);
+  drawTimeline(r);
+  if (ranking) renderRanking();
+  lastR = r; if (lootUI) lootUI.refresh();
+}
+function renderCompare(r) {
+  if (!ranking) { $('compare').textContent = 'Ranking all 1,296 builds…'; return; }
+  const me = rankByKey[keyOf(gems)], best = ranking[0], base = rankByKey['none/none/none/none'];
+  const vsBase = base.dps > 0 ? 100 * (me.dps / base.dps - 1) : null;
+  const vsBest = best.dps > 0 ? 100 * (1 - me.dps / best.dps) : 0;
+  const baseTxt = me === base ? 'this is the no-gem build' : vsBase === null ? 'no gems deals 0 DPS' : (vsBase >= 0 ? fmt(vsBase, 1) + '% more than' : fmt(-vsBase, 1) + '% less than') + ' no gems';
+  $('compare').innerHTML = 'Rank <b>#' + me.rank + '</b> of 1,296 · ' + baseTxt +
+    (me.rank === 1 ? ' · the best build for these settings.' : ' · ' + (best.dps > 0 ? fmt(vsBest, 1) + '% behind the best (' + fmt(best.dps) + ' DPS).' : 'tied with the best (0 DPS).') + ' <p style="margin-top:10px"><button type="button" class="act" id="loadbest">Load the best build</button></p>');
+  const lb = $('loadbest'); if (lb) lb.onclick = () => { gems = Object.assign({}, best.g); save(); renderSelected(); };
+}
+
+// ---- timeline ----
+const LANES = [
+  { k: 'P', label: 'Strike Command', short: 'P', c: 'var(--cP)' },
+  { k: 'S', label: 'March Command', short: 'S', c: 'var(--cS)' },
+  { k: 'Sp', label: 'Abyssal Call', short: 'Sp', c: 'var(--cSp)' },
+  { k: 'D', label: 'Protect Command', short: 'D', c: 'var(--cD)' },
+  { k: 'B', label: 'Buffs', short: 'Buff', c: 'var(--cB)' },
+  { k: 'L', label: 'Loot', short: 'Loot', c: 'var(--cL)' }
+];
+const WIN = 30, REFINE_TOP = 40;
+const refineRuns = o => (o.runs >= 200 ? 1000 : 600);
+let lastSim = null;
+function drawTimeline(r) {
+  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems) };
+  drawTL();
+  $('tlnote').textContent = 'One simulated fight' + (r.random ? ' (one roll; the DPS averages ' + r.runs + ')' : '') + '. Hover a block for details.';
+  $('tlkey').innerHTML = '<span>Bar length = GCD time. Diamonds = no GCD or automatic.</span><span><em style="background:none;border:2px solid #fff"></em>White outline = Supercharged</span>' +
+    (gems.Sp === 'garnet' ? '<span><em style="background:var(--cB)"></em>Garnet buff, until it ends or is used up</span>' : '') +
+    (opt.items.length ? '<span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots); buffs from loot on the Buffs lane</span>' : '');
+}
+function drawTL() {
+  if (!lastSim) return;
+  const svg = $('tl'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const narrow = W < 520, win = Math.min(WIN, opt.T);
+  const lootOn = lastSim.sim.log.some(e => e.kind === 'L' || e.kind === 'X');
+  const lanes = LANES.filter(l => (l.k !== 'B' || lastSim.g.Sp === 'garnet' || (lastSim.sim.buffs || []).length) && (l.k !== 'L' || lootOn));
+  const L = narrow ? 40 : 128, R = 12, top = 8, bottom = 26, pad = 12;
+  const lh = (H - top - bottom) / lanes.length;
+  const x = t => L + pad + (W - L - R - pad) * t / win;
+  const laneY = k => top + lanes.findIndex(l => l.k === k) * lh;
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let s = '';
+  lanes.forEach((l, i) => {
+    const y = top + i * lh;
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + lh) + '" y2="' + (y + lh) + '" stroke="#3b2f63"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y + lh / 2 + 5) + '" text-anchor="end" fill="#b9b0d4" font-size="13">' + (narrow ? l.short : l.label) + '</text>';
+  });
+  const step = narrow ? 5 : 2;
+  for (let t = 0; t <= win + 1e-9; t += step) {
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + top + '" y2="' + (H - bottom) + '" stroke="#3b2f63" stroke-dasharray="2 4"/>';
+    s += '<text x="' + x(t) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8b80ad" font-size="12">' + t + 's</text>';
+  }
+  if (lanes.some(l => l.k === 'B')) { // buffs, packed into rows when they overlap
+    const list = (lastSim.sim.buffs || []).filter(b => b.start < win && b.end > b.start).sort((a, b) => a.start - b.start);
+    const rowsEnd = [], placed = list.map(b => {
+      let r = rowsEnd.findIndex(e => e <= b.start + 1e-9); if (r < 0) { r = rowsEnd.length; rowsEnd.push(0); }
+      rowsEnd[r] = b.end; return { b, r };
+    });
+    const nr = Math.max(1, rowsEnd.length), y0 = laneY('B') + lh * .12, rh = lh * .76 / nr;
+    placed.forEach(({ b, r }) => {
+      const x0 = x(b.start), w = Math.max(3, x(Math.min(b.end, win)) - x0 - 1), y = y0 + r * rh;
+      const info = BUFF_INFO[b.kind] || ['', 'from loot'], short = BUFF_SHORT[b.kind] || b.name;
+      const tip = '<title>' + b.name + ' ' + b.start.toFixed(2) + '–' + b.end.toFixed(2) + ' s · ' + esc(info[1]) + '</title>';
+      s += '<g><rect x="' + x0 + '" y="' + (y + 1) + '" width="' + w + '" height="' + Math.max(4, rh - 2) + '" rx="3" fill="var(--cB)" opacity="' + (info[1] === 'no damage effect' ? .45 : .9) + '">' + tip + '</rect>';
+      const label = w > b.name.length * 7 + 8 ? b.name : w > short.length * 7 + 6 ? short : '';
+      if (label && rh >= 13) s += '<text x="' + (x0 + 4) + '" y="' + (y + rh / 2 + 4) + '" fill="#16112a" font-size="' + Math.min(12, rh - 3) + '" font-weight="700" pointer-events="none">' + label + '</text>';
+      s += '</g>';
+    });
+  }
+  lastSim.sim.log.filter(e => e.t < win - 0.2).forEach(e => {
+    if (e.kind === 'X' && lootOn) { // loot debuff ticks: dots on the loot lane
+      s += '<circle cx="' + x(e.t) + '" cy="' + (laneY('L') + lh / 2) + '" r="' + Math.min(4, lh * .14) + '" fill="var(--cLX)"><title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + ' · ' + fmt(e.dmg) + ' damage</title></circle>';
+      return;
+    }
+    const lane = lanes.find(l => l.k === e.kind); if (!lane) return;
+    const y = laneY(e.kind), tip = '<title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + (e.dmg ? ' · ' + fmt(e.dmg) + ' damage' : '') + '</title>';
+    const dur = e.gcd || 0;
+    if (dur) {
+      const w = Math.max(2, x(Math.min(e.t + dur, win)) - x(e.t) - 2);
+      s += '<rect x="' + (x(e.t) + 1) + '" y="' + (y + lh * .2) + '" width="' + w + '" height="' + (lh * .6) + '" rx="3" fill="' + lane.c + '"' +
+        (/supercharged/.test(e.label) ? ' stroke="#fff" stroke-width="2"' : '') + '>' + tip + '</rect>';
+    } else {
+      const cx = x(e.t), cy = y + lh / 2, rr = Math.min(9, lh * .32);
+      s += '<path d="M' + cx + ' ' + (cy - rr) + 'l' + rr + ' ' + rr + 'l' + -rr + ' ' + rr + 'l' + -rr + ' ' + -rr + 'z" fill="' + lane.c + '" stroke="' + (/supercharged/.test(e.label) ? '#fff' : '#16112a') + '" stroke-width="' + (/supercharged/.test(e.label) ? 2 : 1.5) + '">' + tip + '</path>';
+    }
+  });
+  svg.innerHTML = s;
+}
+const tlObs = new ResizeObserver(drawTL); tlObs.observe($('tl'));
+
+// ---- ranking ----
+function buildFilters() {
+  $('filters').innerHTML = SLOTS.map(s => '<div class="field"><label for="f-' + s.k + '">' + s.ab + '</label><select id="f-' + s.k + '"><option value="any">Any gem</option>' +
+    E.GEMS.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div>').join('') +
+    '<div class="field" style="width:auto"><button type="button" class="act" id="lockmine">Lock to my build</button></div>';
+  SLOTS.forEach(s => $('f-' + s.k).addEventListener('change', e => { locks[s.k] = e.target.value; shown = 20; renderRanking(); }));
+  $('lockmine').addEventListener('click', () => {
+    const all = SLOTS.every(s => locks[s.k] === gems[s.k]);
+    SLOTS.forEach(s => { locks[s.k] = all ? 'any' : gems[s.k]; $('f-' + s.k).value = locks[s.k]; });
+    $('lockmine').textContent = all ? 'Lock to my build' : 'Clear locks';
+    shown = 20; renderRanking();
+  });
+}
+const lootTxt = o => o.items.length ? ', ' + o.items.length + ' loot item' + (o.items.length > 1 ? 's' : '') + ' (' + o.items.map(id => window.RNS_ITEM_TEXT[id][0]).join(', ') + ')' : ', no loot';
+function startRanking() {
+  const my = ++job, combos = E.allCombos(), out = [], o = Object.assign({}, opt);
+  ranking = null; rankByKey = null; renderCompare({ dps: 0 });
+  $('rank').tBodies[0].innerHTML = ''; $('more').hidden = true;
+  let i = 0;
+  (function chunk() {
+    if (my !== job) return;
+    const t0 = performance.now();
+    while (i < combos.length && performance.now() - t0 < 30) { const g = combos[i++]; const r = E.evaluate(g, o); out.push({ g, dps: r.dps, se: r.se, policy: r.policy }); }
+    $('prog').firstElementChild.style.width = (90 * i / combos.length) + '%';
+    $('rankstatus').textContent = i < combos.length ? 'Ranking ' + fmt(i) + ' of 1,296 builds…' : '';
+    if (i < combos.length) { setTimeout(chunk, 0); return; }
+    // second pass: the best builds that roll dice are re-run with many more fights, so the top of the list isn't luck
+    out.sort((a, b) => b.dps - a.dps);
+    const redo = out.filter(x => x.se > 0).slice(0, REFINE_TOP);
+    let j = 0;
+    (function refine() {
+      if (my !== job) return;
+      const t1 = performance.now();
+      while (j < redo.length && performance.now() - t1 < 30) {
+        const x = redo[j++], full = E.average(x.g, o, x.policy, refineRuns(o));
+        full.policy = x.policy; x.full = full; x.dps = full.dps; x.se = full.se;
+      }
+      $('prog').firstElementChild.style.width = (90 + 10 * j / Math.max(1, redo.length)) + '%';
+      $('rankstatus').textContent = j < redo.length ? 'Re-running the top builds with ' + refineRuns(o) + ' fights each…' : '';
+      if (j < redo.length) { setTimeout(refine, 0); return; }
+      out.sort((a, b) => b.dps - a.dps);
+      rankByKey = {}; out.forEach((x, n) => { x.rank = n + 1; rankByKey[keyOf(x.g)] = x; });
+      ranking = out;
+      $('rankstatus').textContent = 'Ranked for ' + o.T + ' s fights, level ' + o.level + ', luck ' + o.luck + ', crits ' + (o.noCrit ? 'off' : 'on') + lootTxt(o) + ', ' + o.runs + ' runs per build.';
+      renderSelected();
+    })();
+  })();
+}
+function renderRanking() {
+  if (!ranking) return;
+  const best = ranking[0].dps, mine = keyOf(gems);
+  const rows = ranking.filter(x => SLOTS.every(s => locks[s.k] === 'any' || x.g[s.k] === locks[s.k]));
+  const cell = g => '<span class="g">' + gemSVG(g) + GN[g] + '</span>';
+  $('rank').tBodies[0].innerHTML = rows.slice(0, shown).map(x =>
+    '<tr data-k="' + keyOf(x.g) + '" tabindex="0"' + (keyOf(x.g) === mine ? ' class="sel"' : '') + '><td>' + x.rank + '</td>' +
+    SLOTS.map(s => '<td class="sc">' + cell(x.g[s.k]) + '</td>').join('') +
+    '<td class="combo"><div class="cg">' + SLOTS.map(s => cell(x.g[s.k])).join('') + '</div></td>' +
+    '<td class="num"><b>' + fmt(x.dps) + '</b>' + (x.se ? ' <span class="faint se">±' + fmt(x.se, 1) + '</span>' : '') + '</td><td class="num">' + (x.rank === 1 ? 'best' : best > 0 ? '−' + fmt(100 * (1 - x.dps / best), 1) + '%' : '—') + '</td></tr>').join('') ||
+    '<tr><td colspan="8" class="mute">No build matches these locks.</td></tr>';
+  $('more').hidden = rows.length <= shown;
+  $('rankstatus').dataset.count = rows.length;
+}
+function loadRankRow(tr) {
+  const [P, S, Sp, D] = tr.dataset.k.split('/'); gems = { P, S, Sp, D }; save(); renderSelected();
+  $('loadout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('rank').tBodies[0].addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-k]'); if (tr) loadRankRow(tr);
+});
+$('rank').tBodies[0].addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  e.preventDefault(); loadRankRow(tr);
+});
+$('more').addEventListener('click', () => { shown += 20; renderRanking(); });
+
+// ---- data tables ----
+function buildDataTable() {
+  const head = '<thead><tr><th>Command</th><th>Gem</th><th class="num">Damage</th><th class="num">GCD</th><th class="num">Cooldown</th><th class="num">Uses</th></tr></thead>';
+  const body = SLOTS.map(s => E.GEMS.map(g => {
+    const w = WIKI[s.k][g], c = v => '<td class="num">' + (v === '' ? '<span class="faint">–</span>' : v) + '</td>';
+    return '<tr><td>' + (g === 'none' ? s.ab : '') + '</td><td><span class="g">' + gemSVG(g) + GN[g] + '</span></td>' + c(w[0]) + c(w[1]) + c(w[2]) + c(w[3]) + '</tr>';
+  }).join('')).join('');
+  $('datat').innerHTML = head + '<tbody>' + body + '</tbody>';
+  $('bufft').innerHTML = '<thead><tr><th>Buff</th><th>Wiki text</th><th>In the sim</th></tr></thead><tbody>' +
+    E.GARNET_BUFFS.map(b => '<tr><td>' + E.BUFF_NAME[b] + '</td><td>' + BUFF_INFO[b][0] + '</td><td>' + BUFF_INFO[b][1] + '</td></tr>').join('') + '</tbody>';
+  $('bufft').classList.add('stack');
+}
+
+// ---- settings ----
+function bindSettings() {
+  $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit;
+  function read() {
+    opt.T = clamp($('T').value, 10, 600, 120);
+    opt.level = Math.round(clamp($('level').value, 1, 99, 1));
+    opt.luck = clamp($('luck').value, 0, 200, 0);
+    opt.runs = Number($('runs').value) === 200 ? 200 : 60;
+    opt.noCrit = !$('crit').checked;
+    $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs);
+    save(); renderSelected();
+    scheduleRank(350);
+  }
+  ['T', 'level', 'luck', 'runs', 'crit'].forEach(id => $(id).addEventListener('change', read));
+}
+
+buildLoadout(); buildFilters(); buildDataTable(); bindSettings();
+lootUI = RNS_LOOT_UI.mount({
+  el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT,
+  items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
+  gold: () => opt.gold, spent: () => opt.spent,
+  setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
+  current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
+  notes: [
+    'Protect Command gives invulnerability and erases projectiles on every use; with Emerald Protect Command, each Abyssal Call does instead. Ruby March Command gains Supercharge from loot invulnerability too.',
+    'Gem % bonuses (Emerald Strike Command, Ruby Protect Command, Opal Abyssal Call\'s stacks) add up with loot\'s; Ruby Protect Command\'s +20% reaches loot and debuffs.',
+    'Opal Protect Command\'s 3 s cut reaches loot cooldowns, and loot can\'t reset it.',
+    'Loot that resets or refunds your Special resets Abyssal Call (100 ms later, only with more than 0.6 s left); a reset of March Command gives one recharge\'s uses back at once whenever a use is missing; its recharge keeps running unless that fills it. Charge makes the next Abyssal Call x1.5, Omega x3.'
+  ]
+});
+const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));
+miniObs.observe(document.querySelector('.result'));
+renderSelected();
+startRanking();
+}
+</script>
+</body>
+</html>

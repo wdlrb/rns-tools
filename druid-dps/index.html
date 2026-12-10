@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Druid Gem DPS</title>
+<meta name="claude:search" content="A fan calculator for the Druid class in Rabbit and Steel: pick a gem for each of the four abilities to see the simulated damage per second, a 30-second rotation timeline and all 1,296 gem builds ranked. Chest loot can be added to the fight. A dark green grove theme with pixel lettering; a DPS simulator and build planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful fan tool: playful game lettering, exact numbers, every rule stated.
+   IDEA: the Druid's grove: four ability sockets, a gem in each, and the fields and spirits she leaves working.
+   PICTURE: the live DPS beside the sockets, then a 30-second lane timeline: casts as bars, the hits they leave behind as dots that land later, Warcry, Vanish and Haste on their own lane.
+   COLOUR and TYPE: a night grove: moss-black ground, pale bark ink, new-leaf lime as the accent and the five gem colours; Pixelify Sans + Atkinson Hyperlegible (the family of the other calculators).
+   LAYOUT: sockets left, result right; timeline full width; rankings; then the rules and the wiki numbers. */
+:root{color-scheme:dark;--bg:#0f1712;--bg2:#15201a;--card:#1b2a21;--line:#2f4a39;--ink:#eef3e4;--mute:#bccdb8;--faint:#8aa38e;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--leaf:#c4e86b;
+--cP:#ffc857;--cS:#7fdc9c;--cSp:#9cc6ff;--cD:#f4a9cb;--cB:#c39bff;--cL:#e8f08a;--cLX:#e4eedf}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--leaf)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px;background:radial-gradient(1200px 300px at 85% -40%,#1f4a2c 0,transparent 70%)}
+.sub{color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0;padding-top:0}
+.slothead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.slothead b{font-size:17px}.slothead span{color:var(--faint);font-size:14px}
+.gems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gem{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;min-height:64px;padding:6px 2px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;font-size:13px;line-height:1.1;cursor:pointer}
+.gem svg{width:32px;height:32px}
+.gem[aria-checked=true]{border-color:var(--leaf);background:#26402f;box-shadow:inset 0 0 0 1px var(--leaf)}
+.gem:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.desc{font-size:15px;color:var(--mute);margin-top:8px}
+.stats{font-size:14px;color:var(--faint);margin-top:2px}
+.stats b{color:var(--ink);font-weight:700}
+.result{position:sticky;top:12px}
+.big{font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--leaf);white-space:nowrap}
+.big small{font-size:.32em;color:var(--mute);margin-left:6px}
+.build{font-size:16px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px}.build .g{display:inline-flex;align-items:center;gap:5px}.build svg{width:18px;height:18px}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#26402f;border:1px solid var(--leaf);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Pixelify Sans",sans-serif;font-size:22px;color:var(--leaf)}
+@media(max-width:980px){.mini.on{display:block}body{padding-bottom:64px}}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg2);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:19px}.kv span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg2);margin:14px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:15px}
+.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.legend em{width:12px;height:12px;border-radius:3px;display:block}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mute{color:var(--mute)}.faint{color:var(--faint);font-size:14px}
+.rot{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+.rot li{margin:2px 0}
+button.act{appearance:none;border:1px solid var(--leaf);background:transparent;color:var(--leaf);border-radius:10px;min-height:44px;padding:8px 14px;font-family:inherit;font-size:15px;cursor:pointer}
+button.act:hover{background:#26402f}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.field label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field input[type=number],.field select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--leaf)}
+.fig{position:relative;min-height:320px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tl-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.tl-key span{display:inline-flex;align-items:center;gap:6px}.tl-key em{width:14px;height:10px;border-radius:2px;display:inline-block}
+.rankbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.rankbar .field{width:170px}
+.prog{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--leaf);width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:400;font-size:14px}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover{background:#22382a}#rank tbody tr:focus-visible{outline:3px solid var(--leaf);outline-offset:-3px}
+tr.sel{background:#2b4835}
+td .g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}td .g svg{width:16px;height:16px}
+.combo{display:none}.cg{display:grid;grid-template-columns:repeat(2,max-content);gap:4px 14px}
+.rules li{margin:6px 0}
+details.more{margin-top:10px;border-top:1px solid var(--line)}details.more summary{cursor:pointer;color:var(--leaf);min-height:44px;display:flex;align-items:center;font-size:17px}
+.datat td,.datat th{font-size:14px;padding:6px 8px}
+.bufft td,.bufft th{font-size:14px;padding:5px 8px}.bufft td:first-child{white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+footer{color:var(--faint);font-size:14px}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#rank .sc,#rank .se{display:none}#rank .combo{display:table-cell}.gems{grid-template-columns:repeat(3,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.settings{grid-template-columns:minmax(0,1fr)}.settings .field{grid-column:auto!important}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.prog i{transition:width .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Druid gem DPS calculator</h1>
+  <p class="sub">Pick a gem per ability: the page simulates a single-target fight from the <a href="https://rns.miraheze.org/wiki/Druid">wiki</a> numbers and ranks all 1,296 gem builds.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap top">
+  <div class="card" id="loadout" aria-label="Gem loadout"></div>
+  <div class="card result" aria-live="polite">
+    <div class="faint">Expected damage per second</div>
+    <div class="big" id="dps">…</div>
+    <div class="build" id="buildname"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="kv" id="kv"></div>
+    <div id="compare" class="mute"></div>
+    <ul class="rot" id="rot"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap" id="lootwrap"></div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Fight settings</h2>
+  <p class="mute">Used by the result and the rankings. Every ability is ready at the pull, and hits still waiting to land when the fight ends are lost; the top two builds keep their order from 30 s to 300 s.</p>
+  <div class="settings">
+    <div class="field"><label for="T">Fight length (seconds)</label><input id="T" type="number" min="10" max="600" step="10" value="120"></div>
+    <div class="field"><label for="level">Your level</label><input id="level" type="number" min="1" max="99" step="1" value="1"></div>
+    <div class="field"><label for="luck">Extra luck (beyond gems and loot)</label><input id="luck" type="number" min="0" max="200" step="1" value="0"></div>
+    <div class="field"><label for="runs">Precision</label><select id="runs"><option value="60">60 runs per build</option><option value="200">200 runs per build (slower)</option></select></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="far" type="checkbox"> Stand more than 3 rabbitleaps from the target</label><div class="faint">Emerald Dimi Life then hits twice; Ruby Nature's Blessing's damage around you misses.</div></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>The first 30 seconds of the fight</h2>
+  <p class="mute" id="tlnote">One simulated fight. Hover a block for details.</p>
+  <div class="fig" id="tlfig"><svg id="tl" role="img" aria-label="Rotation timeline"></svg></div>
+  <div class="tl-key" id="tlkey"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every gem combination, ranked</h2>
+  <p class="mute">Lock slots to compare; tap a row to load it. ± is one standard error for builds whose % chances matter; the top 40 of those are re-run at 600 fights, so builds within about 0.5% are tied.</p>
+  <div class="rankbar" id="filters"></div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="faint" id="rankstatus"></div>
+  <div class="scroll"><table id="rank"><thead><tr><th>#</th><th class="sc">Dimi Life</th><th class="sc">Lat Life</th><th class="sc">Summon Spirit</th><th class="sc">Nature's Blessing</th><th class="combo">Build (P · S · Sp · D)</th><th class="num">DPS</th><th class="num">vs best</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px"><button class="act" id="more" type="button">Show 20 more</button></p>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Rules and assumptions</h2>
+  <details class="more"><summary>How a hit is worked out</summary>
+    <ol class="rules mute">
+      <li><b>Strength</b> = listed damage × (1 + buffs) × level (+1% per level above 1). Buffs add up: Warcry +20%, Vanish +30%.</li>
+      <li>Fields and summons (Lat Life, Summon Spirit) fix their strength and buffs when cast, and their hits land later (Damage Calculation page: buffs are snapshotted for the attack's duration; game code: each pattern copies the caster's strength when it is made). Emerald Lat Life's Decay: 80 a second × (1 + buffs) × level, fixed when it lands, 125 ms after the hit (game code).</li>
+      <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%. Off by default. Decay doesn't crit.</li>
+    </ol>
+    <p class="mute">"120(x6)" is six hits; the first lands one interval after the cast (2 s for the base field), so a field lasts hits × interval. A summon fires on the same timing and each shot hits 0.5 s after it is fired (Opal Lat Life, and every Summon Spirit but Ruby's and Garnet's). Ruby Lat Life's single hit lands 8 s after the cast, Ruby Summon Spirit's 2 s after; Garnet Summon Spirit's lightning hits as it fires. Damage over time ticks on the fight's whole seconds (game code). % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
+  </details>
+  <details class="more"><summary>How the rotation is chosen</summary>
+    <p class="mute">Nature's Blessing has no GCD. Each GCD: Summon Spirit when ready; otherwise Lat Life when it would do its job (its field has made its last hit, Opal's summon is ready, or its Decay would add a stack); otherwise Dimi Life. A new field replaces the old one, so Lat Life waits for the old one's last hit. Each build also tries these, keeping the best (listed under the result):</p>
+    <ul class="rules mute">
+      <li>Lat Life before Summon Spirit when both are due.</li>
+      <li>The GCD waits for Summon Spirit, or for Summon Spirit or Lat Life, instead of a Dimi Life that would delay it; or only when the wait is at most half a Dimi Life GCD.</li>
+      <li>Sapphire or Garnet Nature's Blessing (Vanish, Warcry): right before the next GCD use, or only right before a Summon Spirit or Lat Life, whose every hit then keeps the buff. With Vanish not Emerald's Lat Life: the cast ends Vanish, and its Decay lands 125 ms later.</li>
+      <li>Opal Nature's Blessing (Haste): right before the next GCD use, or not while Haste is still on.</li>
+    </ul>
+    <p class="mute">Base and Ruby Nature's Blessing go whenever ready, but never delay a GCD use. One that grants a buff goes right before a GCD use, 150 ms before the GCD ends so that use isn't delayed; Warcry and Vanish aren't refreshed while on.</p>
+    <p class="mute">Timing, from the game code: 150 ms between any two uses. A reset ends a cooldown 100 ms later, and only with more than 0.6 s left; on uses kept in stock (gemmed Nature's Blessing, Ruby Summon Spirit) it adds them at once while one is missing. Each use starts a hidden cooldown (0.3 s after a GCD use; Nature's Blessing 0.7 s, 1 s for the gemmed ones) that no reset or reduction cuts short; no other 1 s minimum. GCDs at least 0.3 s.</p>
+  </details>
+  <details class="more"><summary>Where the wiki is silent</summary>
+    <p class="mute">Where the wiki says nothing, the page follows the game code (the game's ability data and scripts). Nothing on this page has been measured in game yet.</p>
+    <ul class="rules mute">
+      <li>A blank gem field keeps the base value and effect: every Dimi Life but Ruby has a 1.5 s GCD; every Lat Life and Summon Spirit keeps the base GCD (Summon Spirit: its 7 s cooldown) unless listed. The game data lists the same.</li>
+      <li>A field's hits land one interval apart, the first one interval after the cast. A summon fires on the same timing, and each shot hits 0.5 s after it is fired (Opal Lat Life; base, Opal, Sapphire and Emerald Summon Spirit). Ruby Summon Spirit explodes 2 s after the cast; Garnet Summon Spirit's lightning hits as it fires (game code). Hits due after the fight ends don't count.</li>
+      <li>Only one field at a time (base, Sapphire, Ruby and Garnet Lat Life): a new cast removes the old field and its remaining hits. Opal Lat Life's summons and Summon Spirits overlap freely (game code: only the fields end the caster's older one).</li>
+      <li>Emerald Lat Life's Decay lands 125 ms after the hit and ticks on each whole second of the fight until its 10 s are up. It is one status with at most 2 stacks: a second adds its strength and ends with the first; with 2 on, Lat Life deals its 40 and adds nothing. Loot's Decays are statuses of their own (game code).</li>
+      <li>Sapphire Dimi Life "also activates when you use any ability": with every ability use, Dimi Life's own too, so each press hits 90 twice (game code: hotbarUsedProcDelayed with tcond_hb_self_weapon, true for all four abilities). Its 90 has the buffs of the use and lands 0.6 s later. It is a Primary use for loot but not an ability use: no Garnet roll, and Vanish stays on.</li>
+      <li>Garnet Dimi Life rolls 50% for 120 more, 0.3 s later; only if that succeeds, 50% again for 120 more at 0.6 s, the wiki's 25% overall (game code). Luck raises each roll.</li>
+      <li>Emerald Dimi Life hits twice only with "more than 3 rabbitleaps" on (Fight settings); then Ruby Nature's Blessing's damage around you misses. In the game the second hit lands 125 ms after the first, with the same strength; the page counts both at once.</li>
+      <li>Ruby Nature's Blessing deals 3 × the listed Dimi Life damage (1,500 with Ruby Dimi Life), buffed like any hit (game code: 3 × the Primary's base strength, before buffs and level). Standing still the whole fight, it gains a use every 8 s of the fight, full or not (game code: each second standing still counts); that isn't a cooldown, so loot doesn't change it.</li>
+      <li>Opal and Garnet Nature's Blessing's 5 s is a wait between uses, and nothing is gained when it ends (System page; game code: for their kind of uses the wait counts in the time left before a use). Opal gains a use every 4 activations of anything else with a cooldown: Opal Lat Life, Summon Spirit and loot, not its own use (game code). Garnet rolls 15% on every ability use while loot could reset it: a use missing, or more than 0.6 s of its wait left (game code). Both start full (game code).</li>
+      <li>A loot reset on a gemmed Nature's Blessing gives a use back at once while one is missing; with every use there, it needs more than 0.6 s of the wait left. Either way Opal's and Garnet's wait becomes 100 ms; the 1 s hidden cooldown still holds (game code: their uses are a stock). Emerald's can't be reset. On Ruby Summon Spirit, whose 3 uses are a stock too, a reset gives all 3 back at once; that fills it, so its recharge stops and the next use starts a full 9 s one (game code: stockIncrease=3).</li>
+      <li>Sapphire Nature's Blessing gains a use every 20 damage instances: every hit, field or summon hit and Decay tick, loot's included (game code: all damage goes through the one counter).</li>
+      <li>Vanish ends on any attack (Dimi Life, Lat Life, Summon Spirit; not Nature's Blessing, nor Sapphire Dimi Life's extra activation), so it boosts one cast: all of a field's or summon's hits, if that cast is one.</li>
+      <li>Ruby Dimi Life's invulnerability after Summon Spirit changes no damage here (loot that reacts to invulnerability counts it).</li>
+      <li>Emerald Nature's Blessing only activates when you would be hit: never on a dummy. Emerald Summon Spirit's 24 s can't be changed by loot, but loot can still reset it (game code).</li>
+      <li>One target, always in reach, standing still, no cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>Buffs and Decay</summary>
+    <p class="mute">Status Effects page text, and where Druid's gems give them:</p>
+    <div class="scroll"><table class="bufft" id="bufft"></table></div>
+  </details>
+  <details class="more"><summary>How sure is this?</summary>
+    <ul class="rules mute" id="sure">
+      <li><b>Wiki numbers:</b> 200 values and every gem text checked by script against the Druid page and the Status Effects, System and Damage Calculation pages, no mismatches. The luck maths matches the System page's table.</li>
+      <li><b>Simulation:</b> a separately written 5 ms tick simulator matched it exactly in 27,216 fights (seven rotations, near and far), and within noise in 288 random comparisons.</li>
+      <li><b>Rotation:</b> with procs off, a beam search came within 2.4% of these rules on each of the top 15 builds (ahead by up to 2.4% on six, behind by up to 2.2% on nine). Over 110 sampled builds the rules did 1.3% better on average; the search at most 2.1% better (120 s fights).</li>
+      <li><b>Loot:</b> 33 scripted checks of how the abilities meet loot (snapshots, Decay per source, Haste 2 with loot Haste, fixed and resettable cooldowns, resets that give uses), all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Not measured in game:</b> nothing yet; where the wiki is silent, the page follows the game code. The top builds all lean on Ruby Dimi Life's 500 and Ruby Nature's Blessing's 3 × 500 every 8 s: the game code agrees with both, and they are still the first to check in game.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>The wiki numbers used</summary>
+    <p class="mute">From the Druid page. A dash means blank: the base value carries over.</p>
+    <div class="scroll"><table class="datat" id="datat"></table></div>
+  </details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Sources (rns.miraheze.org): <a href="https://rns.miraheze.org/wiki/Druid">Druid</a>, <a href="https://rns.miraheze.org/wiki/Status_Effects">Status Effects</a>, <a href="https://rns.miraheze.org/wiki/Damage_Calculation">Damage Calculation</a> (snapshots), <a href="https://rns.miraheze.org/wiki/System">System</a> (luck, resets, hidden cooldowns, Haste). Rabbit and Steel is by mino_dev; this is an unofficial fan calculator.
+</div></footer>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+<!-- The shared loot files (RNS_ITEM_TEXT, RNS_LOOT_UI): in loot/ in the repo (serve the repo root), next to the page in the published copy. -->
+<script>['item-text.js', 'loot-ui.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
+<script src="engine.js"></script>
+<script>
+{
+const E = window.RNS_DRUID;
+const $ = id => document.getElementById(id);
+const SLOTS = [
+  { k: 'P', name: 'Primary', ab: 'Dimi Life' },
+  { k: 'S', name: 'Secondary', ab: 'Lat Life' },
+  { k: 'Sp', name: 'Special', ab: 'Summon Spirit' },
+  { k: 'D', name: 'Defensive', ab: 'Nature\'s Blessing' }
+];
+const GN = { none: 'No gem', opal: 'Opal', sapphire: 'Sapphire', ruby: 'Ruby', garnet: 'Garnet', emerald: 'Emerald' };
+const GC = { // rim, body, shade
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'] };
+const SHAPE = { // outline in a 24 box, and the point it shrinks towards
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12]
+};
+const GLYPH = { // slot marks in a 24 box: a leaf, a glowing field, a spirit, a blossom
+  P: '<path d="M4 20C4 10.5 10.5 4 20 4 20 13.5 13.5 20 4 20Z" fill="#ffc857" stroke="#0a120d" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.2 18.8L15.4 8.6" stroke="#0a120d" stroke-width="1.6" stroke-linecap="round"/>',
+  S: '<ellipse cx="12" cy="16" rx="10" ry="5.2" fill="#7fdc9c" stroke="#0a120d" stroke-width="1.8"/><ellipse cx="12" cy="16" rx="5" ry="2.4" fill="#d4f7df"/><path d="M12 2.6V9.6M8.5 6.1H15.5" stroke="#0a120d" stroke-width="3.6" stroke-linecap="round"/><path d="M12 2.6V9.6M8.5 6.1H15.5" stroke="#d4f7df" stroke-width="1.8" stroke-linecap="round"/>',
+  Sp: '<path d="M5 21V11A7 7 0 0 1 19 11V21L16.7 19 14.3 21 12 19 9.7 21 7.3 19Z" fill="#9cc6ff" stroke="#0a120d" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.5" cy="11.5" r="1.5" fill="#0a120d"/><circle cx="14.5" cy="11.5" r="1.5" fill="#0a120d"/>',
+  D: '<g fill="#f4a9cb" stroke="#0a120d" stroke-width="1.6"><circle cx="12" cy="6.2" r="4"/><circle cx="17.5" cy="10.2" r="4"/><circle cx="15.4" cy="16.8" r="4"/><circle cx="8.6" cy="16.8" r="4"/><circle cx="6.5" cy="10.2" r="4"/></g><circle cx="12" cy="12" r="3.4" fill="#ffe28a" stroke="#0a120d" stroke-width="1.6"/>'
+};
+// Wiki text, verbatim from the Druid page (desc fields; <br> as spaces, {{status|X|t=T}} as X (T), with a=A as X (A, T))
+const DESC = {
+  P: {
+    none: 'Deals 120 damage in a small radius near the target.',
+    opal: 'Reduces the cooldown of your Special by 2 seconds each time it\'s used.',
+    sapphire: 'Damage is slightly reduced. Now additionally activates when you use any ability.',
+    ruby: 'Deals damage in a large radius near the target. Deals significantly more damage, but GCD speed is significantly slowed. When used directly after your Special, will grant brief invulnerability.',
+    garnet: 'Has a 50% chance of dealing an additional 120 damage to all enemies, and a 25% chance of dealing damage to all enemies a second time.',
+    emerald: 'Deals damage in a small blast pointed horizontally towards your target. Size of blast is larger. Will hit twice if you are more than 3 rabbitleaps separated from your target. No longer slows movement.'
+  },
+  S: {
+    none: 'Places down a field that deals 120 damage to enemies within it once every 2 seconds over 6 times (lasting 12 seconds). Only one such field can be active at once.',
+    opal: 'Summons an ethereal ally that fires at your target once every 3 seconds over 5 times (lasting 15 seconds), dealing 170 damage each time. Ability effect is changed, and now has a cooldown.',
+    sapphire: 'Deals damage once every 1 second over 6 times (lasting 6 seconds). Field lingers for less time and damage per hit is slightly increased. No longer slows movement speed.',
+    ruby: 'Deals damage to all after 8 seconds. Damage is significantly increased. Only hits once.',
+    garnet: 'A ball of lightning that deals damage to all enemies once every 2 seconds over 6 times (lasting 12 seconds). Only one such lightning ball can be active at once. Deals slightly more damage.',
+    emerald: 'Deals 40 damage and applies a powerful Decay (80, 10s) to all enemies for 10 seconds. No longer places down a field.'
+  },
+  Sp: {
+    none: 'Summons an ethereal ally that fires at your target once every 3 seconds over 4 times (lasting 12 seconds), dealing 170 damage each time.',
+    opal: 'Deals damage once every 3 seconds over 6 times (lasting 18 seconds). Active time and number of hits is increased.',
+    sapphire: 'Deals damage once every 1 second over 4 times (lasting 4 seconds). Active time and cooldown are reduced.',
+    ruby: 'Explodes after 2 seconds, dealing 450 damage. Deals more damage. Only hits once. Cooldown is increased, but now gains 3 uses every cooldown.',
+    garnet: 'Deals damage to all enemies once every 3 seconds over 4 times (lasting 12 seconds). Deals slightly more damage. Erases projectiles in a small radius upon placement.',
+    emerald: 'Deals damage once every 3 seconds over 8 times (lasting 24 seconds). Damage, number of hits, and duration is significantly increased, but cooldown is also significantly increased. Unaffected by loot that changes the cooldown of abilities.'
+  },
+  D: {
+    none: 'Erases nearby projectiles. Grants self and nearby allies brief invulnerability and Flutterstep (3s).',
+    opal: 'Grants Haste (8s) instead of Flutterstep (3s). Instead of gaining uses every cooldown, gains a use every 4 times any ability or loot with a cooldown activates.',
+    sapphire: 'Grants Vanish (3s) instead of Flutterstep (3s). No longer has a cooldown. Gains a use every 20 times you deal damage to an enemy.',
+    ruby: 'Deals damage around you instead of Flutterstep (3s). Damage is equal to 3x your Primary\'s damage. No longer has a cooldown. Gains a use every 8 seconds you stand still.',
+    garnet: 'Grants Warcry (8s) instead of Flutterstep (3s). Now has 2 uses. Instead of gaining uses every cooldown, has a 15% chance to gain a use every time you use an ability.',
+    emerald: 'Grants Super (8s) instead of Flutterstep (3s). No longer a usable ability. Whenever you would take damage, this ability will activate to shield you. Cooldown is significantly increased, starts battles on a 5 second cooldown, cannot be reset, and is unaffected by loot that changes the cooldown of abilities.'
+  }
+};
+// Wiki stat fields: [dmg, gcd, cd, max_uses]; '' = blank on the wiki
+const WIKI = {
+  P: { none: ['120', '1.5', '', ''], opal: ['', '', '', ''], sapphire: ['90', '', '', ''], ruby: ['500', '2.8', '', ''], garnet: ['', '', '', ''], emerald: ['', '', '', ''] },
+  S: { none: ['120(x6)', '1.5', '', ''], opal: ['170(x5)', '', '7', ''], sapphire: ['140(x6)', '', '', ''], ruby: ['900', '', '', ''], garnet: ['140(x6)', '', '', ''], emerald: ['40', '', '', ''] },
+  Sp: { none: ['170(x4)', '1.5', '7', ''], opal: ['170(x6)', '', '', ''], sapphire: ['210(x4)', '', '5', ''], ruby: ['450', '0.6', '9', '3'], garnet: ['230(x4)', '', '', ''], emerald: ['300(x8)', '2.5', '24', ''] },
+  D: { none: ['', '', '15', ''], opal: ['', '', '5', ''], sapphire: ['', '', '0', ''], ruby: ['', '', '0', ''], garnet: ['', '', '5', '2'], emerald: ['', '', '30', ''] }
+};
+// Buffs and Decay: Status Effects page text, and where this class's gems give them
+const BUFF_ROWS = [
+  ['Warcry', 'Deal 20% more damage.', 'Garnet Nature\'s Blessing, 8 s'],
+  ['Vanish', 'Disappear and evade attacks until you use an attack. Increases damage dealt by 30%.', 'Sapphire Nature\'s Blessing, 3 s; Sapphire Dimi Life\'s extra activations don\'t end it'],
+  ['Haste', 'Hastens GCD actions by 20%. Movement speed is increased.', 'Opal Nature\'s Blessing, 8 s; Haste 2 (System page), so it multiplies with loot\'s Haste'],
+  ['Decay', 'Deals damage once per second. Can be applied twice to deal twice as much damage.', 'Emerald Lat Life, 80 a second for 10 s; one status of at most 2 stacks, loot\'s Decays apart'],
+  ['Super', 'Become faster, more mobile, invincible, and deal 30% more damage.', 'Emerald Nature\'s Blessing, only when you would take damage: never on a dummy'],
+  ['Flutterstep', 'Movement speed and mobility are increased.', 'Nature\'s Blessing with no gem, 3 s: no damage']
+];
+const BUFF_INFO = { warcry: '+20%', vanish: '+30% until an attack', haste2: 'GCDs × 0.8' };
+const BUFF_SHORT = { warcry: 'Warcry', vanish: 'Vanish', haste2: 'Haste' };
+const SRC = [
+  { k: 'Primary', label: 'Dimi Life', c: 'var(--cP)' },
+  { k: 'Secondary', label: 'Lat Life', c: 'var(--cS)' },
+  { k: 'Special', label: 'Summon Spirit', c: 'var(--cSp)' },
+  { k: 'Defensive', label: 'Nature\'s Blessing', c: 'var(--cD)' },
+  { k: 'Loot', label: 'Loot hits', c: 'var(--cL)' },
+  { k: 'Debuffs', label: 'Debuffs from loot', c: 'var(--cLX)' }
+];
+
+function gemSVG(g, slot) {
+  if (g === 'none') return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#8aa38e" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>';
+  const [rim, body, shade] = GC[g], [d, cx, cy] = SHAPE[g];
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="' + rim + '" stroke="#0a120d" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/><path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') + '</svg>';
+}
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = x => (Math.round(x * 100) / 100) + ' s';
+const pct = x => Math.round(x * 100) + '%';
+const buildName = g => SLOTS.every(s => g[s.k] === 'none') ? 'No gems on any ability' :
+  SLOTS.map(s => '<span class="g">' + (g[s.k] === 'none' ? '' : gemSVG(g[s.k])) + (g[s.k] === 'none' ? s.ab + ' (no gem)' : GN[g[s.k]] + ' ' + s.ab) + '</span>').join(' ');
+const keyOf = g => g.P + '/' + g.S + '/' + g.Sp + '/' + g.D;
+
+// ---- state ----
+const clamp = (v, lo, hi, dflt) => { if (v === '' || v === null || v === undefined) return dflt; v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+let gems = { P: 'none', S: 'none', Sp: 'none', D: 'none' };
+let opt = { T: 120, level: 1, luck: 0, runs: 60, noCrit: true, far: false, items: [], gold: 0, spent: 0 };
+let locks = { P: 'any', S: 'any', Sp: 'any', D: 'any' };
+let shown = 20, ranking = null, rankByKey = null, job = 0, lootUI = null, lastR = null, rankTmr = null;
+const scheduleRank = (ms = 600) => { clearTimeout(rankTmr); rankTmr = setTimeout(startRanking, ms); };
+try {
+  const s = JSON.parse(localStorage.getItem('rns-druid-dps') || 'null');
+  if (s && s.gems) SLOTS.forEach(sl => { if (E.GEMS.includes(s.gems[sl.k])) gems[sl.k] = s.gems[sl.k]; });
+  if (s && s.opt) {
+    if ('T' in s.opt) opt.T = clamp(s.opt.T, 10, 600, 120);
+    if ('level' in s.opt) opt.level = Math.round(clamp(s.opt.level, 1, 99, 1));
+    if ('luck' in s.opt) opt.luck = clamp(s.opt.luck, 0, 200, 0);
+    if ('runs' in s.opt) opt.runs = Number(s.opt.runs) === 200 ? 200 : 60;
+    if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
+    if ('far' in s.opt) opt.far = !!s.opt.far;
+    if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
+    if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem('rns-druid-dps', JSON.stringify({ v: 1, gems, opt })); } catch (e) {} }
+
+// ---- loadout ----
+function statLine(slot, g) {
+  const parts = [];
+  if (slot.k === 'P') {
+    const t = E.PRIMARY[g];
+    parts.push('<b>' + t.dmg + '</b> damage', 'GCD <b>' + sec(t.gcd) + '</b>');
+    if (t.spCut) parts.push('Summon Spirit\'s cooldown <b>−' + t.spCut + ' s</b> per use');
+    if (t.echo) parts.push('also fires with <b>every ability use</b>, its own too: 90 more <b>' + sec(t.echo) + '</b> later');
+    if (t.invuln) parts.push('right after Summon Spirit: invulnerable');
+    if (t.luck) parts.push('<b>' + pct(t.luck) + '</b>: <b>' + t.dmg + '</b> more ' + sec(t.extraAt[0]) + ' later', 'then <b>' + pct(t.luck) + '</b>: <b>' + t.dmg + '</b> more again');
+    if (t.farHits) parts.push('hits <b>twice</b> from more than 3 rabbitleaps (' + (opt.far ? 'on' : 'off') + ' in Fight settings)');
+  }
+  if (slot.k === 'S') {
+    const t = E.SECONDARY[g];
+    if (t.kind === 'decay') parts.push('<b>' + t.dmg + '</b> damage', 'Decay <b>' + t.decay + '</b> a second for <b>' + sec(t.decayTime) + '</b>, at most <b>2</b> stacks');
+    else parts.push('<b>' + t.dmg + (t.hits > 1 ? ' × ' + t.hits : '') + '</b> damage', t.hits > 1 ? 'a hit every <b>' + sec(t.every) + '</b>' : 'lands after <b>' + sec(t.every) + '</b>');
+    parts.push('GCD <b>' + sec(t.gcd) + '</b>');
+    if (t.kind === 'field') parts.push('one at a time');
+    if (t.kind === 'summon') parts.push('cooldown <b>' + sec(t.cd) + '</b>', 'several at once');
+    if (t.lag) parts.push('each hit lands <b>' + sec(t.lag) + '</b> after its shot');
+  }
+  if (slot.k === 'Sp') {
+    const t = E.SPECIAL[g];
+    parts.push('<b>' + t.dmg + (t.hits > 1 ? ' × ' + t.hits : '') + '</b> damage', t.hits > 1 ? 'a hit every <b>' + sec(t.every) + '</b>' : 'explodes after <b>' + sec(t.every) + '</b>',
+      'GCD <b>' + sec(t.gcd) + '</b>', (t.uses > 1 ? '<b>' + t.uses + '</b> uses, all back every ' : 'cooldown ') + '<b>' + sec(t.cd) + '</b>');
+    if (t.lag) parts.push('each hit lands <b>' + sec(t.lag) + '</b> after its shot');
+    if (t.erase) parts.push('erases projectiles');
+    if (t.fixed) parts.push('loot can\'t change its cooldown');
+  }
+  if (slot.k === 'D') {
+    const t = E.DEFENSIVE[g];
+    if (t.gain === 'never') parts.push('<b>never</b> used: only shields you when you would be hit', 'cooldown <b>' + sec(t.cd) + '</b>');
+    else {
+      parts.push('<b>no</b> GCD', 'invulnerable');
+      if (t.gain === 'cd') parts.push('cooldown <b>' + sec(t.cd) + '</b>');
+      if (t.gain === 'cdAct') parts.push('a use every <b>' + t.every + '</b> cooldowns activated', '<b>' + sec(t.cd) + '</b> between uses');
+      if (t.gain === 'dmg') parts.push('a use every <b>' + t.every + '</b> damage instances');
+      if (t.gain === 'still') parts.push('a use every <b>' + sec(t.every) + '</b> standing still');
+      if (t.gain === 'chance') parts.push('<b>' + t.uses + '</b> uses', '<b>' + pct(t.chance) + '</b> per ability use to gain one', '<b>' + sec(t.cd) + '</b> between uses');
+      if (t.buff === 'haste2') parts.push('Haste for <b>' + sec(t.time) + '</b> (GCDs <b>× ' + E.CONST.HASTE + '</b>)');
+      if (t.buff === 'vanish') parts.push('Vanish <b>+' + pct(E.CONST.VANISH) + '</b> for <b>' + sec(t.time) + '</b>, until an attack');
+      if (t.buff === 'warcry') parts.push('Warcry <b>+' + pct(E.CONST.WARCRY) + '</b> for <b>' + sec(t.time) + '</b>');
+      if (t.dmgX) parts.push('<b>' + fmt(t.dmgX * E.PRIMARY[gems.P].dmg) + '</b> damage (' + t.dmgX + ' × Dimi Life\'s)' + (opt.far ? ', misses from this far' : ''));
+    }
+  }
+  return parts.join(' · ');
+}
+function buildLoadout() {
+  $('loadout').innerHTML = SLOTS.map(s =>
+    '<div class="slot" data-slot="' + s.k + '"><div class="slothead"><b>' + s.ab + '</b><span>' + s.name + '</span></div>' +
+    '<div class="gems" role="radiogroup" aria-label="' + s.name + ' gem">' +
+    E.GEMS.map(g => '<button type="button" class="gem" role="radio" id="g-' + s.k + '-' + g + '" data-slot="' + s.k + '" data-gem="' + g + '" aria-checked="false">' + gemSVG(g, s.k) + '<span>' + GN[g] + '</span></button>').join('') +
+    '</div><div class="desc" id="d-' + s.k + '"></div><div class="stats" id="st-' + s.k + '"></div></div>').join('');
+  $('loadout').addEventListener('click', e => {
+    const b = e.target.closest('.gem'); if (!b) return;
+    gems[b.dataset.slot] = b.dataset.gem; save(); renderSelected();
+  });
+  $('loadout').addEventListener('keydown', e => {
+    const b = e.target.closest('.gem'); if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const i = E.GEMS.indexOf(b.dataset.gem), n = E.GEMS.length;
+    const ng = E.GEMS[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? n - 1 : 1)) % n];
+    gems[b.dataset.slot] = ng; save(); renderSelected(); $('g-' + b.dataset.slot + '-' + ng).focus();
+  });
+}
+function renderLoadout() {
+  SLOTS.forEach(s => {
+    E.GEMS.forEach(g => {
+      const b = $('g-' + s.k + '-' + g); const on = gems[s.k] === g;
+      b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+    });
+    $('d-' + s.k).textContent = DESC[s.k][gems[s.k]];
+    $('st-' + s.k).innerHTML = statLine(s, gems[s.k]);
+  });
+}
+
+// ---- result ----
+function rotationText(g, r) {
+  const p = r.policy, tch = r.touched, out = [];
+  const P = E.PRIMARY[g.P], S = E.SECONDARY[g.S], D = E.DEFENSIVE[g.D];
+  const sJob = S.kind === 'summon' ? 'whenever it is ready' : S.kind === 'decay' ? 'while its Decay would add a stack' :
+    g.S === 'ruby' ? 'once its last one has hit' : 'once its field has made its last hit';
+  const first = p.order === 's' ? 'Lat Life' : 'Summon Spirit';
+  out.push('Each GCD: Summon Spirit when ready, Lat Life ' + sJob + (tch.order ? ' (' + first + ' first when both are due)' : '') + ', otherwise Dimi Life.');
+  if (tch.wait && p.wait) out.push('Instead of a Dimi Life that would delay it, the GCD waits for ' + (p.wait === 'all' ? 'Summon Spirit or Lat Life' : 'Summon Spirit') +
+    (p.waitShort ? ' when it is back within half a Dimi Life GCD.' : ' when it is back before that Dimi Life\'s GCD would end.'));
+  if (P.echo) out.push('Sapphire Dimi Life also fires by itself 0.6 s after every ability use, its own included.');
+  if (D.gain === 'never') out.push('Nature\'s Blessing never activates here: it only shields you when you would be hit.');
+  else if (!D.buff) out.push('Nature\'s Blessing whenever it is ready' + (D.dmgX ? (opt.far ? '; from this far its damage misses' : ', for ' + D.dmgX + ' × Dimi Life\'s damage (' + fmt(D.dmgX * P.dmg) + ')') : '') + '.');
+  else if (D.buff === 'haste2') out.push('Nature\'s Blessing right before a GCD use, for Haste' + (tch.hKeep && p.hKeep ? ', but not while Haste is still on' : '') + '.');
+  else {
+    const b = D.buff === 'vanish' ? 'Vanish' : 'Warcry';
+    const big = S.kind === 'decay' && D.buff === 'vanish' ? 'a Summon Spirit, whose hits all keep its Vanish (not Lat Life: its Decay lands after Vanish ends)' : 'a Summon Spirit or Lat Life, whose hits all keep its ' + b;
+    out.push('Nature\'s Blessing right before ' + (tch.dmode && p.dmode === 'big' ? big : 'the next GCD use') + ', while ' + b + ' is off.');
+  }
+  if (tch.trig && p.trig) out.push('An ability goes first when its "when you use it" loot is ready.');
+  if (tch.noRepeat && p.noRepeat) out.push('No ability is used twice in a row (Dark Wings).');
+  if (tch.dnever && p.dnever) out.push('Nature\'s Blessing is never used, so loot that ends on it lasts.');
+  if (tch.sFb && p.sFb) out.push('Lat Life fills in while Dimi Life is disabled, on a loot cooldown, or barred from repeating.');
+  if (tch.sTrig && p.sTrig) out.push('Lat Life goes first when its "when you use your Secondary" loot is ready, even while a field or Decay is on.');
+  return out;
+}
+function renderSelected() {
+  renderLoadout();
+  const rk = rankByKey && rankByKey[keyOf(gems)];
+  const r = rk && rk.full ? rk.full : E.evaluate(gems, opt); // a re-run top build shows its re-run numbers
+  $('dps').innerHTML = fmt(r.dps) + (r.random ? '<small>± ' + fmt(r.se, 1) + '</small>' : '');
+  $('buildname').innerHTML = buildName(gems);
+  $('mini').innerHTML = '<b>' + fmt(r.dps) + '</b> DPS' + (ranking ? ' · rank #' + rankByKey[keyOf(gems)].rank : '');
+  const dk = k => r.dmg[k] || 0, tot = SRC.reduce((a, s) => a + dk(s.k), 0) || 1;
+  $('bar').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s => '<i style="width:' + (100 * dk(s.k) / tot).toFixed(2) + '%;background:' + s.c + '"></i>').join('');
+  $('legend').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s =>
+    '<div><em style="background:' + s.c + '"></em><span>' + s.label + '</span><span class="num">' + fmt(r.dmg[s.k] / opt.T) + ' DPS</span><span class="num faint">' + fmt(100 * r.dmg[s.k] / tot) + '%</span></div>').join('');
+  const dv = r.derived, perMin = x => fmt(x * 60 / opt.T, 1);
+  const proc = b => Math.min(b + dv.luck / 100, 2 * b);
+  const garnetProcs = (gems.P === 'garnet' ? [E.PRIMARY.garnet.luck] : []).concat(gems.D === 'garnet' ? [E.DEFENSIVE.garnet.chance] : []);
+  const buff = gems.D === 'sapphire' ? 'Vanish' : gems.D === 'garnet' ? 'Warcry' : '';
+  let sixth;
+  if (buff) sixth = '<div><b>' + fmt(100 * r.buffDmg / tot) + '%</b><span>of damage from ' + buff + (opt.items.length ? ' and loot buffs' : '') + '</span></div>';
+  else if (garnetProcs.length) sixth = '<div><b>' + garnetProcs.map(b => fmt(100 * proc(b)) + '%').join(' · ') + '</b><span>Garnet % chance' + (garnetProcs.length > 1 ? 's' : '') + ' (luck ' + dv.luck + ')</span></div>';
+  else sixth = '<div><b>none</b><span>Warcry or Vanish in this build</span></div>';
+  $('kv').innerHTML =
+    (dv.critOn ? '<div><b>' + fmt(dv.crit * 100) + '%</b><span>crit chance (luck ' + dv.luck + ')</span></div>' :
+      '<div><b>off</b><span>critical hits (luck ' + dv.luck + ')</span></div>') +
+    '<div><b>' + perMin(r.casts.Special) + '</b><span>Summon Spirits / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Primary) + '</b><span>Dimi Lifes / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Secondary) + '</b><span>Lat Lifes / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Defensive) + '</b><span>Nature\'s Blessings / min</span></div>' + sixth;
+  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
+  renderCompare(r);
+  drawTimeline(r);
+  if (ranking) renderRanking();
+  lastR = r; if (lootUI) lootUI.refresh();
+}
+function renderCompare(r) {
+  if (!ranking) { $('compare').textContent = 'Ranking all 1,296 builds…'; return; }
+  const me = rankByKey[keyOf(gems)], best = ranking[0], base = rankByKey['none/none/none/none'];
+  const vsBase = base.dps > 0 ? 100 * (me.dps / base.dps - 1) : null;
+  const vsBest = best.dps > 0 ? 100 * (1 - me.dps / best.dps) : 0;
+  const baseTxt = me === base ? 'this is the no-gem build' : vsBase === null ? 'no gems deals 0 DPS' : (vsBase >= 0 ? fmt(vsBase, 1) + '% more than' : fmt(-vsBase, 1) + '% less than') + ' no gems';
+  $('compare').innerHTML = 'Rank <b>#' + me.rank + '</b> of 1,296 · ' + baseTxt +
+    (me.rank === 1 ? ' · the best build for these settings.' : ' · ' + (best.dps > 0 ? fmt(vsBest, 1) + '% behind the best (' + fmt(best.dps) + ' DPS).' : 'tied with the best (0 DPS).') + ' <p style="margin-top:10px"><button type="button" class="act" id="loadbest">Load the best build</button></p>');
+  const lb = $('loadbest'); if (lb) lb.onclick = () => { gems = Object.assign({}, best.g); save(); renderSelected(); };
+}
+
+// ---- timeline ----
+const LANES = [
+  { k: 'P', label: 'Dimi Life', short: 'P', c: 'var(--cP)' },
+  { k: 'S', label: 'Lat Life', short: 'S', c: 'var(--cS)' },
+  { k: 'Sp', label: 'Summon Spirit', short: 'Sp', c: 'var(--cSp)' },
+  { k: 'D', label: 'Nature\'s Blessing', short: 'D', c: 'var(--cD)' },
+  { k: 'B', label: 'Buffs', short: 'Buff', c: 'var(--cB)' },
+  { k: 'L', label: 'Loot', short: 'Loot', c: 'var(--cL)' }
+];
+const WIN = 30, REFINE_TOP = 40;
+const refineRuns = o => (o.runs >= 200 ? 1000 : 600);
+// a charged hit's outline: Charge thin, Omegacharge thickest
+const chargeW = label => /\(omegacharged\)/.test(label) ? 3.4 : /\(supercharged\)/.test(label) ? 2.4 : /\(charged\)/.test(label) ? 1.4 : 0;
+let lastSim = null;
+const shownBuffs = () => (lastSim.sim.buffs || []).filter(b => b.start < Math.min(WIN, opt.T) && b.end > b.start + 1e-9);
+const seenBuffs = () => [...new Set(shownBuffs().map(b => BUFF_SHORT[b.kind] || b.name))];
+function drawTimeline(r) {
+  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems) };
+  drawTL();
+  const log = lastSim.sim.log;
+  $('tlnote').textContent = 'One simulated fight' + (r.random ? ' (one roll; the DPS averages ' + r.runs + ')' : '') + '. Hover a block for details.';
+  $('tlkey').innerHTML = '<span>Bar length = GCD time. Diamonds = no GCD.</span><span><em style="background:var(--cS);border-radius:50%;width:9px;height:9px"></em>Dots = hits landing later (fields, summons, Decay)</span>' +
+    (log.some(e => e.gain) ? '<span><em style="background:none;border:2px solid var(--cD);border-radius:50%;width:10px;height:10px"></em>Rings = Nature\'s Blessing gains a use</span>' : '') +
+    (log.some(e => chargeW(e.label)) ? '<span><em style="background:none;border:2px solid #fff"></em>White outline = charged (thicker: Omega)</span>' : '') +
+    (seenBuffs().length ? '<span><em style="background:var(--cB)"></em>' + seenBuffs().join(', ') + '</span>' : '') +
+    (opt.items.length ? '<span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots)</span>' : '');
+}
+function drawTL() {
+  if (!lastSim) return;
+  const svg = $('tl'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const narrow = W < 520, win = Math.min(WIN, opt.T);
+  const lootOn = lastSim.sim.log.some(e => e.kind === 'L' || e.kind === 'X');
+  const lanes = LANES.filter(l => (l.k !== 'B' || shownBuffs().length) && (l.k !== 'L' || lootOn));
+  const L = narrow ? 40 : 136, R = 12, top = 8, bottom = 26, pad = 12;
+  const lh = (H - top - bottom) / lanes.length;
+  const x = t => L + pad + (W - L - R - pad) * t / win;
+  const laneY = k => top + lanes.findIndex(l => l.k === k) * lh;
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let s = '';
+  lanes.forEach((l, i) => {
+    const y = top + i * lh;
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + lh) + '" y2="' + (y + lh) + '" stroke="#2f4a39"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y + lh / 2 + 5) + '" text-anchor="end" fill="#bccdb8" font-size="13">' + (narrow ? l.short : l.label) + '</text>';
+  });
+  const step = narrow ? 5 : 2;
+  for (let t = 0; t <= win + 1e-9; t += step) {
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + top + '" y2="' + (H - bottom) + '" stroke="#2f4a39" stroke-dasharray="2 4"/>';
+    s += '<text x="' + x(t) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8aa38e" font-size="12">' + t + 's</text>';
+  }
+  if (lanes.some(l => l.k === 'B')) { // buffs, packed into rows when they overlap
+    const list = shownBuffs().sort((a, b) => a.start - b.start);
+    const rowsEnd = [], placed = list.map(b => {
+      let r = rowsEnd.findIndex(e => e <= b.start + 1e-9); if (r < 0) { r = rowsEnd.length; rowsEnd.push(0); }
+      rowsEnd[r] = b.end; return { b, r };
+    });
+    const nr = Math.max(1, rowsEnd.length), y0 = laneY('B') + lh * .12, rh = lh * .76 / nr;
+    placed.forEach(({ b, r }) => {
+      const x0 = x(b.start), w = Math.max(3, x(Math.min(b.end, win)) - x0 - 1), y = y0 + r * rh;
+      const info = BUFF_INFO[b.kind] || 'from loot', short = BUFF_SHORT[b.kind] || b.name;
+      const tip = '<title>' + b.name + ' ' + b.start.toFixed(2) + '–' + b.end.toFixed(2) + ' s · ' + esc(info) + '</title>';
+      s += '<g><rect x="' + x0 + '" y="' + (y + 1) + '" width="' + w + '" height="' + Math.max(4, rh - 2) + '" rx="3" fill="var(--cB)" opacity=".9">' + tip + '</rect>';
+      const label = w > b.name.length * 7 + 8 ? b.name : w > short.length * 7 + 6 ? short : '';
+      if (label && rh >= 13) s += '<text x="' + (x0 + 4) + '" y="' + (y + rh / 2 + 4) + '" fill="#0f1712" font-size="' + Math.min(12, rh - 3) + '" font-weight="700" pointer-events="none">' + label + '</text>';
+      s += '</g>';
+    });
+  }
+  const log = lastSim.sim.log.filter(e => e.t < win - 0.2);
+  const tipOf = e => '<title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + (e.dmg ? ' · ' + fmt(e.dmg) + ' damage' : '') + '</title>';
+  log.forEach(e => { // casts first; the dots and rings go on top
+    if (e.tick || e.gain || e.kind === 'X') return;
+    const lane = lanes.find(l => l.k === e.kind); if (!lane) return;
+    const y = laneY(e.kind), dur = e.gcd || 0, cw = chargeW(e.label);
+    if (dur) {
+      const w = Math.max(2, x(Math.min(e.t + dur, win)) - x(e.t) - 2);
+      s += '<rect x="' + (x(e.t) + 1) + '" y="' + (y + lh * .16) + '" width="' + w + '" height="' + (lh * .5) + '" rx="3" fill="' + lane.c + '"' +
+        (cw ? ' stroke="#fff" stroke-width="' + cw + '"' : '') + '>' + tipOf(e) + '</rect>';
+    } else {
+      const cx = x(e.t), cy = y + lh * .41, rr = Math.min(9, lh * .26);
+      s += '<path d="M' + cx + ' ' + (cy - rr) + 'l' + rr + ' ' + rr + 'l' + -rr + ' ' + rr + 'l' + -rr + ' ' + -rr + 'z" fill="' + lane.c + '" stroke="' + (cw ? '#fff' : '#0a120d') + '" stroke-width="' + (cw || 1.5) + '">' + tipOf(e) + '</path>';
+    }
+  });
+  log.forEach(e => {
+    if (e.kind === 'X') { // loot debuff ticks: dots on the loot lane
+      if (lootOn) s += '<circle cx="' + x(e.t) + '" cy="' + (laneY('L') + lh / 2) + '" r="' + Math.min(4, lh * .14) + '" fill="var(--cLX)">' + tipOf(e) + '</circle>';
+      return;
+    }
+    const lane = lanes.find(l => l.k === e.kind); if (!lane) return;
+    const y = laneY(e.kind);
+    if (e.tick) { // a field, summon or Decay hit landing: a dot under the casts
+      const cw = chargeW(e.label);
+      s += '<circle cx="' + x(e.t) + '" cy="' + (y + lh * .82) + '" r="' + Math.min(4.5, lh * .1) + '" fill="' + lane.c + '" stroke="' + (cw ? '#fff' : '#0a120d') + '" stroke-width="' + (cw ? Math.min(cw, 2) : 1) + '">' + tipOf(e) + '</circle>';
+    } else if (e.gain) {
+      s += '<circle cx="' + x(e.t) + '" cy="' + (y + lh * .82) + '" r="' + Math.min(5, lh * .11) + '" fill="none" stroke="' + lane.c + '" stroke-width="2">' + tipOf(e) + '</circle>';
+    }
+  });
+  svg.innerHTML = s;
+}
+const tlObs = new ResizeObserver(drawTL); tlObs.observe($('tl'));
+
+// ---- ranking ----
+function buildFilters() {
+  $('filters').innerHTML = SLOTS.map(s => '<div class="field"><label for="f-' + s.k + '">' + s.ab + '</label><select id="f-' + s.k + '"><option value="any">Any gem</option>' +
+    E.GEMS.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div>').join('') +
+    '<div class="field" style="width:auto"><button type="button" class="act" id="lockmine">Lock to my build</button></div>';
+  SLOTS.forEach(s => $('f-' + s.k).addEventListener('change', e => { locks[s.k] = e.target.value; shown = 20; renderRanking(); }));
+  $('lockmine').addEventListener('click', () => {
+    const all = SLOTS.every(s => locks[s.k] === gems[s.k]);
+    SLOTS.forEach(s => { locks[s.k] = all ? 'any' : gems[s.k]; $('f-' + s.k).value = locks[s.k]; });
+    $('lockmine').textContent = all ? 'Lock to my build' : 'Clear locks';
+    shown = 20; renderRanking();
+  });
+}
+const lootTxt = o => o.items.length ? ', ' + o.items.length + ' loot item' + (o.items.length > 1 ? 's' : '') + ' (' + o.items.map(id => window.RNS_ITEM_TEXT[id][0]).join(', ') + ')' : ', no loot';
+function startRanking() {
+  const my = ++job, combos = E.allCombos(), out = [], o = Object.assign({}, opt);
+  ranking = null; rankByKey = null; renderCompare({ dps: 0 });
+  $('rank').tBodies[0].innerHTML = ''; $('more').hidden = true;
+  let i = 0;
+  (function chunk() {
+    if (my !== job) return;
+    const t0 = performance.now();
+    while (i < combos.length && performance.now() - t0 < 30) { const g = combos[i++]; const r = E.evaluate(g, o); out.push({ g, dps: r.dps, se: r.se, policy: r.policy }); }
+    $('prog').firstElementChild.style.width = (90 * i / combos.length) + '%';
+    $('rankstatus').textContent = i < combos.length ? 'Ranking ' + fmt(i) + ' of 1,296 builds…' : '';
+    if (i < combos.length) { setTimeout(chunk, 0); return; }
+    // second pass: the best builds that roll dice are re-run with many more fights, so the top of the list isn't luck
+    out.sort((a, b) => b.dps - a.dps);
+    const redo = out.filter(x => x.se > 0).slice(0, REFINE_TOP);
+    let j = 0;
+    (function refine() {
+      if (my !== job) return;
+      const t1 = performance.now();
+      while (j < redo.length && performance.now() - t1 < 30) {
+        const x = redo[j++], full = E.average(x.g, o, x.policy, refineRuns(o));
+        full.policy = x.policy; x.full = full; x.dps = full.dps; x.se = full.se;
+      }
+      $('prog').firstElementChild.style.width = (90 + 10 * j / Math.max(1, redo.length)) + '%';
+      $('rankstatus').textContent = j < redo.length ? 'Re-running the top builds with ' + refineRuns(o) + ' fights each…' : '';
+      if (j < redo.length) { setTimeout(refine, 0); return; }
+      out.sort((a, b) => b.dps - a.dps);
+      rankByKey = {}; out.forEach((x, n) => { x.rank = n + 1; rankByKey[keyOf(x.g)] = x; });
+      ranking = out;
+      $('rankstatus').textContent = 'Ranked for ' + o.T + ' s fights, level ' + o.level + ', luck ' + o.luck + ', crits ' + (o.noCrit ? 'off' : 'on') +
+        (o.far ? ', more than 3 rabbitleaps away' : '') + lootTxt(o) + ', ' + o.runs + ' runs per build.';
+      renderSelected();
+    })();
+  })();
+}
+function renderRanking() {
+  if (!ranking) return;
+  const best = ranking[0].dps, mine = keyOf(gems);
+  const rows = ranking.filter(x => SLOTS.every(s => locks[s.k] === 'any' || x.g[s.k] === locks[s.k]));
+  const cell = g => '<span class="g">' + gemSVG(g) + GN[g] + '</span>';
+  $('rank').tBodies[0].innerHTML = rows.slice(0, shown).map(x =>
+    '<tr data-k="' + keyOf(x.g) + '" tabindex="0"' + (keyOf(x.g) === mine ? ' class="sel"' : '') + '><td>' + x.rank + '</td>' +
+    SLOTS.map(s => '<td class="sc">' + cell(x.g[s.k]) + '</td>').join('') +
+    '<td class="combo"><div class="cg">' + SLOTS.map(s => cell(x.g[s.k])).join('') + '</div></td>' +
+    '<td class="num"><b>' + fmt(x.dps) + '</b>' + (x.se ? ' <span class="faint se">±' + fmt(x.se, 1) + '</span>' : '') + '</td><td class="num">' + (x.rank === 1 ? 'best' : best > 0 ? '−' + fmt(100 * (1 - x.dps / best), 1) + '%' : '—') + '</td></tr>').join('') ||
+    '<tr><td colspan="8" class="mute">No build matches these locks.</td></tr>';
+  $('more').hidden = rows.length <= shown;
+  $('rankstatus').dataset.count = rows.length;
+}
+function loadRankRow(tr) {
+  const [P, S, Sp, D] = tr.dataset.k.split('/'); gems = { P, S, Sp, D }; save(); renderSelected();
+  $('loadout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('rank').tBodies[0].addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-k]'); if (tr) loadRankRow(tr);
+});
+$('rank').tBodies[0].addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  e.preventDefault(); loadRankRow(tr);
+});
+$('more').addEventListener('click', () => { shown += 20; renderRanking(); });
+
+// ---- data tables ----
+function buildDataTable() {
+  const head = '<thead><tr><th>Ability</th><th>Gem</th><th class="num">Damage</th><th class="num">GCD</th><th class="num">Cooldown</th><th class="num">Uses</th></tr></thead>';
+  const body = SLOTS.map(s => E.GEMS.map(g => {
+    const w = WIKI[s.k][g], c = v => '<td class="num">' + (v === '' ? '<span class="faint">–</span>' : v) + '</td>';
+    return '<tr><td>' + (g === 'none' ? s.ab : '') + '</td><td><span class="g">' + gemSVG(g) + GN[g] + '</span></td>' + c(w[0]) + c(w[1]) + c(w[2]) + c(w[3]) + '</tr>';
+  }).join('')).join('');
+  $('datat').innerHTML = head + '<tbody>' + body + '</tbody>';
+  $('bufft').innerHTML = '<thead><tr><th>Effect</th><th>Wiki text</th><th>From</th></tr></thead><tbody>' +
+    BUFF_ROWS.map(b => '<tr><td>' + b[0] + '</td><td>' + b[1] + '</td><td>' + b[2] + '</td></tr>').join('') + '</tbody>';
+  $('bufft').classList.add('stack');
+}
+
+// ---- settings ----
+function bindSettings() {
+  $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit; $('far').checked = opt.far;
+  function read() {
+    opt.T = clamp($('T').value, 10, 600, 120);
+    opt.level = Math.round(clamp($('level').value, 1, 99, 1));
+    opt.luck = clamp($('luck').value, 0, 200, 0);
+    opt.runs = Number($('runs').value) === 200 ? 200 : 60;
+    opt.noCrit = !$('crit').checked;
+    opt.far = $('far').checked;
+    $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs);
+    save(); renderSelected();
+    scheduleRank(350);
+  }
+  ['T', 'level', 'luck', 'runs', 'crit', 'far'].forEach(id => $(id).addEventListener('change', read));
+}
+
+buildLoadout(); buildFilters(); buildDataTable(); bindSettings();
+lootUI = RNS_LOOT_UI.mount({
+  el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT, accent: 'var(--leaf)',
+  items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
+  gold: () => opt.gold, spent: () => opt.spent,
+  setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
+  current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
+  works: id => !!(opt.far && E.ITEMS[id].far),
+  notes: [
+    'Nature\'s Blessing gives invulnerability and erases projectiles on every use (Emerald never activates here). Ruby Dimi Life right after Summon Spirit gives invulnerability; Garnet Summon Spirit erases projectiles.',
+    'Fields, summons and Decay take loot\'s % bonuses and buffs when cast (snapshot), like Warcry and Vanish; their hits count as hits of that ability for loot.',
+    'Loot that changes cooldowns reaches Opal Lat Life, Summon Spirit and Nature\'s Blessing, but not Emerald Summon Spirit or Emerald Nature\'s Blessing; Ruby Nature\'s Blessing\'s 8 s of standing still isn\'t a cooldown.',
+    'Loot that resets or charges your Special resets or charges Summon Spirit (Emerald too: it can be reset); a Charge or Omegacharge multiplies all its hits. Repeat resets Summon Spirit after each use (game data), like any reset. A reset gives uses back at once while one is missing: all 3 on Ruby Summon Spirit, which fills it, so its recharge stops and the next use starts a full one; one on a gemmed Nature\'s Blessing, whose wait (Opal, Garnet) becomes 100 ms.',
+    'Emerald Lat Life\'s Decay is its own status: loot\'s Decays don\'t count towards its 2 stacks. Sapphire Dimi Life fires with every ability use, so "when you use your Primary" loot triggers on those too. Opal Nature\'s Blessing counts loot cooldowns that activate, not its own use.',
+    'Standing more than 3 rabbitleaps away (Fight settings) turns on Sniper\'s Eyeglasses: +30%, added to loot\'s other % bonuses.'
+  ]
+});
+const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));
+miniObs.observe(document.querySelector('.result'));
+renderSelected();
+startRanking();
+}
+</script>
+</body>
+</html>

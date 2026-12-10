@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rabbit and Steel Tier Lists</title>
+<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender and Druid, one class at a time, ranked by how much each chest item adds to final-build DPS compared with the other items offered alongside it, measured by search over thousands of simulated runs. Tap an item icon to see its value, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful fan reference: game lettering, exact numbers, every caveat beside its number.
+   IDEA: the game's own item grid sorted onto a tier board, each icon ringed in its chest colour.
+   PICTURE: the S+ to F board itself, icons in rows; tap one for its numbers in the side card.
+   COLOUR and TYPE: the calculators' dark-magic violet night, lilac ink, gem colours on the rings, warm-to-cold tier labels; Pixelify Sans + Atkinson Hyperlegible.
+   LAYOUT: title and controls; board left with a sticky item card right; shop chart; method. Phone: board, card as a bottom sheet. */
+:root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff;--pos:#7fe0a8;--neg:#ff86a0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--lilac)}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -40%,#3b2462 0,transparent 70%)}
+.sub{color:var(--mute);max-width:72ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;padding:0 14px;min-height:40px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#33264d;color:var(--ink);box-shadow:inset 0 0 0 1px var(--lilac)}
+.seg button:focus-visible,.tile:focus-visible,input:focus-visible,.chip:focus-visible,.freset:focus-visible,select:focus-visible,.mv:focus-visible,.xc:focus-visible,.tb th button:focus-visible,.ftog:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+.gpick{display:none;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px 8px}
+.gpick.on{display:inline-flex;flex-wrap:wrap}
+.gpick i{width:12px;height:12px;border-radius:50%;flex:none}
+.gpick select{appearance:auto;background:var(--bg2);color:var(--ink);border:0;font:inherit;font-size:15px;min-height:40px;padding:0 6px;border-radius:8px;cursor:pointer}
+.gpick select option{background:var(--bg2);color:var(--ink)}
+input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;width:min(100%,260px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{appearance:none;font:inherit;font-size:14px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 12px 0 8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip i{width:13px;height:13px;border-radius:50%;display:block}
+.chip[aria-pressed=false]{opacity:.45}
+.fmeta{display:none;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.fmeta.on{display:inline-flex}
+.freset{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--lilac);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;cursor:pointer}
+.ftog{display:none;appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:14px;min-height:44px;padding:0 13px;border-radius:12px;cursor:pointer;align-items:center;gap:6px;white-space:nowrap}
+.ftog[aria-expanded=true]{background:#33264d;border-color:var(--lilac)}
+.ftog .fdot{display:none;background:var(--lilac);color:#1a1224;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px}
+.ftog.has .fdot{display:inline-block}
+.fdrawer{display:contents}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.col{display:grid;gap:12px}
+.movers{display:none;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px}
+.movers.on{display:grid}
+.mvrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mvlab{color:var(--faint);font-weight:700;min-width:3.2em;flex:none}
+.mv{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;border-radius:999px;padding:4px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+.mv[aria-pressed=true]{border-color:var(--lilac);background:#33264d}
+.mv b{font-variant-numeric:tabular-nums}
+.board{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1224;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:30px;line-height:1;padding:8px 2px;text-align:center}
+.tl small{font-family:"Atkinson Hyperlegible",sans-serif;font-size:12px;font-weight:700;margin-top:4px;opacity:.75;white-space:nowrap}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;padding:10px;align-content:flex-start;min-height:62px}
+.tile{appearance:none;border:0;padding:0;background:none;cursor:pointer;width:44px;height:44px;border-radius:9px;position:relative}
+.ico{display:block;width:40px;height:40px;margin:2px;border-radius:8px;background-color:#120c1a;image-rendering:pixelated}
+.tile[aria-pressed=true]{background:var(--lilac)}
+.tile.dim{opacity:.18}
+.mcard{display:none;grid-column:1/-1;background:var(--card);border-top:1px solid var(--lilac);padding:14px 16px;position:relative}
+.movers .mcard{border:1px solid var(--lilac);border-radius:12px;margin-top:4px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{padding:0;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:1}
+.tb th button{appearance:none;border:0;background:none;color:var(--faint);font:inherit;font-size:13px;padding:9px 8px;width:100%;text-align:right;cursor:pointer;white-space:nowrap}
+.tb th:first-child button{text-align:left;padding-left:12px}
+.tb th button[aria-sort]{color:var(--lilac);font-weight:700}
+.tb td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb td:first-child{text-align:left;padding-left:12px}
+.tb tbody tr[data-id]{cursor:pointer}
+.tb tbody tr[data-id]:hover{background:#281e3d}
+.tb tbody tr.sel{background:#33264d}
+.tb tr.mrow{display:none}
+.tb tr.mrow td{padding:0;text-align:left;white-space:normal;border-bottom:1px solid var(--line)}
+.tb tr.mrow .mcard{display:block;border-top:0}
+.titem{display:flex;align-items:center;gap:8px;min-width:0}
+.titem .ico{width:24px;height:24px;margin:0;flex:none;border-radius:5px}
+.titem .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbadge{display:inline-block;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:13px;line-height:1;padding:2px 6px;border-radius:5px;color:#1a1224;min-width:26px;text-align:center;flex:none}
+.empty{color:var(--faint);font-size:14px;align-self:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.side{position:sticky;top:16px}
+.ihead{display:flex;gap:12px;align-items:center;margin-bottom:10px;padding-right:32px}
+.ihead .ico{width:52px;height:52px;margin:0;flex:none}
+.iname{font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:21px;line-height:1.1}
+.iset{color:var(--mute);font-size:13px}
+.big{font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:38px;line-height:1;white-space:nowrap}
+.delta{color:var(--mute);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.delta b{font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}
+.stats div{border-top:1px solid var(--line);padding-top:6px}
+.stats div.act{border-top-color:var(--lilac)}
+.stats b{display:block;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats span{color:var(--faint);font-size:12px}
+.txt{color:var(--mute);font-size:14px;margin:0;border-top:1px solid var(--line);padding-top:8px}
+.xcls{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.xcls-h{color:var(--faint);font-size:12px;margin-bottom:6px}
+.xcls-g{display:flex;flex-wrap:wrap;gap:6px}
+.xc{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:13px;border-radius:9px;padding:4px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.xc[aria-current=true]{border-color:var(--lilac);background:#33264d}
+.xc .tbadge{font-size:11px;padding:1px 4px;min-width:20px}
+.x{position:absolute;right:8px;top:8px;appearance:none;border:0;background:none;color:var(--mute);font-size:24px;width:36px;height:36px;border-radius:8px;cursor:pointer;line-height:1}
+.side .x{display:none}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(0,14.5em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.bar .lab{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .lab i{width:12px;height:12px;border-radius:3px;flex:none}
+.bar .lab span{overflow:hidden;text-overflow:ellipsis}
+.tag{font-style:normal;font-size:11px;line-height:1;padding:2px 5px;border-radius:5px;background:#33264d;color:var(--mute);flex:none}
+.track{position:relative;height:18px}
+.track:before{content:"";position:absolute;left:var(--z);top:-3px;bottom:-3px;border-left:1px solid var(--faint)}
+.fill{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--faint);font-weight:400;font-size:13px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;color:var(--mute);font-size:15px}
+.notes b{color:var(--ink)}
+footer{color:var(--faint);font-size:13px}
+@media(max-width:1100px){.shop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .mcard{display:block}
+  .tb tr.mrow{display:table-row}
+}
+@media(max-width:640px){
+  .band{padding:14px 12px}
+  header.band{padding-bottom:8px}
+  .sub{font-size:14px;margin-bottom:6px}
+  .ctl{gap:8px;margin-top:10px}
+  .seg button{font-size:14px;padding:0 11px;min-height:36px}
+  input[type=search]{flex:1 1 160px;width:auto;min-height:42px;font-size:15px}
+  .ftog{display:inline-flex;min-height:42px}
+  .fdrawer{display:none;flex-basis:100%;flex-wrap:wrap;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .fdrawer.open{display:flex}
+  .fdrawer .seg,.fdrawer .gpick{background:var(--bg)}
+  .mvrow{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .mvrow::-webkit-scrollbar{display:none}
+  .row{grid-template-columns:48px minmax(0,1fr)}
+  .tl{font-size:22px}.tl small{font-size:10px}
+  .tiles{gap:5px;padding:8px}
+  .hm{display:none}
+  .tb{table-layout:fixed}
+  .tb th:first-child,.tb td:first-child{width:auto;padding-left:10px}
+  .tb th:nth-child(2),.tb td:nth-child(2){width:64px}
+  .tb th:nth-child(3),.tb td:nth-child(3){width:70px}
+  .bar{grid-template-columns:minmax(0,13.8em) minmax(0,1fr) 3.4em;gap:6px;font-size:13.5px}
+  th,td{padding:5px 4px}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1 id="title">Spellsword tier list</h1>
+<p class="sub" id="lede">Spellsword chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on 20,500 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
+<div class="ctl">
+  <div class="seg" id="clsSeg" role="group" aria-label="Which class">
+    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button>
+  </div>
+  <div class="seg" id="dispSeg" role="group" aria-label="Display">
+    <button data-disp="board" aria-pressed="true">Board</button><button data-disp="table" aria-pressed="false">Table</button>
+  </div>
+  <input type="search" id="q" placeholder="Find items (a, b)" aria-label="Find items, set, or effect (comma-separated)" autocomplete="off">
+  <button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="fdrawer">Filters <span class="fdot" id="fdot"></span></button>
+  <span class="fmeta" id="fmeta"><span id="fcount"></span><button type="button" class="freset" id="freset">Reset</button></span>
+  <div class="fdrawer" id="fdrawer">
+    <div class="seg" id="bmodeSeg" role="group" aria-label="Build filter">
+      <button data-bm="all" aria-pressed="true">All builds</button><button data-bm="is" aria-pressed="false">With gem</button><button data-bm="not" aria-pressed="false">Without gem</button>
+    </div>
+    <div class="gpick" id="gpick">
+      <i id="gdot"></i>
+      <select id="fSlot" aria-label="Gem slot">
+        <option value="P">Primary</option><option value="S">Secondary</option><option value="Sp">Special</option><option value="D">Defensive</option>
+      </select>
+      <select id="fGem" aria-label="Gem colour"></select>
+    </div>
+    <div class="seg" role="group" aria-label="Which chests">
+      <button id="mAll" data-m="value" aria-pressed="true">All chests</button><button id="mEarly" data-m="early" aria-pressed="false">Chests 1–3</button><button id="mLate" data-m="late" aria-pressed="false">Chests 4–6</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Chest colours"></div>
+  </div>
+</div>
+</div></header>
+
+<section class="band" style="padding-top:12px"><div class="wrap main">
+  <div class="col">
+    <div class="movers" id="movers" aria-label="Biggest movers versus all builds"></div>
+    <div class="board" id="board" aria-label="Tier board"><p class="empty" style="padding:16px">Loading the tier data…</p></div>
+  </div>
+  <aside class="card side" id="side" aria-live="polite"></aside>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2 id="shopH">Shop purchases</h2>
+  <p class="sub">What one purchase adds to expected final DPS on top of the rest of the same bundle, when it fills an empty slot. Gold not spent goes to levels and later shops. Replacing a gem the slot already holds is a different choice and usually costs DPS. Best bundle is how often search's best bundle included it when offered.</p>
+  <div class="shop">
+    <div class="bars" id="bars"></div>
+    <div class="scroll"><table id="shopT"><thead><tr><th>Purchase</th><th>Shop 1</th><th>Shop 2</th><th>Shop 3</th><th>Shop 4</th><th>Replacing</th><th>Best bundle</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How it was measured</h2>
+  <div class="notes">
+    <p><b>Search labels.</b> At each labelled decision, every option was tried in the same 16 to 64 imagined futures that match only what had been revealed; the trained actor played three events on and its critic scored the result (the last chest is scored by the fight simulator). An item's value is its estimate minus the average of the items offered with it, averaged over every chest that offered it (<span id="offers">106 to 265</span> offers each).</p>
+    <p><b>What it covers.</b> Final-build DPS in the modelled fight: luck 0, crits off, tuned rotation, typical gold and XP. Not survival, dodging, team roles or clear rate. The decisions come from runs played the way the trained network plays them, so a build-dependent item is judged in the builds that network reaches.</p>
+    <p><b>Reading the tiers.</b> Values depend on the build and what else is offered: a C item can be the right pick in the right build, and an F item is rarely worth taking over an average alternative. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds (wide means synergy-dependent).</p>
+  </div>
+  <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over the 2026-12-09 v6 search labels (engine at main 3704822; the Spellsword rule changes since then, Magicked Fleche and stock resets, are not in these numbers).</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.</p></footer>
+</div></section>
+
+<script>
+{
+const BASE = /\/tier-list\//.test(location.pathname) ? '../loot/' : '';
+const TCOL = { 'S+': '#ffe066', S: '#ff9f7a', A: '#ffc78f', B: '#d9ef93', C: '#a6dcff', D: '#bfaeee', F: '#8f84aa' };
+const CHEST = { opal: ['Opal', 'var(--opal)'], sapphire: ['Sapphire', 'var(--sapphire)'], ruby: ['Ruby', 'var(--ruby)'], garnet: ['Garnet', 'var(--garnet)'], emerald: ['Emerald', 'var(--emerald)'] };
+const GEMC = { Opal: 'var(--opal)', Sapphire: 'var(--sapphire)', Ruby: 'var(--ruby)', Garnet: 'var(--garnet)', Emerald: 'var(--emerald)', Golden: '#ffe066' };
+const SLOTS = { P: 'Primary', S: 'Secondary', Sp: 'Special', D: 'Defensive' };
+const SLOT_URL = { primary: 'P', secondary: 'S', special: 'Sp', defensive: 'D' };
+const URL_SLOT = { P: 'primary', S: 'secondary', Sp: 'special', D: 'defensive' };
+const GEMS = ['opal', 'sapphire', 'ruby', 'garnet', 'emerald'];
+const MIN_N = 15;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const r1 = x => x === null ? null : Math.round(x * 10) / 10;
+const sg = (x, d = 0) => { if (x === null || x === undefined) return '–'; const n = Math.abs(x) < 0.5 * 10 ** -d ? 0 : x; return (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(d); };
+const $ = id => document.getElementById(id);
+
+const CLS = {
+  spellsword: {
+    name: 'Spellsword', file: 'tiers.json',
+    src: 'Data: seeds/tier-list.js over the 2026-12-09 v6 search labels (engine at main 3704822; the Spellsword rule changes since then, Magicked Fleche and stock resets, are not in these numbers, nor is Tranquility lasting 3 s, which makes Clay Rabbit and Jade Staff worth less than shown).' },
+  ancient: {
+    name: 'Ancient', file: 'tiers-ancient.json',
+    src: 'Data: seeds/tier-list.js over the Ancient v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 4a3fcb8, post-Tranquility 3 s, Hexed Blindfold fix and codebase audit — the labels the promoted Ancient v2 policy was trained on).' },
+  defender: {
+    name: 'Defender', file: 'tiers-defender.json',
+    src: 'Data: seeds/tier-list.js over the Defender 2026-12-10 search labels, rounds 1 and 2 (engine at ca1c1f2, which includes Tranquility lasting 3 s but predates the charge-stacking fix: 9 of 1,296 gem sets moved by more than 1%).' },
+  druid: {
+    name: 'Druid', file: 'tiers-druid.json',
+    src: 'Data: seeds/tier-list.js over the Druid 2026-12-09 search labels, rounds 1 and 2 (engine at 4052045, which includes Tranquility lasting 3 s but predates the charge-stacking fix and the sFb/sTrig Druid loot rotation fixes, so Primary-blocking and timed Secondary-trigger items like Firststrike Bracelet, Sand Shovel, Unsacred Pendant and Vega Spear are undervalued).' },
+};
+
+const parseBuild = s => {
+  const m = /^(primary|secondary|special|defensive)-(is|not)-(opal|sapphire|ruby|garnet|emerald)$/.exec(s || '');
+  return m ? { bm: m[2], slot: SLOT_URL[m[1]], gem: m[3] } : null;
+};
+const buildKey = () => bm === 'all' ? 'all' : URL_SLOT[fSlot] + '-' + bm + '-' + fGem;
+
+let D = null, V = {}, loading = {}, cls = 'spellsword', bm = 'all', fSlot = 'Sp', fGem = 'ruby', fPicked = false;
+let disp = 'board', sortCol = 'val', sortDir = -1, mOpen = false, mSrc = 'board';
+let IT = {}, ORDER = [], mode = 'value', sel = null, shown = new Set(Object.keys(CHEST));
+try {
+  const m = localStorage.getItem('tl-mode'); if (['value', 'early', 'late'].includes(m)) mode = m;
+  const c = localStorage.getItem('tl-class'); if (c && CLS[c]) cls = c;
+  const d = localStorage.getItem('tl-disp'); if (d === 'board' || d === 'table') disp = d;
+  const b = parseBuild(localStorage.getItem('tl-build'));
+  if (b) { bm = b.bm; fSlot = b.slot; fGem = b.gem; fPicked = true; }
+} catch (e) {}
+try {
+  const sp = new URLSearchParams(location.search);
+  const qc = sp.get('class') || location.hash.slice(1); if (qc && CLS[qc]) cls = qc;
+  const qb = parseBuild(sp.get('build'));
+  if (qb) { bm = qb.bm; fSlot = qb.slot; fGem = qb.gem; fPicked = true; }
+  const qm = sp.get('chests'); if (['value', 'early', 'late'].includes(qm)) mode = qm;
+  const qd = sp.get('display'); if (qd === 'board' || qd === 'table') disp = qd;
+} catch (e) {}
+
+const syncUrl = () => {
+  try {
+    const u = new URL(location.href);
+    if (cls === 'spellsword') u.searchParams.delete('class'); else u.searchParams.set('class', cls);
+    if (bm === 'all') u.searchParams.delete('build'); else u.searchParams.set('build', buildKey());
+    if (mode === 'value') u.searchParams.delete('chests'); else u.searchParams.set('chests', mode);
+    if (disp === 'board') u.searchParams.delete('display'); else u.searchParams.set('display', disp);
+    u.searchParams.delete('view');
+    if (u.hash && CLS[u.hash.slice(1)]) u.hash = '';
+    history.replaceState(null, '', u);
+  } catch (e) {}
+};
+
+function sliceData(base, slot, bmode, gem) {
+  if (bmode === 'all' || !base.byGem) return base;
+  const gs = bmode === 'is' ? [gem] : GEMS.filter(g => g !== gem);
+  const parts = gs.map(g => base.byGem[slot][g]);
+  const chest = parts.reduce((a, p) => a + p.d[0], 0), shopN = parts.reduce((a, p) => a + p.d[1], 0);
+  const tierOfB = v => { for (const [t, lo] of base.tiers) if (lo === null || v >= lo) return t; return 'F'; };
+  const items = [];
+  for (let i = 0; i < base.items.length; i++) {
+    let n = 0, s = 0, sq = 0, b = 0, nE = 0, sE = 0;
+    for (const p of parts) { const a = p.it[i]; if (!a) continue; n += a[0]; s += a[1]; sq += a[2]; b += a[3]; nE += a[4]; sE += a[5]; }
+    if (n < MIN_N) continue;
+    const m = s / n, se = n > 1 ? Math.sqrt(Math.max(0, sq - n * m * m) / (n - 1) / n) : null, nL = n - nE;
+    items.push({ id: base.items[i].id, name: base.items[i].name, tier: tierOfB(m), value: r1(m), se: r1(se), best: r1(100 * b / n),
+      early: nE ? r1(sE / nE) : null, late: nL ? r1((s - sE) / nL) : null, n });
+  }
+  items.sort((a, b) => b.value - a.value);
+  const buys = [];
+  for (let j = 0; j < base.buys.length; j++) {
+    let n2 = 0, s2 = 0, n3 = 0, s3 = 0, n4 = 0, s4 = 0, sq = 0, nR = 0, sR = 0, off = 0, inB = 0;
+    for (const p of parts) { const a = p.bu[j]; if (!a) continue; n2 += a[0]; s2 += a[1]; n3 += a[2]; s3 += a[3]; n4 += a[4]; s4 += a[5]; sq += a[6]; nR += a[7]; sR += a[8]; off += a[9]; inB += a[10]; }
+    const n = n2 + n3 + n4;
+    if (!n && !nR) continue;
+    const sA = s2 + s3 + s4, add = n ? sA / n : null, se = n > 1 ? Math.sqrt(Math.max(0, sq - n * add * add) / (n - 1) / n) : null;
+    buys.push({ id: base.buys[j].id, name: base.buys[j].name, adds: r1(add), se: r1(se),
+      byShop: [null, n2 ? r1(s2 / n2) : null, n3 ? r1(s3 / n3) : null, n4 ? r1(s4 / n4) : null],
+      n, replacing: nR ? r1(sR / nR) : null, nReplacing: nR, best: off ? r1(100 * inB / off) : 0 });
+  }
+  buys.sort((a, b) => (b.adds ?? b.replacing) - (a.adds ?? a.replacing));
+  return { class: base.class, view: buildKey(), minN: MIN_N, decisions: chest + shopN, chest, shop: shopN, tiers: base.tiers, items, buys };
+}
+
+function defaultGemFor(base) {
+  let best = { slot: 'Sp', gem: 'ruby', n: -1 };
+  if (!base || !base.byGem) return best;
+  for (const sl of Object.keys(SLOTS)) for (const g of GEMS) {
+    const n = base.byGem[sl][g].d[0] + base.byGem[sl][g].d[1];
+    if (n > best.n) best = { slot: sl, gem: g, n };
+  }
+  return best;
+}
+
+function updateGemOptions() {
+  const base = V[cls]; if (!base || !base.byGem) return;
+  const totSlot = GEMS.reduce((a, g) => a + base.byGem[fSlot][g].d[0] + base.byGem[fSlot][g].d[1], 0);
+  $('fSlot').value = fSlot;
+  $('fGem').innerHTML = GEMS.map(g => {
+    const gN = base.byGem[fSlot][g].d[0] + base.byGem[fSlot][g].d[1];
+    const cnt = bm === 'is' ? gN : totSlot - gN;
+    return '<option value="' + g + '">' + CHEST[g][0] + ' (' + cnt.toLocaleString('en') + ')</option>';
+  }).join('');
+  $('fGem').value = fGem;
+  $('gdot').style.background = CHEST[fGem][1];
+}
+
+function updateFilterBadge() {
+  let active = 0;
+  if (bm !== 'all') active++;
+  if (mode !== 'value') active++;
+  if (shown.size < Object.keys(CHEST).length) active++;
+  $('ftog').classList.toggle('has', active > 0);
+  $('fdot').textContent = active ? String(active) : '';
+}
+
+const ico = (id, px) => {
+  const i = ORDER.indexOf(id), ch = CHEST[(IT[id] || [])[1]];
+  if (i < 0) return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
+  return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px;box-shadow:0 0 0 2px ' + (ch ? ch[1] : '#888') + ';background-image:url(' + BASE + 'icons.png);background-size:' + 20 * px + 'px ' + Math.ceil(ORDER.length / 20) * px + 'px;background-position:-' + (i % 20) * px + 'px -' + Math.floor(i / 20) * px + 'px"></span>';
+};
+const tierOf = (v, tiers = D.tiers) => { for (const [t, lo] of tiers) if (lo === null || v >= lo) return t; return 'F'; };
+const val = it => it[mode];
+const parseTerms = raw => raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+const matches = (it, terms) => {
+  const t = IT[it.id] || [it.name, '', '', ''];
+  if (t[1] && !shown.has(t[1])) return false;
+  if (!terms.length) return true;
+  const hay = (it.name + ' ' + (t[2] ? t[2] + ' set ' : '') + (t[3] || '')).toLowerCase();
+  return terms.some(term => hay.includes(term));
+};
+const earlyLab = () => bm !== 'all' ? 'Chest 3' : 'Chests 1–3';
+const allMap = () => {
+  const base = V[cls]; if (!base) return new Map();
+  if (!base._byId) base._byId = new Map(base.items.map(i => [i.id, i]));
+  return base._byId;
+};
+const diffOf = it => { const a = allMap().get(it.id); return a ? it.value - a.value : null; };
+const spreadOf = it => (it.p10 != null && it.p90 != null) ? it.p90 - it.p10 : null;
+const elOf = it => (it.early != null && it.late != null) ? it.early - it.late : null;
+
+function cardHtml(it) {
+  if (!it) return '<p class="empty">No items meet the ' + MIN_N + '-offer minimum in this slice.</p>';
+  const t = IT[it.id] || [it.name, '', '', ''], ch = CHEST[t[1]], v = val(it), hasV = v !== null && v !== undefined, tier = hasV ? tierOf(v) : null;
+  const allIt = bm !== 'all' && V[cls] ? allMap().get(it.id) : null;
+  const diff = allIt && hasV && mode === 'value' ? v - allIt.value : null;
+  const subTxt = mode === 'value'
+    ? (it.se === null ? '' : ', ± ' + it.se.toFixed(0))
+    : (mode === 'early' ? ', ' + earlyLab().toLowerCase() : ', chests 4–6') + ' (all chests ' + sg(it.value) + (it.se === null ? '' : ' ± ' + it.se.toFixed(0)) + ')';
+  const spread = it.p10 !== undefined && it.p10 !== null && it.p90 !== undefined && it.p90 !== null
+    ? '<div class="delta">10th–90th pct: ' + sg(it.p10) + ' to ' + sg(it.p90) + '</div>' : '';
+  const xChips = Object.keys(CLS).map(k => {
+    const base = V[k]; if (!base) return '';
+    if (!base._byId) base._byId = new Map(base.items.map(x => [x.id, x]));
+    const ci = base._byId.get(it.id); if (!ci) return '';
+    const ct = tierOf(ci.value, base.tiers);
+    return '<button type="button" class="xc" data-xcls="' + k + '"' + (k === cls ? ' aria-current="true"' : '') + '><span>' + esc(CLS[k].name) + '</span><span class="tbadge" style="background:' + TCOL[ct] + '">' + ct + '</span><span style="color:' + (ci.value >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(ci.value) + '</span></button>';
+  }).filter(Boolean);
+  const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes (all builds)</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
+  return '<button type="button" class="x" data-close aria-label="Close">×</button><div class="ihead">' + ico(it.id, 52) + '<div><div class="iname">' + esc(it.name) + '</div><div class="iset">' + (ch ? ch[0] + ' chest' : '') + (t[2] ? ' · ' + esc(t[2]) + ' set' : '') + '</div></div></div>' +
+    '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" style="color:' + (!hasV ? 'var(--faint)' : v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>' + (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') + '</div>' +
+    '<div style="color:var(--faint);font-size:13px">DPS over the average item offered beside it' + subTxt + '</div>' +
+    (diff !== null ? '<div class="delta">All builds: ' + sg(allIt.value) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
+    spread +
+    '<div class="stats"><div' + (mode === 'early' ? ' class="act"' : '') + '><b>' + sg(it.early) + '</b><span>' + earlyLab() + '</span></div><div' + (mode === 'late' ? ' class="act"' : '') + '><b>' + sg(it.late) + '</b><span>Chests 4–6</span></div><div><b>' + it.best.toFixed(0) + '%</b><span>Search\'s best pick</span></div><div><b>' + it.n + '</b><span>Times offered</span></div></div>' +
+    (t[3] ? '<p class="txt">' + esc(t[3]) + '</p>' : '') + xBlock;
+}
+
+function renderMovers() {
+  const el = $('movers');
+  if (!D || bm === 'all' || !D.items.length || !V[cls]) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  const scored = D.items.map(it => ({ it, d: diffOf(it) })).filter(x => x.d !== null);
+  const up = scored.filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 5);
+  const dn = scored.filter(x => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 5);
+  if (!up.length && !dn.length) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  const pill = (x, pos) => '<button type="button" class="mv" data-id="' + x.it.id + '" aria-pressed="' + (x.it.id === sel) + '"><span>' + esc(x.it.name) + '</span><b style="color:' + (pos ? 'var(--pos)' : 'var(--neg)') + '">' + sg(x.d) + '</b></button>';
+  const selIt = mOpen && mSrc === 'movers' ? D.items.find(x => x.id === sel) : null;
+  el.innerHTML =
+    (up.length ? '<div class="mvrow"><span class="mvlab" style="color:var(--pos)">↑ Up</span>' + up.map(x => pill(x, true)).join('') + '</div>' : '') +
+    (dn.length ? '<div class="mvrow"><span class="mvlab" style="color:var(--neg)">↓ Down</span>' + dn.map(x => pill(x, false)).join('') + '</div>' : '') +
+    (selIt ? '<div class="mcard">' + cardHtml(selIt) + '</div>' : '');
+  el.classList.add('on');
+}
+
+function board() {
+  if (!D) return;
+  updateFilterBadge();
+  renderMovers();
+  const terms = parseTerms($('q').value), filtering = terms.length > 0 || shown.size < Object.keys(CHEST).length;
+  const active = D.items.filter(it => val(it) !== null && val(it) !== undefined);
+  const shownItems = active.filter(it => matches(it, terms));
+  $('fmeta').classList.toggle('on', filtering);
+  if (filtering) $('fcount').textContent = shownItems.length + ' of ' + active.length;
+  if (!active.length) {
+    $('board').innerHTML = '<p class="empty" style="padding:18px">Only ' + D.decisions.toLocaleString('en') + ' decisions in the solver\'s runs matched ' + esc(CHEST[fGem][0] + ' ' + SLOTS[fSlot]) + ' (fewer than ' + MIN_N + ' offers per item). Try <b>Without gem</b> or a more common gem.</p>';
+    return;
+  }
+  const selIt = mOpen && mSrc === 'board' ? active.find(x => x.id === sel) : null;
+  if (disp === 'table') {
+    if (bm === 'all' && sortCol === 'diff') { sortCol = 'val'; sortDir = -1; }
+    if (bm !== 'all' && sortCol === 'spread') { sortCol = 'val'; sortDir = -1; }
+    const narrow = matchMedia('(max-width:640px)').matches;
+    const valLab = mode === 'value' ? 'Value' : mode === 'early' ? earlyLab() : 'Chests 4–6';
+    const allCols = [
+      ['name', 'Item'],
+      ['val', valLab],
+      bm !== 'all' ? ['diff', 'Δ vs All'] : ['best', 'Best %'],
+      bm === 'all' ? ['spread', '10th–90th'] : ['best', 'Best %'],
+      ['early', earlyLab()],
+      ['late', 'Chests 4–6'],
+      ['el', 'Early−Late'],
+      ['n', 'Offered'],
+    ];
+    const cols = narrow ? allCols.slice(0, 3) : allCols;
+    const keyOf = (it, c) => c === 'name' ? it.name.toLowerCase() : c === 'val' ? val(it) : c === 'diff' ? diffOf(it) : c === 'spread' ? spreadOf(it) : c === 'el' ? elOf(it) : it[c];
+    const rows = [...shownItems].sort((a, b) => {
+      const ka = keyOf(a, sortCol), kb = keyOf(b, sortCol);
+      if (ka === null || ka === undefined) return 1;
+      if (kb === null || kb === undefined) return -1;
+      if (sortCol === 'name') return sortDir * ka.localeCompare(kb);
+      return sortDir * (ka - kb) || (val(b) - val(a));
+    });
+    const th = ([c, lab]) => {
+      const act = sortCol === c;
+      return '<th><button type="button" data-sort="' + c + '"' + (act ? ' aria-sort="' + (sortDir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(lab) + (act ? (sortDir > 0 ? ' ▴' : ' ▾') : '') + '</button></th>';
+    };
+    const tr = it => {
+      const v = val(it), t = tierOf(v), d = diffOf(it), el = elOf(it), isSel = it.id === sel;
+      const c3 = bm !== 'all'
+        ? '<td style="color:' + (d === null ? 'var(--faint)' : d >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(d) + '</td>'
+        : '<td>' + it.best.toFixed(0) + '%</td>';
+      const rest = narrow ? '' : (
+        (bm === 'all'
+          ? '<td style="color:var(--mute)">' + (it.p10 != null && it.p90 != null ? sg(it.p10) + ' .. ' + sg(it.p90) : '–') + '</td>'
+          : '<td>' + it.best.toFixed(0) + '%</td>') +
+        '<td>' + sg(it.early) + '</td><td>' + sg(it.late) + '</td>' +
+        '<td style="color:' + (el === null ? 'var(--faint)' : el >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(el) + '</td>' +
+        '<td style="color:var(--mute)">' + it.n + '</td>');
+      return '<tr data-id="' + it.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + ico(it.id, 24) + '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span><span class="tn">' + esc(it.name) + '</span></div></td>' +
+        '<td style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + ';font-weight:700">' + sg(v) + '</td>' +
+        c3 + rest + '</tr>' +
+        (selIt && selIt.id === it.id ? '<tr class="mrow"><td colspan="' + cols.length + '"><div class="mcard">' + cardHtml(it) + '</div></td></tr>' : '');
+    };
+    $('board').innerHTML = rows.length
+      ? '<div class="scroll"><table class="tb"><thead><tr>' + cols.map(th).join('') + '</tr></thead><tbody>' + rows.map(tr).join('') + '</tbody></table></div>'
+      : '<p class="empty" style="padding:18px">No matching items.</p>';
+    return;
+  }
+  const by = {};
+  for (const it of active) (by[tierOf(val(it))] = by[tierOf(val(it))] || []).push(it);
+  const selTier = selIt ? tierOf(val(selIt)) : null;
+  $('board').innerHTML = D.tiers.map(([t, lo], k) => {
+    const rows = (by[t] || []).sort((a, b) => val(b) - val(a));
+    const range = lo === null ? '< ' + sg(D.tiers[k - 1][1]) : '≥ ' + sg(lo);
+    return '<div class="row"><div class="tl" style="background:' + TCOL[t] + '" title="' + t + ' tier: ' + rows.length + ' items (' + range + ' DPS)">' + t + '<small>' + range + '</small></div><div class="tiles">' +
+      (rows.length ? rows.map(it => {
+        const v = val(it), dim = !matches(it, terms);
+        return '<button class="tile' + (dim ? ' dim' : '') + '" data-id="' + it.id + '" aria-pressed="' + (it.id === sel) + '" title="' + esc(it.name) + ' ' + sg(v) + '" aria-label="' + esc(it.name) + ', ' + sg(v) + ' DPS">' + ico(it.id, 40) + '</button>';
+      }).join('') : '<span class="empty">None</span>') + '</div>' +
+      (selIt && selTier === t ? '<div class="mcard">' + cardHtml(selIt) + '</div>' : '') + '</div>';
+  }).join('');
+}
+
+function side() {
+  if (!D) return;
+  const it = D.items.find(x => x.id === sel);
+  $('side').innerHTML = cardHtml(it);
+}
+
+function shop() {
+  if (!D) return;
+  if (!D.buys.length) { $('bars').innerHTML = '<p class="empty">No shop pairs in this slice.</p>'; $('shopT').tBodies[0].innerHTML = ''; return; }
+  const vb = b => b.adds ?? b.replacing, lo = Math.min(0, ...D.buys.map(vb)), hi = Math.max(0, ...D.buys.map(vb)), span = hi - lo || 1, z = -lo / span * 100;
+  const col = n => GEMC[n.split(' ')[0]] || 'var(--lilac)';
+  $('bars').innerHTML = D.buys.map(b => {
+    const v = vb(b), rp = b.adds === null, w = Math.abs(v) / span * 100, left = v >= 0 ? z : z - w;
+    return '<div class="bar"' + (rp ? ' title="Always replaces a ' + SLOTS[fSlot] + ' gem in this view"' : '') + '><span class="lab"><i style="background:' + col(b.name) + '"></i><span>' + esc(b.name.replace(' Upgrade', '')) + '</span>' + (rp ? '<em class="tag">swap</em>' : '') + '</span><span class="track" style="--z:' + z + '%"><span class="fill" style="left:' + left + '%;width:' + w + '%;background:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + (rp ? ';opacity:.55' : '') + '"></span></span><span class="num">' + sg(v) + '</span></div>';
+  }).join('');
+  $('shopT').tBodies[0].innerHTML = D.buys.map(b => '<tr><td>' + esc(b.name.replace(' Upgrade', '')) + '</td>' + b.byShop.map(x => '<td>' + sg(x) + '</td>').join('') + '<td>' + sg(b.replacing) + '</td><td>' + (b.best ?? 0).toFixed(0) + '%</td></tr>').join('');
+}
+
+function chips() {
+  $('chips').innerHTML = Object.entries(CHEST).map(([k, [n, c]]) => '<button class="chip" data-c="' + k + '" aria-pressed="' + shown.has(k) + '"><i style="background:' + c + '"></i>' + n + '</button>').join('');
+}
+
+function render() {
+  if (!V[cls]) return;
+  const c = CLS[cls], base = V[cls];
+  if (!fPicked) { const d = defaultGemFor(base); fSlot = d.slot; fGem = d.gem; }
+  D = sliceData(base, fSlot, bm, fGem);
+  try { localStorage.setItem('tl-class', cls); localStorage.setItem('tl-build', buildKey()); localStorage.setItem('tl-disp', disp); } catch (e) {}
+  syncUrl();
+  for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
+  for (const b of document.querySelectorAll('[data-bm]')) b.setAttribute('aria-pressed', b.dataset.bm === bm);
+  for (const b of document.querySelectorAll('[data-disp]')) b.setAttribute('aria-pressed', b.dataset.disp === disp);
+  $('gpick').classList.toggle('on', bm !== 'all');
+  if (bm !== 'all') updateGemOptions();
+  $('title').textContent = c.name + ' tier list';
+  document.title = c.name + ' tier list';
+  const dec = D.decisions.toLocaleString('en');
+  if (bm === 'all') {
+    $('lede').textContent = c.name + ' chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on ' + dec + ' decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.';
+  } else if (bm === 'is') {
+    $('lede').textContent = c.name + ', builds that already carry ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ': ' + dec + ' decisions (chests 3–6, shops 2–4). Items offered fewer than ' + MIN_N + ' times there are left out; a later shop can still swap the gem.';
+  } else {
+    const rest = GEMS.filter(g => g !== fGem).map(g => CHEST[g][0]);
+    $('lede').textContent = c.name + ', builds that already carry a ' + SLOTS[fSlot] + ' gem other than ' + CHEST[fGem][0] + ' (' + rest.slice(0, -1).join(', ') + ' or ' + rest.at(-1) + '): ' + dec + ' decisions (chests 3–6, shops 2–4). Items offered fewer than ' + MIN_N + ' times there are left out; a later shop can still swap the gem.';
+  }
+  $('mEarly').textContent = earlyLab();
+  $('src').textContent = c.src;
+  const n = D.items.map(i => i.n);
+  $('offers').textContent = n.length ? Math.min(...n) + ' to ' + Math.max(...n) : '0';
+  if (!D.items.some(i => i.id === sel)) { sel = D.items.length ? D.items[0].id : null; mOpen = false; }
+  board(); side(); shop();
+}
+
+function setClass(k, keepSel = false) {
+  if (!CLS[k]) return;
+  if (k !== cls) { if (!keepSel) { sel = null; mOpen = false; } fPicked = false; }
+  cls = k;
+  for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
+  if (V[k]) { render(); return; }
+  $('board').innerHTML = '<p class="empty" style="padding:16px">Loading ' + esc(CLS[k].name) + ' tier data…</p>';
+  loadClass(k).then(() => { if (cls === k) render(); }).catch(() => {
+    if (cls === k) $('board').innerHTML = '<p class="empty" style="padding:16px">The ' + esc(CLS[k].name) + ' tier data could not be loaded.</p>';
+  });
+}
+function setBuildMode(m) { bm = m; render(); }
+function setDisp(d) {
+  disp = d; try { localStorage.setItem('tl-disp', d); } catch (e) {}
+  syncUrl();
+  for (const b of document.querySelectorAll('[data-disp]')) b.setAttribute('aria-pressed', b.dataset.disp === d);
+  board();
+}
+function setMode(m) {
+  mode = m; try { localStorage.setItem('tl-mode', m); } catch (e) {}
+  syncUrl();
+  for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
+  board(); side();
+}
+
+const handleCardClick = e => {
+  if (e.target.closest('[data-close]')) { mOpen = false; board(); return true; }
+  const xb = e.target.closest('[data-xcls]');
+  if (xb) { const k = xb.dataset.xcls; if (k !== cls) setClass(k, true); return true; }
+  return false;
+};
+
+$('board').addEventListener('click', e => {
+  if (handleCardClick(e)) return;
+  const sb = e.target.closest('button[data-sort]');
+  if (sb) {
+    const col = sb.dataset.sort;
+    if (sortCol === col) sortDir = -sortDir; else { sortCol = col; sortDir = col === 'name' ? 1 : -1; }
+    board(); return;
+  }
+  const el = e.target.closest('.tile, tr[data-id]');
+  if (!el) return;
+  const id = +el.dataset.id;
+  if (id === sel && mOpen && mSrc === 'board') { mOpen = false; } else { sel = id; mOpen = true; mSrc = 'board'; }
+  board(); side();
+});
+$('movers').addEventListener('click', e => {
+  if (handleCardClick(e)) return;
+  const b = e.target.closest('.mv'); if (!b) return;
+  const id = +b.dataset.id;
+  if (id === sel && mOpen && mSrc === 'movers') { mOpen = false; } else { sel = id; mOpen = true; mSrc = 'movers'; }
+  board(); side();
+});
+$('side').addEventListener('click', e => { handleCardClick(e); });
+$('ftog').addEventListener('click', () => {
+  const open = $('fdrawer').classList.toggle('open');
+  $('ftog').setAttribute('aria-expanded', String(open));
+});
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const k = b.dataset.c; shown.has(k) ? shown.delete(k) : shown.add(k); chips(); board(); });
+$('bmodeSeg').addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (b) setBuildMode(b.dataset.bm); });
+$('dispSeg').addEventListener('click', e => { const b = e.target.closest('[data-disp]'); if (b) setDisp(b.dataset.disp); });
+$('fSlot').addEventListener('change', () => { fSlot = $('fSlot').value; fPicked = true; render(); });
+$('fGem').addEventListener('change', () => { fGem = $('fGem').value; fPicked = true; render(); });
+$('freset').addEventListener('click', () => { $('q').value = ''; shown = new Set(Object.keys(CHEST)); chips(); board(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && mOpen) { mOpen = false; board(); } });
+matchMedia('(max-width:640px)').addEventListener('change', () => { if (disp === 'table') board(); });
+for (const b of document.querySelectorAll('[data-m]')) b.addEventListener('click', () => setMode(b.dataset.m));
+for (const b of document.querySelectorAll('[data-cls]')) b.addEventListener('click', () => setClass(b.dataset.cls));
+$('q').addEventListener('input', () => {
+  if (!D) return;
+  const terms = parseTerms($('q').value);
+  const hit = terms.length && D.items.find(i => matches(i, terms));
+  if (hit) { sel = hit.id; side(); }
+  board();
+});
+
+const loadText = () => new Promise(res => { const s = document.createElement('script'); s.src = BASE + 'item-text.js'; s.onload = () => res(window.RNS_ITEM_TEXT || {}); s.onerror = () => res({}); document.head.appendChild(s); });
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const loadClass = k => V[k] ? Promise.resolve(V[k]) : (loading[k] = loading[k] || get(CLS[k].file).then(d => (V[k] = d)).catch(err => { delete loading[k]; throw err; }));
+
+chips();
+for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
+for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === mode);
+for (const b of document.querySelectorAll('[data-disp]')) b.setAttribute('aria-pressed', b.dataset.disp === disp);
+Promise.all([loadClass(cls), loadText()]).then(([, t]) => {
+  IT = t; ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b);
+  render();
+}).catch(() => { $('board').innerHTML = '<p class="empty" style="padding:16px">The tier data could not be loaded.</p>'; });
+for (const k of Object.keys(CLS)) if (k !== cls) loadClass(k).then(() => { if (D) { side(); if (mOpen) board(); } }).catch(() => {});
+}
+</script>
+</body>
+</html>

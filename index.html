@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rabbit and Steel Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+p{margin:0 0 12px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header.band{padding-bottom:18px;background:radial-gradient(1100px 280px at 85% -40%,#3b2462 0,transparent 70%)}
+.sub{color:var(--mute);max-width:68ch}
+.section{margin-top:28px}
+.hero-card{display:block;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#251b3a 0%,#1b1428 100%);border:1px solid var(--lilac);border-radius:16px;padding:20px 22px;transition:transform .12s ease,background .12s ease}
+.hero-card:hover{transform:translateY(-2px);background:linear-gradient(135deg,#2e2248 0%,#221a33 100%)}
+.hero-title{font-family:"Pixelify Sans",sans-serif;font-size:24px;font-weight:700;color:var(--lilac);margin-bottom:6px}
+.hero-desc{color:var(--mute);margin:0 0 12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;transition:border-color .12s ease,background .12s ease}
+.pill:hover{border-color:var(--lilac);background:#33264d}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .12s ease,transform .12s ease,background .12s ease}
+.card:hover{border-color:var(--lilac);background:var(--card);transform:translateY(-2px)}
+.card-name{font-family:"Pixelify Sans",sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-sub{color:var(--faint);font-size:14px}
+a:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Rabbit and Steel Tools</h1>
+    <p class="sub">Item and shop tier lists from the trained run solver, plus single-target gem DPS calculators ranking all 1,296 loadouts with chest loot for eight classes.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <section>
+      <h2>Tier Lists</h2>
+      <a class="hero-card" href="tier-list/">
+        <div class="hero-title">Item &amp; Shop Tier Lists</div>
+        <p class="hero-desc">S+ to F chest item board and shop gem rankings for Spellsword, Ancient, Defender, and Druid, filterable by slot, gem, and early vs. late chests.</p>
+      </a>
+      <div class="pills">
+        <a class="pill" href="tier-list/?class=spellsword"><span class="dot" style="background:var(--sapphire)"></span>Spellsword</a>
+        <a class="pill" href="tier-list/?class=ancient"><span class="dot" style="background:var(--opal)"></span>Ancient</a>
+        <a class="pill" href="tier-list/?class=defender"><span class="dot" style="background:var(--garnet)"></span>Defender</a>
+        <a class="pill" href="tier-list/?class=druid"><span class="dot" style="background:var(--emerald)"></span>Druid</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Gem DPS Calculators</h2>
+      <div class="grid">
+        <a class="card" href="ancient-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--opal)"></span>Ancient</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="assassin-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--ruby)"></span>Assassin</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="dancer-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--garnet)"></span>Dancer</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="defender-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--garnet)"></span>Defender</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="druid-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--emerald)"></span>Druid</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="pyromancer-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--ruby)"></span>Pyromancer</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="shadow-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--opal)"></span>Shadow</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+        <a class="card" href="spellsword-dps/">
+          <span class="card-name"><span class="dot" style="background:var(--sapphire)"></span>Spellsword</span>
+          <span class="card-sub">1,296 gem loadouts + loot</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.
+    </footer>
+  </div>
+</main>
+</body>
+</html>
