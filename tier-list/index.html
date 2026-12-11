@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tier Lists</title>
-<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer and Assassin, one class at a time, ranked by how much each chest item adds to final-build DPS compared with the other items offered alongside it, measured by search over thousands of simulated runs. Tap an item icon to see its value, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
+<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer and Assassin, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -168,7 +168,7 @@ footer{color:var(--faint);font-size:13px}
 <body>
 <header class="band"><div class="wrap">
 <h1 id="title">Spellsword tier list</h1>
-<p class="sub" id="lede">Spellsword chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on 40,000 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
+<p class="sub" id="lede">Spellsword chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured by search on 40,000 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
     <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button>
@@ -218,9 +218,9 @@ footer{color:var(--faint);font-size:13px}
 <section class="band"><div class="wrap">
   <h2>How it was measured</h2>
   <div class="notes">
-    <p><b>Search labels.</b> At each labelled decision, every option was tried in the same 16 to 64 imagined futures that match only what had been revealed; the trained actor played three events on and its critic scored the result (the last chest is scored by the fight simulator). An item's value is its estimate minus the average of the items offered with it, averaged over every chest that offered it (<span id="offers">187 to 499</span> offers each).</p>
+    <p><b>Search labels.</b> At each labelled decision, every option was tried in the same 16 to 64 imagined futures that match only what had been revealed; the trained actor played three events on and its critic scored the result (the last chest is scored by the fight simulator). Each item's <b>DPS gain</b> is its leave-one-out advantage over the other four items offered beside it, shifted by the per-chest-colour baseline anchored so the 19 pure zero-DPS items average 0 DPS — removing both the average-alternative offset and cross-colour chest-strength bias (<span id="offers">187 to 499</span> offers each; separate early/late and per-gem-filter baselines).</p>
     <p><b>What it covers.</b> Final-build DPS in the modelled fight: luck 0, crits off, tuned rotation, typical gold and XP. Not survival, dodging, team roles or clear rate. The decisions come from runs played the way the trained network plays them, so a build-dependent item is judged in the builds that network reaches.</p>
-    <p><b>Reading the tiers.</b> Values depend on the build and what else is offered: a C item can be the right pick in the right build, and an F item is rarely worth taking over an average alternative. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds (wide means synergy-dependent).</p>
+    <p><b>Reading the tiers.</b> Numbers reflect expected final-build DPS added over taking a blank/0-DPS item (an average chest item adds ~+110 to +150 DPS depending on class; only actively harmful drawback items sit well below 0). Values depend on the build and what else is offered: a C item can be the right pick in the right build. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds and chests (wide means synergy-dependent).</p>
   </div>
   <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.</p></footer>
 </div></section>
@@ -306,20 +306,71 @@ const syncUrl = () => {
   } catch (e) {}
 };
 
+const ZERO_DPS_IDS = new Set([429, 435, 436, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574, 654]);
+
+function solveSliceBaseline(rows, fallback) {
+  const colSum = {}, colN = {};
+  for (const c of GEMS) { colSum[c] = 0; colN[c] = 0; }
+  for (const r of rows) {
+    if (!r.n || r.loo === null || !r.col) continue;
+    colSum[r.col] += r.loo * r.n; colN[r.col] += r.n;
+  }
+  const meanLoo = {}, kCol = fallback ? 200 : 0;
+  for (const c of GEMS) {
+    const prior = fallback && fallback.meanLoo ? (fallback.meanLoo[c] || 0) : 0;
+    meanLoo[c] = (colSum[c] + kCol * prior) / (colN[c] + kCol || 1);
+  }
+  let zSum = 0, zN = 0;
+  for (const r of rows) {
+    if (!ZERO_DPS_IDS.has(r.id) || !r.n || r.loo === null || !r.col) continue;
+    zSum += (-r.loo - (5 / 3) * meanLoo[r.col]) * r.n; zN += r.n;
+  }
+  const kZero = fallback ? 40 : 0;
+  const mu = (zSum + kZero * (fallback ? (fallback.mu || 0) : 0)) / (zN + kZero || 1);
+  const byColour = {};
+  for (const c of GEMS) byColour[c] = mu + (5 / 3) * meanLoo[c];
+  return { mu, meanLoo, byColour };
+}
+
 function sliceData(base, slot, bmode, gem) {
   if (bmode === 'all' || !base.byGem) return base;
   const gs = bmode === 'is' ? [gem] : GEMS.filter(g => g !== gem);
   const parts = gs.map(g => base.byGem[slot][g]);
   const chest = parts.reduce((a, p) => a + p.d[0], 0), shopN = parts.reduce((a, p) => a + p.d[1], 0);
   const tierOfB = v => { for (const [t, lo] of base.tiers) if (lo === null || v >= lo) return t; return 'F'; };
-  const items = [];
+  const isGain = base.metric === 'dps_increase';
+  const raw = [];
   for (let i = 0; i < base.items.length; i++) {
     let n = 0, s = 0, sq = 0, b = 0, nE = 0, sE = 0;
     for (const p of parts) { const a = p.it[i]; if (!a) continue; n += a[0]; s += a[1]; sq += a[2]; b += a[3]; nE += a[4]; sE += a[5]; }
-    if (n < MIN_N) continue;
-    const m = s / n, se = n > 1 ? Math.sqrt(Math.max(0, sq - n * m * m) / (n - 1) / n) : null, nL = n - nE;
-    items.push({ id: base.items[i].id, name: base.items[i].name, tier: tierOfB(m), value: r1(m), se: r1(se), best: r1(100 * b / n),
-      early: nE ? r1(sE / nE) : null, late: nL ? r1((s - sE) / nL) : null, n });
+    const id = base.items[i].id, col = (IT[id] || [])[1] || '', nL = n - nE;
+    raw.push({
+      id, name: base.items[i].name, col, n, s, sq, b, nE, sE, nL, sL: s - sE,
+      loo: n ? 1.25 * (s / n) : null,
+      looE: nE ? 1.25 * (sE / nE) : null,
+      looL: nL ? 1.25 * ((s - sE) / nL) : null,
+    });
+  }
+  const bl = base.baseline || {};
+  const slAll = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.n, loo: r.loo })), bl.all) : null;
+  const slEarly = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nE, loo: r.looE })), bl.early) : null;
+  const slLate = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nL, loo: r.looL })), bl.late) : null;
+  const items = [];
+  for (const r of raw) {
+    if (r.n < MIN_N) continue;
+    const mAdv = r.s / r.n, seAdv = r.n > 1 ? Math.sqrt(Math.max(0, r.sq - r.n * mAdv * mAdv) / (r.n - 1) / r.n) : null;
+    if (isGain) {
+      const bA = slAll.byColour[r.col] ?? slAll.mu;
+      const bE = slEarly.byColour[r.col] ?? slEarly.mu;
+      const bL = slLate.byColour[r.col] ?? slLate.mu;
+      const v = r1(1.25 * mAdv + bA);
+      items.push({ id: r.id, name: r.name, tier: tierOfB(v), value: v, se: seAdv !== null ? r1(1.25 * seAdv) : null, best: r1(100 * r.b / r.n),
+        early: r.nE ? r1(r.looE + bE) : null, late: r.nL ? r1(r.looL + bL) : null, n: r.n });
+    } else {
+      const v = r1(mAdv);
+      items.push({ id: r.id, name: r.name, tier: tierOfB(v), value: v, se: r1(seAdv), best: r1(100 * r.b / r.n),
+        early: r.nE ? r1(r.sE / r.nE) : null, late: r.nL ? r1(r.sL / r.nL) : null, n: r.n });
+    }
   }
   items.sort((a, b) => b.value - a.value);
   const buys = [];
@@ -334,7 +385,7 @@ function sliceData(base, slot, bmode, gem) {
       n, replacing: nR ? r1(sR / nR) : null, nReplacing: nR, best: off ? r1(100 * inB / off) : 0 });
   }
   buys.sort((a, b) => (b.adds ?? b.replacing) - (a.adds ?? a.replacing));
-  return { class: base.class, view: buildKey(), minN: MIN_N, decisions: chest + shopN, chest, shop: shopN, tiers: base.tiers, items, buys };
+  return { class: base.class, view: buildKey(), metric: base.metric, minN: MIN_N, decisions: chest + shopN, chest, shop: shopN, tiers: base.tiers, items, buys };
 }
 
 function defaultGemFor(base) {
@@ -414,7 +465,7 @@ function cardHtml(it) {
   const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes (all builds)</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
   return '<button type="button" class="x" data-close aria-label="Close">×</button><div class="ihead">' + ico(it.id, 52) + '<div><div class="iname">' + esc(it.name) + '</div><div class="iset">' + (ch ? ch[0] + ' chest' : '') + (t[2] ? ' · ' + esc(t[2]) + ' set' : '') + '</div></div></div>' +
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" style="color:' + (!hasV ? 'var(--faint)' : v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>' + (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') + '</div>' +
-    '<div style="color:var(--faint);font-size:13px">DPS over the average item offered beside it' + subTxt + '</div>' +
+    '<div style="color:var(--faint);font-size:13px">Expected final-build DPS gain' + subTxt + '</div>' +
     (diff !== null ? '<div class="delta">All builds: ' + sg(allIt.value) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
     spread +
     '<div class="stats"><div' + (mode === 'early' ? ' class="act"' : '') + '><b>' + sg(it.early) + '</b><span>' + earlyLab() + '</span></div><div' + (mode === 'late' ? ' class="act"' : '') + '><b>' + sg(it.late) + '</b><span>Chests 4–6</span></div><div><b>' + it.best.toFixed(0) + '%</b><span>Search\'s best pick</span></div><div><b>' + it.n + '</b><span>Times offered</span></div></div>' +
@@ -455,7 +506,7 @@ function board() {
     if (bm === 'all' && sortCol === 'diff') { sortCol = 'val'; sortDir = -1; }
     if (bm !== 'all' && sortCol === 'spread') { sortCol = 'val'; sortDir = -1; }
     const narrow = matchMedia('(max-width:640px)').matches;
-    const valLab = mode === 'value' ? 'Value' : mode === 'early' ? earlyLab() : 'Chests 4–6';
+    const valLab = mode === 'value' ? 'DPS gain' : mode === 'early' ? earlyLab() : 'Chests 4–6';
     const allCols = [
       ['name', 'Item'],
       ['val', valLab],
@@ -554,7 +605,7 @@ function render() {
   document.title = c.name + ' tier list';
   const dec = D.decisions.toLocaleString('en');
   if (bm === 'all') {
-    $('lede').textContent = c.name + ' chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on ' + dec + ' decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.';
+    $('lede').textContent = c.name + ' chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured by search on ' + dec + ' decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.';
   } else if (bm === 'is') {
     $('lede').textContent = c.name + ', builds that already carry ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ': ' + dec + ' decisions (chests 3–6, shops 2–4). Items offered fewer than ' + MIN_N + ' times there are left out; a later shop can still swap the gem.';
   } else {
