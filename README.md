@@ -4,7 +4,7 @@ Published web pages for Rabbit and Steel: item & shop tier lists and single-targ
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
-- [Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) (Spellsword, Ancient, Defender, Druid, Pyromancer)
+- [Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow)
 - Gem DPS Calculators:
   - [Ancient](https://wdlrb.github.io/rns-tools/ancient-dps/)
   - [Assassin](https://wdlrb.github.io/rns-tools/assassin-dps/)
