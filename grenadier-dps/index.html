@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grenadier Gem DPS</title>
+<meta name="claude:search" content="A gem DPS calculator for the Grenadier class in Rabbit and Steel. Pick a gem for each of the four abilities to see the simulated damage per second, a timeline of the rotation with magazine reloads, Take Cover GCD cancels, Mixed Bombs and debuffs, and a ranking of all 1,296 gem builds, with chest loot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#161412;--bg2:#201c18;--card:#2a241f;--line:#4a3e34;--ink:#f8f3ec;--mute:#d4c8bc;--faint:#a39588;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--moon:#f2c95d;
+--cP:#ff8a8a;--cS:#a8e07a;--cSp:#8fb8ff;--cD:#d9b8ff;--cB:#ff9a4d;--cL:#ffe066;--cLX:#e9e4f5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--moon)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px;background:radial-gradient(1200px 300px at 85% -40%,#5c3a21 0,transparent 70%)}
+.sub{color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0;padding-top:0}
+.slothead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.slothead b{font-size:17px}.slothead span{color:var(--faint);font-size:14px}
+.gems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gem{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;min-height:64px;padding:6px 2px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;font-size:13px;line-height:1.1;cursor:pointer}
+.gem svg{width:32px;height:32px}
+.gem[aria-checked=true]{border-color:var(--moon);background:#473628;box-shadow:inset 0 0 0 1px var(--moon)}
+.gem:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.desc{font-size:15px;color:var(--mute);margin-top:8px}
+.stats{font-size:14px;color:var(--faint);margin-top:2px}
+.stats b{color:var(--ink);font-weight:700}
+.result{position:sticky;top:12px}
+.big{font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--moon);white-space:nowrap}
+.big small{font-size:.32em;color:var(--mute);margin-left:6px}
+.build{font-size:16px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px}.build .g{display:inline-flex;align-items:center;gap:5px}.build svg{width:18px;height:18px}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#473628;border:1px solid var(--moon);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Pixelify Sans",sans-serif;font-size:22px;color:var(--moon)}
+@media(max-width:980px){.mini.on{display:block}body{padding-bottom:64px}}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg2);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:19px}.kv span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg2);margin:14px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:15px}
+.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.legend em{width:12px;height:12px;border-radius:3px;display:block}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mute{color:var(--mute)}.faint{color:var(--faint);font-size:14px}
+.rot{margin:12px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+.rot li{margin:2px 0}
+button.act{appearance:none;border:1px solid var(--moon);background:transparent;color:var(--moon);border-radius:10px;min-height:44px;padding:8px 14px;font-family:inherit;font-size:15px;cursor:pointer}
+button.act:hover{background:#3a2f24}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.field label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field input[type=number],.field select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--moon)}
+.fig{position:relative;min-height:320px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tl-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.tl-key span{display:inline-flex;align-items:center;gap:6px}.tl-key em{width:14px;height:10px;border-radius:2px;display:inline-block}
+.rankbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.rankbar .field{width:170px}
+.prog{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--moon);width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:400;font-size:14px}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover{background:#3a2e25}#rank tbody tr:focus-visible{outline:3px solid var(--moon);outline-offset:-3px}
+tr.sel{background:#4d3b2c}
+td .g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}td .g svg{width:16px;height:16px}
+.combo{display:none}.cg{display:grid;grid-template-columns:repeat(2,max-content);gap:4px 14px}
+.rules li{margin:6px 0}
+details.more{margin-top:10px;border-top:1px solid var(--line)}details.more summary{cursor:pointer;color:var(--moon);min-height:44px;display:flex;align-items:center;font-size:17px}
+.datat td,.datat th{font-size:14px;padding:6px 8px}
+pre,.scroll{overflow-x:auto}
+footer{color:var(--faint);font-size:14px}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#rank .sc,#rank .se{display:none}#rank .combo{display:table-cell}.gems{grid-template-columns:repeat(3,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.settings{grid-template-columns:minmax(0,1fr)}.settings .field{grid-column:auto!important}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.prog i{transition:width .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Grenadier gem DPS calculator</h1>
+  <p class="sub">Pick a gem per ability: the page simulates a single-target fight from the game's own numbers (the <a href="https://rns.miraheze.org/wiki/Grenadier">wiki</a> lists them) and ranks all 1,296 gem builds.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap top">
+  <div class="card" id="loadout" aria-label="Gem loadout"></div>
+  <div class="card result" aria-live="polite">
+    <div class="faint">Expected damage per second</div>
+    <div class="big" id="dps">…</div>
+    <div class="build" id="buildname"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="kv" id="kv"></div>
+    <div id="compare" class="mute"></div>
+    <ul class="rot" id="rot"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap" id="lootwrap"></div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Fight settings</h2>
+  <p class="mute">Used by the result and the rankings. Builds with random debuffs, buffs, or detonation procs are averaged over many fights.</p>
+  <div class="settings">
+    <div class="field"><label for="T">Fight length (seconds)</label><input id="T" type="number" min="10" max="600" step="10" value="120"></div>
+    <div class="field"><label for="level">Your level</label><input id="level" type="number" min="1" max="99" step="1" value="1"></div>
+    <div class="field"><label for="luck">Extra luck (beyond your loot)</label><input id="luck" type="number" min="0" max="200" step="1" value="0"></div>
+    <div class="field"><label for="runs">Precision</label><select id="runs"><option value="60">60 runs per build</option><option value="200">200 runs per build (slower)</option></select></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>The first 30 seconds of the fight</h2>
+  <p class="mute" id="tlnote">One simulated fight. Hover a block for details.</p>
+  <div class="fig" id="tlfig"><svg id="tl" role="img" aria-label="Rotation timeline"></svg></div>
+  <div class="tl-key" id="tlkey"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every gem combination, ranked</h2>
+  <p class="mute">Lock slots to compare; tap a row to load it. ± is one standard error for builds with random effects; the top 40 of those are re-run at 600 fights.</p>
+  <div class="rankbar" id="filters"></div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="faint" id="rankstatus"></div>
+  <div class="scroll"><table id="rank"><thead><tr><th>#</th><th class="sc">Pistolshot</th><th class="sc">Reload</th><th class="sc">Mixed Bomb</th><th class="sc">Take Cover</th><th class="combo">Build (P · S · Sp · D)</th><th class="num">DPS</th><th class="num">vs best</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px"><button class="act" id="more" type="button">Show 20 more</button></p>
+</div></section>
+
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Rules and assumptions</h2>
+  <details class="more"><summary>How a hit is worked out</summary>
+    <ol class="rules mute">
+      <li><b>Strength</b> = (listed damage + Sapphire Reload's +30 on Primary) × (1 + Emerald Reload's +40% Primary / Sapphire Take Cover's −30% Special / Ruby Take Cover's +100% Special + loot %) × (1 + buffs) × level (+1% per level above 1).</li>
+      <li>× the charge the use spends (Mixed Bomb takes Charge ×1.5 and Omegacharge ×3 from loot), + active Bleed/Sap.</li>
+      <li>× crit: 1 + chance × 0.75 (30% base + 1% per 2 luck, max 60%; off by default), then × (1 + 10% per active Curse).</li>
+    </ol>
+  </details>
+  <details class="more"><summary>Magazine, bombs, and gem interactions</summary>
+    <ul class="rules mute">
+      <li><b>Pistolshot &amp; Reload:</b> Pistolshot starts with a full magazine (<code>stockOnly</code>). Reload immediately refills it to maximum capacity (1.5 s GCD, no damage, does not break Vanish/Counter/Wavestrike). Loot resets on Primary also refill the magazine.</li>
+      <li><b>Take Cover GCD reset:</b> oGCD, 12 s cooldown (700 ms hidden cooldown), grants invulnerability, erases bullets, and sets GCD to 0.1 s (<code>tpat_player_run_gcd, 100</code>), cutting Reload's 1.5 s GCD (or any long GCD) down to the 0.15 s manual lock.</li>
+      <li><b>Opal Reload &amp; Opal Take Cover:</b> draw from the game's 5-debuff random pool (Curse +10%, Bleed 20, Spark 30/s, Poison 50/s, Ghostflame 325×2; 5 s duration, landing 125 ms after each hit). Opal Reload picks two debuffs at fight start (palette 2 from all 5; palette 3 from the 4 damage debuffs, never Curse); Opal Take Cover rolls a fresh debuff (palette 1, all 5) on every Mixed Bomb hit.</li>
+      <li><b>Sapphire / Ruby / Garnet / Emerald Reload:</b> Sapphire fixes Primary GCD to 0.5 s at step 3 (overriding Haste, overridden by Metronome Boots/Quickdraw) and adds +30 base damage; Ruby adds +0.4 s GCD and +1 hit per shot; Garnet rolls 30% per Primary hit for 200 Secondary damage (125 ms delay); Emerald adds +40% Primary damage and +2 shots.</li>
+      <li><b>Mixed Bomb &amp; Take Cover gems:</b> Ruby Mixed Bomb throws two bombs (both hit a single target and fire <code>charProc</code> twice: two shields, two Garnet buffs, or two Emerald butterflies). Emerald Mixed Bomb deals its hits over 6 s (<code>6 / hits</code> spacing). Sapphire Take Cover gives −30% Special damage and doubles hits. Ruby Take Cover gives +100% Special damage, +5 s Special cooldown, blocks Special resets, Oni Staff, and Mermaid Scalemail, and creates an invulnerability + erase shield on explosion. Garnet Take Cover grants a 7 s random Garnet buff (200 ms delay). Emerald Take Cover spawns a butterfly firing 5 shots of 80 Defensive damage (0.7 s first hit, 1.4 s spacing).</li>
+    </ul>
+  </details>
+  <details class="more"><summary>How the rotation is chosen</summary>
+    <p class="mute">Each build searches its rotation options and keeps the best (listed under the result):</p>
+    <ul class="rules mute">
+      <li>Priority between Mixed Bomb and Pistolshot: Mixed Bomb first, Pistolshot first when Opal Reload debuffs are not up, or skip Mixed Bomb (when boosted Pistolshot beats Mixed Bomb).</li>
+      <li>When the magazine is empty and Mixed Bomb is ready: Mixed Bomb first, or Reload first (so Garnet Take Cover's 7 s buff lands on a full magazine).</li>
+      <li>Take Cover timing: hold to cancel Reload's 1.5 s GCD, hold to cancel any long GCD (&ge; 0.7 s), or use immediately (with optional GCD weaving so Take Cover still cancels the preceding GCD).</li>
+      <li>Optional waiting for Mixed Bomb when a filler GCD would run past its cooldown, and optional spacing of Opal Mixed Bomb stocks for debuff/buff uptime.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>The game numbers used</summary>
+    <p class="mute">From the Grenadier wiki page (<code>reference/game-data/abilities/gunner.txt</code>). A dash means the ability has no such value.</p>
+    <div class="scroll"><table class="datat" id="datat"></table></div>
+  </details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Sources: the game's own data (reference/game-data in the repo); rns.miraheze.org: <a href="https://rns.miraheze.org/wiki/Grenadier">Grenadier</a>, <a href="https://rns.miraheze.org/wiki/Status_Effects">Status Effects</a>, <a href="https://rns.miraheze.org/wiki/Damage_Calculation">Damage Calculation</a>, <a href="https://rns.miraheze.org/wiki/System">System</a>. Rabbit and Steel is by mino_dev; this is an unofficial fan calculator.
+</div></footer>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+<script>['item-text.js', 'loot-ui.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
+<script src="engine.js"></script>
+<script>
+{
+const E = window.RNS_GRENADIER;
+const $ = id => document.getElementById(id);
+const SLOTS = [
+  { k: 'P', name: 'Primary', ab: 'Pistolshot' },
+  { k: 'S', name: 'Secondary', ab: 'Reload' },
+  { k: 'Sp', name: 'Special', ab: 'Mixed Bomb' },
+  { k: 'D', name: 'Defensive', ab: 'Take Cover' }
+];
+const GN = { none: 'No gem', opal: 'Opal', sapphire: 'Sapphire', ruby: 'Ruby', garnet: 'Garnet', emerald: 'Emerald' };
+const GC = {
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'] };
+const SHAPE = {
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12]
+};
+const GLYPH = {
+  P: '<path d="M4 12h11l5 0" stroke="#161412" stroke-width="4.2" stroke-linecap="round"/><path d="M4 12h16" stroke="#ffd0dc" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="12" r="2.2" fill="#ffd0dc"/>',
+  S: '<path d="M18 12a6 6 0 1 1-1.8-4.3" fill="none" stroke="#161412" stroke-width="4" stroke-linecap="round"/><path d="M18 12a6 6 0 1 1-1.8-4.3" fill="none" stroke="#dff7c8" stroke-width="2" stroke-linecap="round"/><path d="M16 4.5L18.5 8.2L14.3 8.5Z" fill="#dff7c8"/>',
+  Sp: '<circle cx="12" cy="14" r="6" fill="#cfe0ff" stroke="#161412" stroke-width="1.8"/><path d="M12 8V5l3-2" fill="none" stroke="#ffe066" stroke-width="2" stroke-linecap="round"/>',
+  D: '<path d="M5 10c0-3 3-5 7-5s7 2 7 5v5c0 3-3.5 5-7 6-3.5-1-7-3-7-6Z" fill="#ffe7a3" stroke="#161412" stroke-width="1.8"/>'
+};
+const DESC = {
+  P: {
+    none: 'Fires a bullet horizontally, dealing 120 damage. Has a maximum of 6 shots.',
+    opal: 'Fires a bomb-like projectile, which deals 360 damage in a radius upon exploding. Has a maximum of 3 shots.',
+    sapphire: 'Fires 3 bullets per shot, dealing 90 damage each. Shots are now auto-aimed, and no longer pierce through opponents. Has a maximum of 4 shots.',
+    ruby: 'Fires a blast of fire that deals 170 damage in a line. Has a maximum of 8 shots.',
+    garnet: 'Fires an electric shock that deals 70 damage to the closest 2 enemies. If there is only one enemy, deals damage to them 2 times. Has a maximum of 6 shots.',
+    emerald: 'Fires a rocket-like projectile horizontally. When this projectile impacts an enemy, it will explode and deal 480 damage in a large radius. Has a maximum of 2 shots.'
+  },
+  S: {
+    none: 'Reloads your Primary to its maximum capacity.',
+    opal: 'Reloads your Primary to its maximum capacity. Your Primary now applies two random debuffs that change each fight.',
+    sapphire: 'Reloads your Primary to its maximum capacity. Your Primary\'s GCD becomes 0.5 seconds, and deals 30 more damage.',
+    ruby: 'Reloads your Primary to its maximum capacity. Your Primary\'s GCD increases by 0.4 seconds and fires an additional shot per use.',
+    garnet: 'Reloads your Primary to its maximum capacity. When your Primary hits an enemy, it has a 30% chance to additionally deal 200 damage in a large radius around the point of impact.',
+    emerald: 'Reloads your Primary to its maximum capacity. Your Primary deals 40% more damage, has a 40% larger radius, and has 2 more shots per reload.'
+  },
+  Sp: {
+    none: 'Throws a bomb in the direction you\'re facing, which deals 340 damage to a large radius upon exploding.',
+    opal: 'Throws a bomb in the direction you\'re facing, which deals 340 damage to a medium radius upon exploding. Cooldown is longer and size of explosion is smaller, but now has a faster GCD and gains 3 uses per cooldown.',
+    sapphire: 'Throws a bomb in the direction you\'re facing, which deals 170 damage 3 times to a large radius upon exploding, as well as erasing bullets in a small radius.',
+    ruby: 'Throws two bombs to your left and right dealing 440 damage each to a large radius upon exploding. Deals more damage. Cooldown is longer.',
+    garnet: 'Throws a bomb in the direction you\'re facing, which deals 240 damage to a small radius upon exploding, then 240 damage again to all enemies. Cooldown is reduced.',
+    emerald: 'Throws a bomb in the direction you\'re facing. Upon impact, the bomb will leave behind a puddle that deals 200 damage 5 times over 6 seconds. Cooldown is increased.'
+  },
+  D: {
+    none: 'Gain brief invulnerability and erase bullets in a radius around you. Resets your GCD when used.',
+    opal: 'Gain brief invulnerability and erase bullets in a radius around you. Resets your GCD when used. Every time your Special hits an enemy, it inflicts a random debuff.',
+    sapphire: 'Gain brief invulnerability and erase bullets in a radius around you. Resets your GCD when used. Your Special deals 30% less damage, but now hits twice as many times.',
+    ruby: 'Gain brief invulnerability and erase bullets in a radius around you. Resets your GCD when used. The distance you throw your Special is reduced. Your Special deals 100% more damage, and briefly creates a shield that grants allies invulnerability and erases bullets. Its cooldown also is increased by 5 seconds, and can no longer be reset by loot effects.',
+    garnet: 'Gain brief invulnerability and erase bullets in a radius around you. Resets your GCD when used. The distance you throw your Special is reduced. When your Special explodes, all allies nearby the explosion gain a random buff for 7 seconds.',
+    emerald: 'Gain brief invulnerability and erase bullets in a radius around you. Resets your GCD when used. Your Special now spawns a butterfly that automatically fires at enemies, dealing 80 damage 5 times.'
+  }
+};
+const WIKI = {
+  P: { none: ['120','0.5','0','6'], opal: ['360','1.2','0','3'], sapphire: ['90(x3)','1.0','0','4'], ruby: ['170','0.6','0','8'], garnet: ['70(x2)','0.5','0','6'], emerald: ['480','1.5','0','2'] },
+  S: { none: ['0','1.5','0',''], opal: ['0','1.5','0',''], sapphire: ['0','1.5','0',''], ruby: ['0','1.5','0',''], garnet: ['200','1.5','0',''], emerald: ['0','1.5','0',''] },
+  Sp: { none: ['340','1.0','6',''], opal: ['340','0.8','9','3'], sapphire: ['170(x3)','1.0','6',''], ruby: ['440(x2)','1.0','8',''], garnet: ['240(x2)','1.0','4',''], emerald: ['200(x5)','1.0','8',''] },
+  D: { none: ['','0','12',''], opal: ['','0','12',''], sapphire: ['','0','12',''], ruby: ['','0','12',''], garnet: ['','0','12',''], emerald: ['80(x5)','0','12',''] }
+};
+const SRC = [
+  { k: 'Primary', label: 'Pistolshot', c: 'var(--cP)' },
+  { k: 'Secondary', label: 'Reload (procs/debuffs)', c: 'var(--cS)' },
+  { k: 'Special', label: 'Mixed Bomb', c: 'var(--cSp)' },
+  { k: 'Defensive', label: 'Take Cover (butterfly/debuffs)', c: 'var(--cD)' },
+  { k: 'Loot', label: 'Loot hits', c: 'var(--cL)' },
+  { k: 'Debuffs', label: 'Debuffs from loot', c: 'var(--cLX)' }
+];
+
+function gemSVG(g, slot) {
+  if (g === 'none') return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#a39588" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>';
+  const [rim, body, shade] = GC[g], [d, cx, cy] = SHAPE[g];
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="' + rim + '" stroke="#161412" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/><path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') + '</svg>';
+}
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = x => (Math.round(x * 100) / 100) + ' s';
+const pct = x => Math.round(x * 100) + '%';
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const buildName = g => SLOTS.every(s => g[s.k] === 'none') ? 'No gems on any ability' :
+  SLOTS.map(s => '<span class="g">' + (g[s.k] === 'none' ? '' : gemSVG(g[s.k])) + esc(g[s.k] === 'none' ? s.ab + ' (no gem)' : GN[g[s.k]] + ' ' + s.ab) + '</span>').join(' ');
+const keyOf = g => g.P + '/' + g.S + '/' + g.Sp + '/' + g.D;
+
+const clamp = (v, lo, hi, dflt) => { if (v === '' || v === null || v === undefined) return dflt; v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+let gems = { P: 'none', S: 'none', Sp: 'none', D: 'none' };
+let opt = { T: 120, level: 1, luck: 0, runs: 60, noCrit: true, items: [], gold: 0, spent: 0 };
+let locks = { P: 'any', S: 'any', Sp: 'any', D: 'any' };
+let shown = 20, ranking = null, rankByKey = null, job = 0, lootUI = null, lastR = null, rankTmr = null;
+const scheduleRank = (ms = 600) => { clearTimeout(rankTmr); rankTmr = setTimeout(startRanking, ms); };
+try {
+  const s = JSON.parse(localStorage.getItem('rns-grenadier-dps') || 'null');
+  if (s && s.gems) SLOTS.forEach(sl => { if (E.GEMS.includes(s.gems[sl.k])) gems[sl.k] = s.gems[sl.k]; });
+  if (s && s.opt) {
+    if ('T' in s.opt) opt.T = clamp(s.opt.T, 10, 600, 120);
+    if ('level' in s.opt) opt.level = Math.round(clamp(s.opt.level, 1, 99, 1));
+    if ('luck' in s.opt) opt.luck = clamp(s.opt.luck, 0, 200, 0);
+    if ('runs' in s.opt) opt.runs = Number(s.opt.runs) === 200 ? 200 : 60;
+    if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
+    if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
+    if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem('rns-grenadier-dps', JSON.stringify({ v: 1, gems, opt })); } catch (e) {} }
+
+function statLine(slot, g) {
+  const parts = [];
+  if (slot.k === 'P') {
+    const t = E.PRIMARY[g];
+    parts.push('<b>' + t.dmg + (t.hits > 1 ? ' × ' + t.hits : '') + '</b> damage', 'GCD <b>' + sec(t.gcd) + '</b>', '<b>' + t.stock + '</b> shots');
+  }
+  if (slot.k === 'S') {
+    const t = E.SECONDARY[g];
+    parts.push('GCD <b>' + sec(t.gcd) + '</b>', 'refills magazine');
+    if (t.pDebuffs) parts.push('Primary applies <b>' + t.pDebuffs + '</b> random debuffs');
+    if (t.pGcdSet) parts.push('Primary GCD <b>' + sec(t.pGcdSet) + '</b>, <b>+' + t.pDmgAdd + '</b> dmg');
+    if (t.pGcdAdd) parts.push('Primary GCD <b>+' + sec(t.pGcdAdd) + '</b>, <b>+' + t.pHitsAdd + '</b> hit');
+    if (t.luck) parts.push('<b>' + pct(t.luck) + '</b> on Primary hit: <b>' + t.procDmg + '</b> dmg');
+    if (t.pMult) parts.push('Primary <b>+' + pct(t.pMult) + '</b> dmg, <b>+' + t.pStockAdd + '</b> shots');
+  }
+  if (slot.k === 'Sp') {
+    const t = E.SPECIAL[g];
+    parts.push('<b>' + t.dmg + (t.hits > 1 ? ' × ' + t.hits : '') + '</b> damage', 'GCD <b>' + sec(t.gcd) + '</b>', 'cooldown <b>' + sec(t.cd) + '</b>');
+    if (t.stock) parts.push('<b>' + t.stock + '</b> uses per recharge');
+    if (t.erase) parts.push('erases bullets');
+    if (t.bombs > 1) parts.push('<b>' + t.bombs + '</b> bombs');
+    if (t.puddleDur) parts.push('over <b>' + sec(t.puddleDur) + '</b>');
+  }
+  if (slot.k === 'D') {
+    const t = E.DEFENSIVE[g];
+    parts.push('<b>no</b> GCD', 'cooldown <b>' + sec(t.cd) + '</b>', 'resets GCD to <b>' + sec(t.gcdReset) + '</b>');
+    if (t.spDebuff) parts.push('Special hits apply a random debuff');
+    if (t.spHitsMult > 1) parts.push('Special <b>' + pct(t.spMult) + '</b> dmg, <b>×' + t.spHitsMult + '</b> hits');
+    if (t.spNoReset) parts.push('Special <b>+' + pct(t.spMult) + '</b> dmg, <b>+' + sec(t.spCdAdd) + '</b> CD, no resets, shield');
+    if (t.buffDur) parts.push('Special grants random Garnet buff (<b>' + sec(t.buffDur) + '</b>)');
+    if (t.butterflyHits) parts.push('Special spawns butterfly: <b>' + t.butterflyDmg + ' × ' + t.butterflyHits + '</b>');
+  }
+  return parts.join(' · ');
+}
+function buildLoadout() {
+  $('loadout').innerHTML = SLOTS.map(s =>
+    '<div class="slot" data-slot="' + s.k + '"><div class="slothead"><b>' + esc(s.ab) + '</b><span>' + s.name + '</span></div>' +
+    '<div class="gems" role="radiogroup" aria-label="' + s.name + ' gem">' +
+    E.GEMS.map(g => '<button type="button" class="gem" role="radio" id="g-' + s.k + '-' + g + '" data-slot="' + s.k + '" data-gem="' + g + '" aria-checked="false">' + gemSVG(g, s.k) + '<span>' + GN[g] + '</span></button>').join('') +
+    '</div><div class="desc" id="d-' + s.k + '"></div><div class="stats" id="st-' + s.k + '"></div></div>').join('');
+  $('loadout').addEventListener('click', e => {
+    const b = e.target.closest('.gem'); if (!b) return;
+    gems[b.dataset.slot] = b.dataset.gem; save(); renderSelected();
+  });
+  $('loadout').addEventListener('keydown', e => {
+    const b = e.target.closest('.gem'); if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const i = E.GEMS.indexOf(b.dataset.gem), n = E.GEMS.length;
+    const ng = E.GEMS[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? n - 1 : 1)) % n];
+    gems[b.dataset.slot] = ng; save(); renderSelected(); $('g-' + b.dataset.slot + '-' + ng).focus();
+  });
+}
+function renderLoadout() {
+  SLOTS.forEach(s => {
+    E.GEMS.forEach(g => {
+      const b = $('g-' + s.k + '-' + g); const on = gems[s.k] === g;
+      b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+    });
+    $('d-' + s.k).textContent = DESC[s.k][gems[s.k]];
+    $('st-' + s.k).innerHTML = statLine(s, gems[s.k]);
+  });
+}
+
+function rotationText(g, r) {
+  const p = r.policy, tch = r.touched, out = [];
+  if (tch.dnever && p.dnever) out.push('Take Cover is never used, so loot that ends on it lasts.');
+  else if (p.dsync === 'reload') out.push('Take Cover held to cancel Reload\'s 1.5 s GCD (up to ' + E.HOLD + ' s).');
+  else if (p.dsync === 'long') out.push('Take Cover held to cancel any long GCD (≥ 0.7 s, up to ' + E.HOLD + ' s).');
+  else out.push('Take Cover when ready' + (tch.weave && p.weave ? ', woven right after a GCD ability to cancel its GCD' : '') + '.');
+  if (p.pri === 'skip') out.push('Skip Mixed Bomb; loop Pistolshot and Reload.');
+  else if (p.pri === 'debuff') out.push('Apply Opal Reload debuffs with Pistolshot before Mixed Bomb.');
+  else out.push('Mixed Bomb on cooldown before Pistolshot.');
+  if (tch.spEmpty && p.spEmpty === 'reload') out.push('When the magazine is empty, Reload before Mixed Bomb.');
+  if (tch.opalSpace && p.opalSpace) out.push('Space Opal Mixed Bomb uses while debuffs or buffs are active.');
+  if (tch.spwait && p.spwait) out.push('Wait for Mixed Bomb instead of starting a GCD that runs past its cooldown.');
+  if (tch.trig && p.trig) out.push('Prioritize an ability when its "when you use it" loot is ready.');
+  if (tch.fb) out.push(p.fb === 'wait' ? 'When loot puts the chosen ability on cooldown, wait for it.' : 'When loot puts the chosen ability on cooldown, use the next available ability.');
+  if (tch.noRepeat && p.noRepeat) out.push('Never use the same ability twice in a row (Dark Wings).');
+  return out.map(esc);
+}
+function renderSelected() {
+  renderLoadout();
+  const rk = rankByKey && rankByKey[keyOf(gems)];
+  const r = rk && rk.full ? rk.full : E.evaluate(gems, opt);
+  $('dps').innerHTML = fmt(r.dps) + (r.random && r.se >= 0.05 ? '<small>± ' + fmt(r.se, 1) + '</small>' : '');
+  $('buildname').innerHTML = buildName(gems);
+  $('mini').innerHTML = '<b>' + fmt(r.dps) + '</b> DPS' + (ranking ? ' · rank #' + rankByKey[keyOf(gems)].rank : '');
+  const dk = k => r.dmg[k] || 0, tot = SRC.reduce((a, s) => a + dk(s.k), 0) || 1;
+  $('bar').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s => '<i style="width:' + (100 * dk(s.k) / tot).toFixed(2) + '%;background:' + s.c + '"></i>').join('');
+  $('legend').innerHTML = SRC.filter(s => dk(s.k) > 0).map(s =>
+    '<div><em style="background:' + s.c + '"></em><span>' + esc(s.label) + '</span><span class="num">' + fmt(r.dmg[s.k] / opt.T) + ' DPS</span><span class="num faint">' + fmt(100 * r.dmg[s.k] / tot) + '%</span></div>').join('');
+  const dv = r.derived, perMin = x => fmt(x * 60 / opt.T, 1);
+  const gLuck = E.SECONDARY[gems.S].luck;
+  const sixth = gLuck && !dv.procsOff
+    ? '<div><b>' + fmt(100 * dv.proc(gLuck)) + '%</b><span>Garnet Reload spark chance (luck ' + dv.luck + ')</span></div>'
+    : '<div><b>' + fmt(100 * r.buffDmg / tot) + '%</b><span>of damage from buffs</span></div>';
+  $('kv').innerHTML =
+    (dv.critOn ? '<div><b>' + fmt(dv.crit * 100) + '%</b><span>crit chance (luck ' + dv.luck + ')</span></div>' :
+      '<div><b>off</b><span>critical hits (luck ' + dv.luck + ')</span></div>') +
+    '<div><b>' + perMin(r.casts.Primary) + '</b><span>Pistolshot / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Secondary) + '</b><span>Reload / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Special) + '</b><span>Mixed Bomb / min</span></div>' +
+    '<div><b>' + perMin(r.casts.Defensive) + '</b><span>Take Cover / min</span></div>' + sixth;
+  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
+  renderCompare(r);
+  drawTimeline(r);
+  if (ranking) renderRanking();
+  lastR = r; if (lootUI) lootUI.refresh();
+}
+function renderCompare(r) {
+  if (!ranking) { $('compare').textContent = 'Ranking all 1,296 builds…'; return; }
+  const me = rankByKey[keyOf(gems)], best = ranking[0], base = rankByKey['none/none/none/none'];
+  const vsBase = base.dps > 0 ? 100 * (me.dps / base.dps - 1) : null;
+  const vsBest = best.dps > 0 ? 100 * (1 - me.dps / best.dps) : 0;
+  const baseTxt = me === base ? 'this is the no-gem build' : vsBase === null ? 'no gems deals 0 DPS' : (vsBase >= 0 ? fmt(vsBase, 1) + '% more than' : fmt(-vsBase, 1) + '% less than') + ' no gems';
+  $('compare').innerHTML = 'Rank <b>#' + me.rank + '</b> of 1,296 · ' + baseTxt +
+    (me.rank === 1 ? ' · the best build for these settings.' : ' · ' + (best.dps > 0 ? fmt(vsBest, 1) + '% behind the best (' + fmt(best.dps) + ' DPS).' : 'tied with the best (0 DPS).') + ' <p style="margin-top:10px"><button type="button" class="act" id="loadbest">Load the best build</button></p>');
+  const lb = $('loadbest'); if (lb) lb.onclick = () => { gems = Object.assign({}, best.g); save(); renderSelected(); };
+}
+
+const LANES = [
+  { k: 'P', label: 'Pistolshot', short: 'P', c: 'var(--cP)' },
+  { k: 'S', label: 'Reload', short: 'S', c: 'var(--cS)' },
+  { k: 'Sp', label: 'Mixed Bomb', short: 'Sp', c: 'var(--cSp)' },
+  { k: 'D', label: 'Take Cover', short: 'D', c: 'var(--cD)' },
+  { k: 'B', label: 'Statuses', short: 'Buff', c: 'var(--cB)' },
+  { k: 'L', label: 'Loot', short: 'Loot', c: 'var(--cL)' }
+];
+const WIN = 30, REFINE_TOP = 40;
+const refineRuns = o => (o.runs >= 200 ? 1000 : 600);
+const charged = label => /charged|\(x[\d.]+\)/i.test(label);
+let lastSim = null;
+function drawTimeline(r) {
+  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems) };
+  drawTL();
+  $('tlnote').textContent = 'One simulated fight' + (r.random && r.se >= 0.05 ? ' (one roll; the DPS averages ' + r.runs + ')' : '') + '. Hover a block for details.';
+  $('tlkey').innerHTML = '<span>Bar length = GCD time. Diamonds = oGCD or delayed hits; dots = debuff ticks.</span><span><em style="background:none;border:2px solid #fff"></em>White outline = charged</span>' +
+    ((lastSim.sim.buffs || []).length ? '<span><em style="background:var(--cB)"></em>Statuses on you</span>' : '') +
+    (opt.items.length ? '<span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots)</span>' : '');
+}
+function drawTL() {
+  if (!lastSim) return;
+  const svg = $('tl'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const narrow = W < 520, win = Math.min(WIN, opt.T);
+  const lootOn = lastSim.sim.log.some(e => e.kind === 'L' || e.kind === 'X');
+  const lanes = LANES.filter(l => (l.k !== 'B' || (lastSim.sim.buffs || []).length) && (l.k !== 'L' || lootOn));
+  const L = narrow ? 40 : 128, R = 12, top = 8, bottom = 26, pad = 12;
+  const lh = (H - top - bottom) / lanes.length;
+  const x = t => L + pad + (W - L - R - pad) * t / win;
+  const laneY = k => top + lanes.findIndex(l => l.k === k) * lh;
+  let s = '';
+  lanes.forEach((l, i) => {
+    const y = top + i * lh;
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (y + lh) + '" y2="' + (y + lh) + '" stroke="#4a3e34"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y + lh / 2 + 5) + '" text-anchor="end" fill="#d4c8bc" font-size="13">' + esc(narrow ? l.short : l.label) + '</text>';
+  });
+  const step = narrow ? 5 : 2;
+  for (let t = 0; t <= win + 1e-9; t += step) {
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + top + '" y2="' + (H - bottom) + '" stroke="#4a3e34" stroke-dasharray="2 4"/>';
+    s += '<text x="' + x(t) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#a39588" font-size="12">' + t + 's</text>';
+  }
+  if (lanes.some(l => l.k === 'B')) {
+    const list = (lastSim.sim.buffs || []).filter(b => b.start < win && b.end > b.start).sort((a, b) => a.start - b.start);
+    const rowsEnd = [], placed = list.map(b => {
+      let r = rowsEnd.findIndex(e => e <= b.start + 1e-9); if (r < 0) { r = rowsEnd.length; rowsEnd.push(0); }
+      rowsEnd[r] = b.end; return { b, r };
+    });
+    const nr = Math.max(1, rowsEnd.length), y0 = laneY('B') + lh * .12, rh = lh * .76 / nr;
+    placed.forEach(({ b, r }) => {
+      const x0 = x(b.start), w = Math.max(3, x(Math.min(b.end, win)) - x0 - 1), y = y0 + r * rh;
+      const tip = '<title>' + esc(b.name) + ' ' + b.start.toFixed(2) + '–' + b.end.toFixed(2) + ' s</title>';
+      s += '<g><rect x="' + x0 + '" y="' + (y + 1) + '" width="' + w + '" height="' + Math.max(4, rh - 2) + '" rx="3" fill="var(--cB)" opacity=".9">' + tip + '</rect>';
+      const label = w > b.name.length * 7 + 8 ? b.name : '';
+      if (label && rh >= 13) s += '<text x="' + (x0 + 4) + '" y="' + (y + rh / 2 + 4) + '" fill="#161412" font-size="' + Math.min(12, rh - 3) + '" font-weight="700" pointer-events="none">' + esc(label) + '</text>';
+      s += '</g>';
+    });
+  }
+  lastSim.sim.log.filter(e => e.t < win - 0.2).forEach(e => {
+    if (e.kind === 'X' && lootOn) {
+      s += '<circle cx="' + x(e.t) + '" cy="' + (laneY('L') + lh / 2) + '" r="' + Math.min(4, lh * .14) + '" fill="var(--cLX)"><title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + ' · ' + fmt(e.dmg) + ' damage</title></circle>';
+      return;
+    }
+    const lane = lanes.find(l => l.k === e.kind); if (!lane) return;
+    if (e.tick) {
+      s += '<circle cx="' + x(e.t) + '" cy="' + (laneY(e.kind) + lh * .86) + '" r="' + Math.min(3.5, lh * .12) + '" fill="' + lane.c + '"><title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + ' · ' + fmt(e.dmg) + ' damage</title></circle>';
+      return;
+    }
+    const y = laneY(e.kind), tip = '<title>' + e.t.toFixed(2) + ' s · ' + esc(e.label) + (e.dmg ? ' · ' + fmt(e.dmg) + ' damage' : '') + '</title>';
+    const dur = e.gcd || 0, ch = charged(e.label);
+    if (dur) {
+      const w = Math.max(2, x(Math.min(e.t + dur, win)) - x(e.t) - 2);
+      s += '<rect x="' + (x(e.t) + 1) + '" y="' + (y + lh * .2) + '" width="' + w + '" height="' + (lh * .6) + '" rx="3" fill="' + lane.c + '"' +
+        (ch ? ' stroke="#fff" stroke-width="2"' : '') + '>' + tip + '</rect>';
+    } else {
+      const cx = x(e.t), cy = y + lh / 2, rr = Math.min(9, lh * .32);
+      s += '<path d="M' + cx + ' ' + (cy - rr) + 'l' + rr + ' ' + rr + 'l' + -rr + ' ' + rr + 'l' + -rr + ' ' + -rr + 'z" fill="' + lane.c + '" stroke="' + (ch ? '#fff' : '#161412') + '" stroke-width="' + (ch ? 2 : 1.5) + '">' + tip + '</path>';
+    }
+  });
+  svg.innerHTML = s;
+}
+const tlObs = new ResizeObserver(drawTL); tlObs.observe($('tl'));
+
+function buildFilters() {
+  $('filters').innerHTML = SLOTS.map(s => '<div class="field"><label for="f-' + s.k + '">' + esc(s.ab) + '</label><select id="f-' + s.k + '"><option value="any">Any gem</option>' +
+    E.GEMS.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div>').join('') +
+    '<div class="field" style="width:auto"><button type="button" class="act" id="lockmine">Lock to my build</button></div>';
+  SLOTS.forEach(s => $('f-' + s.k).addEventListener('change', e => { locks[s.k] = e.target.value; shown = 20; renderRanking(); }));
+  $('lockmine').addEventListener('click', () => {
+    const all = SLOTS.every(s => locks[s.k] === gems[s.k]);
+    SLOTS.forEach(s => { locks[s.k] = all ? 'any' : gems[s.k]; $('f-' + s.k).value = locks[s.k]; });
+    $('lockmine').textContent = all ? 'Lock to my build' : 'Clear locks';
+    shown = 20; renderRanking();
+  });
+}
+const lootTxt = o => o.items.length ? ', ' + o.items.length + ' loot item' + (o.items.length > 1 ? 's' : '') + ' (' + o.items.map(id => window.RNS_ITEM_TEXT[id][0]).join(', ') + ')' : ', no loot';
+function startRanking() {
+  const my = ++job, combos = E.allCombos(), out = [], o = Object.assign({}, opt);
+  ranking = null; rankByKey = null; renderCompare({ dps: 0 });
+  $('rank').tBodies[0].innerHTML = ''; $('more').hidden = true;
+  let i = 0;
+  (function chunk() {
+    if (my !== job) return;
+    const t0 = performance.now();
+    while (i < combos.length && performance.now() - t0 < 30) { const g = combos[i++]; const r = E.evaluate(g, o); out.push({ g, dps: r.dps, se: r.se, policy: r.policy }); }
+    $('prog').firstElementChild.style.width = (90 * i / combos.length) + '%';
+    $('rankstatus').textContent = i < combos.length ? 'Ranking ' + fmt(i) + ' of 1,296 builds…' : '';
+    if (i < combos.length) { setTimeout(chunk, 0); return; }
+    out.sort((a, b) => b.dps - a.dps);
+    const redo = out.filter(x => x.se > 0).slice(0, REFINE_TOP);
+    let j = 0;
+    (function refine() {
+      if (my !== job) return;
+      const t1 = performance.now();
+      while (j < redo.length && performance.now() - t1 < 30) {
+        const x = redo[j++], full = E.average(x.g, o, x.policy, refineRuns(o));
+        full.policy = x.policy; x.full = full; x.dps = full.dps; x.se = full.se;
+      }
+      $('prog').firstElementChild.style.width = (90 + 10 * j / Math.max(1, redo.length)) + '%';
+      $('rankstatus').textContent = j < redo.length ? 'Re-running the top builds with ' + refineRuns(o) + ' fights each…' : '';
+      if (j < redo.length) { setTimeout(refine, 0); return; }
+      out.sort((a, b) => b.dps - a.dps);
+      rankByKey = {}; out.forEach((x, n) => { x.rank = n + 1; rankByKey[keyOf(x.g)] = x; });
+      ranking = out;
+      $('rankstatus').textContent = 'Ranked for ' + o.T + ' s fights, level ' + o.level + ', luck ' + o.luck + ', crits ' + (o.noCrit ? 'off' : 'on') + lootTxt(o) + ', ' + o.runs + ' runs per build.';
+      renderSelected();
+    })();
+  })();
+}
+function renderRanking() {
+  if (!ranking) return;
+  const best = ranking[0].dps, mine = keyOf(gems);
+  const rows = ranking.filter(x => SLOTS.every(s => locks[s.k] === 'any' || x.g[s.k] === locks[s.k]));
+  const cell = g => '<span class="g">' + gemSVG(g) + GN[g] + '</span>';
+  $('rank').tBodies[0].innerHTML = rows.slice(0, shown).map(x =>
+    '<tr data-k="' + keyOf(x.g) + '" tabindex="0"' + (keyOf(x.g) === mine ? ' class="sel"' : '') + '><td>' + x.rank + '</td>' +
+    SLOTS.map(s => '<td class="sc">' + cell(x.g[s.k]) + '</td>').join('') +
+    '<td class="combo"><div class="cg">' + SLOTS.map(s => cell(x.g[s.k])).join('') + '</div></td>' +
+    '<td class="num"><b>' + fmt(x.dps) + '</b>' + (x.se >= 0.05 ? ' <span class="faint se">±' + fmt(x.se, 1) + '</span>' : '') + '</td><td class="num">' + (x.rank === 1 ? 'best' : best > 0 ? '−' + fmt(100 * (1 - x.dps / best), 1) + '%' : '—') + '</td></tr>').join('') ||
+    '<tr><td colspan="8" class="mute">No build matches these locks.</td></tr>';
+  $('more').hidden = rows.length <= shown;
+  $('rankstatus').dataset.count = rows.length;
+}
+function loadRankRow(tr) {
+  const [P, S, Sp, D] = tr.dataset.k.split('/'); gems = { P, S, Sp, D }; save(); renderSelected();
+  $('loadout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('rank').tBodies[0].addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-k]'); if (tr) loadRankRow(tr);
+});
+$('rank').tBodies[0].addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  e.preventDefault(); loadRankRow(tr);
+});
+$('more').addEventListener('click', () => { shown += 20; renderRanking(); });
+
+function buildDataTable() {
+  const head = '<thead><tr><th>Ability</th><th>Gem</th><th class="num">Damage</th><th class="num">GCD</th><th class="num">Cooldown</th><th class="num">Uses</th></tr></thead>';
+  const body = SLOTS.map(s => E.GEMS.map(g => {
+    const w = WIKI[s.k][g];
+    const c = v => '<td class="num">' + (v === '' ? '<span class="faint">–</span>' : v) + '</td>';
+    return '<tr><td>' + (g === 'none' ? esc(s.ab) : '') + '</td><td><span class="g">' + gemSVG(g) + GN[g] + '</span></td>' + c(w[0]) + c(w[1]) + c(w[2]) + c(w[3]) + '</tr>';
+  }).join('')).join('');
+  $('datat').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+
+function bindSettings() {
+  $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit;
+  function read() {
+    opt.T = clamp($('T').value, 10, 600, 120);
+    opt.level = Math.round(clamp($('level').value, 1, 99, 1));
+    opt.luck = clamp($('luck').value, 0, 200, 0);
+    opt.runs = Number($('runs').value) === 200 ? 200 : 60;
+    opt.noCrit = !$('crit').checked;
+    $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs);
+    save(); renderSelected();
+    scheduleRank(350);
+  }
+  ['T', 'level', 'luck', 'runs', 'crit'].forEach(id => $(id).addEventListener('change', read));
+}
+
+buildLoadout(); buildFilters(); buildDataTable(); bindSettings();
+lootUI = RNS_LOOT_UI.mount({
+  el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT,
+  items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
+  gold: () => opt.gold, spent: () => opt.spent,
+  setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
+  current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
+  notes: [
+    'Take Cover gives invulnerability, erases bullets, and resets your GCD to 0.1 s on every use.',
+    'Pistolshot is stockOnly: loot resets on Primary refill the magazine, and loot cooldowns on Primary must expire before the next shot.',
+    'Sapphire Reload fixes Primary GCD to 0.5 s at step 3 (overriding Haste and Twinstar Earrings, overridden by Metronome Boots and Quickdraw).',
+    'Ruby Take Cover blocks loot resets and Mermaid Scalemail on Mixed Bomb, and grants invulnerability + erase on explosion (twice with Ruby Mixed Bomb).'
+  ]
+});
+const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));
+miniObs.observe(document.querySelector('.result'));
+renderSelected();
+startRanking();
+}
+</script>
+</body>
+</html>
