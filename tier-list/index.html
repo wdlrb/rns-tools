@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tier Lists</title>
-<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow and Dancer, one class at a time, ranked by how much each chest item adds to final-build DPS compared with the other items offered alongside it, measured by search over thousands of simulated runs. Tap an item icon to see its value, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
+<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer and Assassin, one class at a time, ranked by how much each chest item adds to final-build DPS compared with the other items offered alongside it, measured by search over thousands of simulated runs. Tap an item icon to see its value, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -171,7 +171,7 @@ footer{color:var(--faint);font-size:13px}
 <p class="sub" id="lede">Spellsword chest items ranked by how much each adds to final-build DPS over the average of the items offered beside it, measured by search on 40,000 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
-    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button>
+    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button>
   </div>
   <div class="seg" id="dispSeg" role="group" aria-label="Display">
     <button data-disp="board" aria-pressed="true">Board</button><button data-disp="table" aria-pressed="false">Table</button>
@@ -263,6 +263,9 @@ const CLS = {
   dancer: {
     name: 'Dancer', file: 'tiers-dancer.json',
     src: 'Data: seeds/tier-list.js over the Dancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Dancer v2 policy was trained on).' },
+  assassin: {
+    name: 'Assassin', file: 'tiers-assassin.json',
+    src: 'Data: seeds/tier-list.js over the Assassin v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 68a15e1, post-Knife Juggle Secondary CD fixes, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Assassin v2 policy was trained on).' },
 };
 
 const parseBuild = s => {
