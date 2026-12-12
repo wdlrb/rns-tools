@@ -40,7 +40,6 @@ header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -
 .rd-m{display:flex;flex-direction:column;gap:1px}
 .rd-m span{font-size:12px;color:var(--faint)}
 .rd-m b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rd-gain{font-size:13px;color:var(--pos);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rd-all{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .rd-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:border-color .12s ease,background .12s ease,color .12s ease}
 .rd-pill:hover{border-color:var(--lilac);color:var(--ink)}
@@ -266,43 +265,43 @@ const $ = id => document.getElementById(id);
 const CLS = {
   spellsword: {
     name: 'Spellsword', file: 'tiers.json', col: 'var(--sapphire)',
-    audit: { mean: 2093.3, median: 1886.0, p10: 1443.9, greedy: 1715.5, rand: 882.1 },
+    audit: { mean: 2093.3, median: 1886.0, p10: 1443.9, p90: 2783.7, rand: 882.1 },
     src: 'Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).' },
   ancient: {
     name: 'Ancient', file: 'tiers-ancient.json', col: 'var(--opal)',
-    audit: { mean: 2394.6, median: 2221.4, p10: 1489.6, greedy: 1905.1, rand: 812.2 },
+    audit: { mean: 2394.6, median: 2221.4, p10: 1489.6, p90: 3453.7, rand: 812.2 },
     src: 'Data: seeds/tier-list.js over the Ancient v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 4a3fcb8, post-Tranquility 3 s, Hexed Blindfold fix and codebase audit — the labels the promoted Ancient v2 policy was trained on).' },
   defender: {
     name: 'Defender', file: 'tiers-defender.json', col: 'var(--garnet)',
-    audit: { mean: 2403.5, median: 2127.2, p10: 1456.1, greedy: 1896.5, rand: 837.1 },
+    audit: { mean: 2403.5, median: 2127.2, p10: 1456.1, p90: 3669.5, rand: 837.1 },
     src: 'Data: seeds/tier-list.js over the Defender v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-loot-rotation fixes, and post-Phalanx single-invuln fix 4fefe6e, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Defender v2 policy was trained on).' },
   druid: {
     name: 'Druid', file: 'tiers-druid.json', col: 'var(--emerald)',
-    audit: { mean: 2159.3, median: 1957.1, p10: 1446.9, greedy: 1844.3, rand: 831.1 },
+    audit: { mean: 2159.3, median: 1957.1, p10: 1446.9, p90: 3096.1, rand: 831.1 },
     src: 'Data: seeds/tier-list.js over the Druid v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-charge-stacking and sFb/sTrig loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Druid v2 policy was trained on).' },
   pyromancer: {
     name: 'Pyromancer', file: 'tiers-pyromancer.json', col: 'var(--ruby)',
-    audit: { mean: 2105.4, median: 1974.3, p10: 1477.2, greedy: 1796.4, rand: 790.0 },
+    audit: { mean: 2105.4, median: 1974.3, p10: 1477.2, p90: 2854.1, rand: 790.0 },
     src: 'Data: seeds/tier-list.js over the Pyromancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Pyromancer v2 policy was trained on).' },
   shadow: {
     name: 'Shadow', file: 'tiers-shadow.json', col: 'var(--opal)',
-    audit: { mean: 1949.0, median: 1867.9, p10: 1455.1, greedy: 1701.6, rand: 849.3 },
+    audit: { mean: 1949.0, median: 1867.9, p10: 1455.1, p90: 2512.2, rand: 849.3 },
     src: 'Data: seeds/tier-list.js over the Shadow v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Shadow v2 policy was trained on).' },
   dancer: {
     name: 'Dancer', file: 'tiers-dancer.json', col: 'var(--garnet)',
-    audit: { mean: 1905.0, median: 1784.1, p10: 1286.2, greedy: 1629.3, rand: 714.3 },
+    audit: { mean: 1905.0, median: 1784.1, p10: 1286.2, p90: 2619.5, rand: 714.3 },
     src: 'Data: seeds/tier-list.js over the Dancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Dancer v2 policy was trained on).' },
   assassin: {
     name: 'Assassin', file: 'tiers-assassin.json', col: 'var(--ruby)',
-    audit: { mean: 2112.9, median: 1881.1, p10: 1428.9, greedy: 1726.3, rand: 799.7 },
+    audit: { mean: 2112.9, median: 1881.1, p10: 1428.9, p90: 3026.6, rand: 799.7 },
     src: 'Data: seeds/tier-list.js over the Assassin v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 68a15e1, post-Knife Juggle Secondary CD fixes, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Assassin v2 policy was trained on).' },
   grenadier: {
     name: 'Grenadier', file: 'tiers-grenadier.json', col: 'var(--garnet)',
-    audit: { mean: 2390.0, median: 2237.9, p10: 1660.7, greedy: 2006.7, rand: 939.1 },
+    audit: { mean: 2390.0, median: 2237.9, p10: 1660.7, p90: 3307.9, rand: 939.1 },
     src: 'Data: seeds/tier-list.js over the Grenadier v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3233a67, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Grenadier v2 policy was trained on).' },
   bruiser: {
     name: 'Bruiser', file: 'tiers-bruiser.json', col: 'var(--ruby)',
-    audit: { mean: 1912.5, median: 1799.5, p10: 1386.6, greedy: 1677.5, rand: 766.3 },
+    audit: { mean: 1912.5, median: 1799.5, p10: 1386.6, p90: 2515.1, rand: 766.3 },
     src: 'Data: seeds/tier-list.js over the Bruiser v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3286480, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Bruiser v2 policy was trained on).' },
 };
 
@@ -666,7 +665,6 @@ function renderRunDps() {
   const c = CLS[cls], a = c.audit;
   if (!a) return;
   const rank = DPS_ORDER.indexOf(cls) + 1;
-  const gain = a.mean - a.greedy;
   const pills = DPS_ORDER.map(k => {
     const ck = CLS[k];
     return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
@@ -676,12 +674,12 @@ function renderRunDps() {
     '<div class="rd-top">' +
       '<div class="rd-main">' +
         '<span class="rd-kicker">' + esc(c.name) + ' · Expected end-of-run DPS</span>' +
-        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + ' of ' + DPS_ORDER.length + '</span><span class="rd-gain">' + sg(gain, 0) + ' vs greedy</span></div>' +
+        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + ' of ' + DPS_ORDER.length + '</span></div>' +
       '</div>' +
       '<div class="rd-metrics">' +
-        '<div class="rd-m"><span>Median</span><b>' + fmtDps(a.median) + '</b></div>' +
         '<div class="rd-m"><span>10th pct (floor)</span><b>' + fmtDps(a.p10) + '</b></div>' +
-        '<div class="rd-m"><span>Greedy baseline</span><b>' + fmtDps(a.greedy) + '</b></div>' +
+        '<div class="rd-m"><span>Median</span><b>' + fmtDps(a.median) + '</b></div>' +
+        '<div class="rd-m"><span>90th pct (ceiling)</span><b>' + fmtDps(a.p90) + '</b></div>' +
         '<div class="rd-m"><span>Random picks</span><b>' + fmtDps(a.rand) + '</b></div>' +
       '</div>' +
     '</div>' +
