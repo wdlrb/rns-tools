@@ -26,6 +26,10 @@ jobs:
           cp index.html .nojekyll _site/
           cp tier-list/* _site/tier-list/
           cp loot/item-text.js loot/loot-ui.js loot/icons.png _site/loot/
+          if [ -d mods ]; then
+            mkdir -p _site/mods
+            cp -r mods/* _site/mods/
+          fi
           for dir in *-dps; do
             mkdir -p "_site/$dir"
             cp "$dir"/*.html "$dir"/*.js "_site/$dir/"

@@ -1,0 +1,96 @@
+name: Publish Mod Releases
+
+on:
+  push:
+    branches: [mod-release-staging]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-mods-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create or update GitHub Releases for staged mods
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node -e '
+          const crypto = require("node:crypto");
+          const fs = require("node:fs");
+          const { execFileSync } = require("node:child_process");
+
+          const manifest = JSON.parse(fs.readFileSync("staging/manifest.json", "utf8"));
+          const runGh = args => execFileSync("gh", args, { stdio: "inherit" });
+          const releaseExists = tag => {
+            try {
+              execFileSync("gh", ["release", "view", tag], { stdio: "ignore" });
+              return true;
+            } catch {
+              return false;
+            }
+          };
+
+          // Publish Beam Autoplay first and Run Advisor second so /releases/latest points to Run Advisor.
+          const ordered = [...manifest.mods].sort((a, b) =>
+            (a.slug === "run-advisor" ? 1 : 0) - (b.slug === "run-advisor" ? 1 : 0)
+          );
+
+          for (const mod of ordered) {
+            const zipPath = `staging/${mod.zipName}`;
+            if (!fs.existsSync(zipPath)) {
+              const parts = fs.readdirSync("staging")
+                .filter(f => f.startsWith(`${mod.zipName}.part.`))
+                .sort();
+              if (parts.length === 0) {
+                throw new Error(`Missing zip or split parts for ${mod.zipName}`);
+              }
+              const fd = fs.openSync(zipPath, "w");
+              for (const part of parts) {
+                fs.writeSync(fd, fs.readFileSync(`staging/${part}`));
+              }
+              fs.closeSync(fd);
+            }
+            const actualSha = crypto.createHash("sha256").update(fs.readFileSync(zipPath)).digest("hex");
+            if (actualSha !== mod.sha256) {
+              throw new Error(`SHA-256 mismatch for ${mod.zipName}: expected ${mod.sha256}, got ${actualSha}`);
+            }
+
+            const notesPath = `staging/${mod.slug}-notes.md`;
+            const sumSrc = `staging/${mod.slug}-SHA256SUMS.txt`;
+            const sumTmp = "staging/SHA256SUMS.txt";
+            fs.copyFileSync(sumSrc, sumTmp);
+            const title = `${mod.name} v${mod.version}`;
+
+            if (releaseExists(mod.tag)) {
+              console.log(`Updating existing release ${mod.tag}...`);
+              runGh(["release", "upload", mod.tag, zipPath, sumTmp, "--clobber"]);
+              runGh(["release", "edit", mod.tag, "--title", title, "--notes-file", notesPath]);
+            } else {
+              console.log(`Creating release ${mod.tag}...`);
+              const createArgs = [
+                "release", "create", mod.tag,
+                zipPath, sumTmp,
+                "--target", "main",
+                "--title", title,
+                "--notes-file", notesPath,
+              ];
+              if (mod.slug === "run-advisor") createArgs.push("--latest");
+              runGh(createArgs);
+            }
+          }
+          '
+
+      - name: Delete temporary staging branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/mod-release-staging" || true
