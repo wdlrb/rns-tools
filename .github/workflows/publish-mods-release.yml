@@ -96,15 +96,15 @@ jobs:
             }
           }
 
-          // Prune releases for mods no longer listed in the public manifest (preserves all versions of listed mods).
+          // Keep only the current release for each mod in the public manifest and prune older/unlisted releases.
           if (manifest.mods.length > 0) {
-            const activePrefixes = manifest.mods.map(m => `${m.slug}-v`);
+            const activeTags = new Set(manifest.mods.map(m => m.tag));
             const existing = JSON.parse(
               execFileSync("gh", ["release", "list", "--limit", "200", "--json", "tagName"], { encoding: "utf8" })
             );
             for (const rel of existing) {
-              if (!activePrefixes.some(p => rel.tagName.startsWith(p))) {
-                console.log(`Pruning unlisted release ${rel.tagName}...`);
+              if (!activeTags.has(rel.tagName)) {
+                console.log(`Pruning old/unlisted release ${rel.tagName}...`);
                 runGh(["release", "delete", rel.tagName, "--cleanup-tag", "--yes"]);
               }
             }
