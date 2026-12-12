@@ -689,7 +689,7 @@ lootUI = RNS_LOOT_UI.mount({
     'Emerald Dimi Fire\'s +20% adds up with loot\'s % bonuses and reaches loot hits and debuffs; Abyssal Flame\'s +20% is a buff, and its −2 s reaches loot cooldowns that start during it.',
     'Garnet Lat Fire\'s +3 s and Opal Lat Fire\'s −1 s reach loot cooldowns; Garnet Dimi Fire\'s 10 luck counts for loot chances.',
     'Emerald Dimi Fire fires 2 frames after every Lat Fire even if loot gives it a cooldown, so "when you use your Primary" loot triggers on each Lat Fire.',
-    'Loot that resets your Special resets Flare Kick (not Emerald). Nova Crown\'s Charge comes only with its reset (Flare Kick on cooldown with more than 0.6 s left); Necronomicon\'s Charge and Nightingale Gown\'s Omegacharge come regardless, Emerald included.'
+    'Loot that resets your Special resets Flare Kick (not Emerald, which also skips Oni Staff\'s lock; cooldown cuts still shorten it). Nova Crown\'s Charge comes only with its reset (Flare Kick on cooldown with more than 0.6 s left); Necronomicon\'s Charge and Nightingale Gown\'s Omegacharge come regardless, Emerald included.'
   ]
 });
 const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));

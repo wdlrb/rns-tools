@@ -161,9 +161,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ul class="rules mute">
       <li>Twirling Rose gives Falling Petal 2 Charges (at most 2), and Falling Petal gives Twirling Rose 2. Opal and Emerald Twirling Rose and Emerald Falling Petal give 4 (at most 4); Opal Twirling Rose also Supercharges Lily Blossom (one at most). Each use spends one.</li>
       <li>Every Twirling Rose and every pressed Falling Petal rolls Lily Blossom's chance (30%, Garnet 50%) after it is used. Emerald Falling Petal fires by itself and doesn't roll. Sapphire Lily Blossom starts with no uses and holds up to 5; each successful roll adds 1 to 3.</li>
-      <li>Opal Falling Petal resets Lily Blossom whenever it is used with a Charge; Garnet Falling Petal, used with a Charge, has a 40% chance to reset Golden Grace (not Ruby's or Garnet's, which can't be reset).</li>
+      <li>Opal Falling Petal resets Lily Blossom whenever it is used with a Charge; Garnet Falling Petal, used with a Charge, has a 40% chance to reset Golden Grace (not Ruby's or Garnet's, which can't be reset, though cooldown cuts still shorten them).</li>
       <li>Emerald Twirling Rose can only follow Lily Blossom: any other use, the automatic Emerald Falling Petal included, crosses it out until the next Lily Blossom, and it starts the fight crossed out.</li>
-      <li>Ruby Lily Blossom's Burn stores the hit's damage and bursts for it 3 s after it lands; a new one can't land while one is still on.</li>
+      <li>Ruby Lily Blossom's Burn stores the hit's damage and bursts for it 3 s after it lands (firing debuff-expiry loot like Painter's Beret and Artist Smock); a new one can't land while one is still on.</li>
     </ul>
   </details>
   <details class="more"><summary>How the rotation is chosen</summary>
@@ -185,8 +185,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Garnet Twirling Rose's chance rolls once per use: one hit of 60 to all enemies, never charged.</li>
       <li>Sapphire Falling Petal's two more hits come 0.75 and 1 s after the use; Ruby Falling Petal's hits per buff 0.6 s after it. Both take their strength and buffs at the use and are never charged.</li>
       <li>Ruby Falling Petal counts each buff kind on you (Warcry, Haste 2, Vanish, Rabbitluck and loot's), and each stack of a stacking one.</li>
-      <li>Vanish ends after the use that attacks, so that use's own delayed hits keep it; Golden Grace doesn't end it.</li>
-      <li>Opal Lily Blossom's −4 s applies to every ability and loot cooldown (Lily Blossom's 8 s becomes 4 s, Golden Grace's 15 s becomes 11 s) and turns off every % chance, gems' and loot's.</li>
+      <li>Vanish ends after any Primary, Secondary or Special cast (including 0-damage Opal Twirling Rose), so that use's own delayed hits keep it; Golden Grace is not an attack and doesn't end it.</li>
+      <li>Opal Lily Blossom's −4 s applies to every ability and loot cooldown (including unresettable Ruby and Garnet Golden Grace: Lily Blossom's 8 s becomes 4 s, Golden Grace's 15 s becomes 11 s) and turns off every % chance, gems' and loot's.</li>
       <li>Sapphire Lily Blossom gains uses and Ruby resets, as the in-game text says; the executable agrees (an older reading of the game data had swapped them).</li>
       <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
@@ -674,7 +674,7 @@ lootUI = RNS_LOOT_UI.mount({
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [
-    'Golden Grace gives invulnerability and erases bullets on every use, and its buffs go to you too: Warcry, and Opal\'s Haste 2, Sapphire\'s Vanish or Garnet\'s Rabbitluck. Ruby and Garnet Golden Grace can\'t be reset.',
+    'Golden Grace gives invulnerability and erases bullets on every use, and its buffs go to you too: Warcry, and Opal\'s Haste 2, Sapphire\'s Vanish or Garnet\'s Rabbitluck. Ruby and Garnet Golden Grace can\'t be reset (and Mermaid Scalemail skips them), though cooldown cuts still shorten them.',
     'Twirling Rose and Falling Petal have no cooldown (Ruby Rose and Emerald Petal: 4 s): loot that adds one gives them one. Emerald Falling Petal fires by itself, so loot "when you use your Secondary" goes off with it.',
     'Opal Lily Blossom takes 4 s off every cooldown, loot\'s included, and turns off every % chance, loot\'s included. Emerald Golden Grace\'s +10% is on abilities only.',
     'Loot that charges your Special charges Lily Blossom (a stronger kind replaces what it holds); loot that resets it gives Sapphire Lily Blossom a use back.'

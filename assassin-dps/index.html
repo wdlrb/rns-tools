@@ -194,9 +194,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Shadowstep's Vanish and Ghost and Emerald Knife Juggle's Ghost start at once (game code), not 0.125 s later like debuffs.</li>
       <li>Ruby Assassinate's Burn burst is not Special damage (game code), so it doesn't set off Ruby Assassinate's own Burn.</li>
       <li>Opal Knife Juggle fires every time Assassinate (after it, so without its Vanish) or Shadowstep (with Vanish) is used, and when loot with a cooldown activates. It has no hidden cooldown and ignores its own use even when loot adds a Secondary cooldown (game code: <code>tcond_hb_not_self</code>).</li>
-      <li>Sapphire Knife Juggle counts every damage instance except its own knives (the clone, Burns and loot count). Every 10th gives it one throw; it holds one at most and throws it once its 1 s hidden cooldown and any loot-added Secondary cooldown are over.</li>
-      <li>One Charge or Supercharge per ability, spent by its next cast, except Emerald Swift Cut, which holds up to 3 Charges. Ruby Swift Cut gains Supercharge from every Shadowstep; Ruby Shadowstep Supercharges Assassinate.</li>
-      <li>Off-GCD abilities fit inside a GCD, 0.15 s from the last ability. Everything is ready at the pull except Emerald Knife Juggle's shield (5 s); Sapphire Knife Juggle can't throw in the first second.</li>
+      <li>Sapphire Knife Juggle counts every damage instance except its own knives (the clone, Burns and loot count). Every 10th gives it one throw; it holds one at most and throws it once its 1 s hidden cooldown and any loot-added Secondary cooldown are over. The throw counts as an attack (consuming Vanish and Blackstrike) and as a Secondary use for loot.</li>
+      <li>One Charge or Supercharge per ability, spent by its next cast, except Emerald Swift Cut, which holds up to 3 Charges. Ruby Swift Cut gains Supercharge from every Shadowstep; Ruby Shadowstep Supercharges Assassinate. Non-Opal Assassinate skips spending stock if loot reduces its cooldown to 0.</li>
+      <li>Off-GCD abilities fit inside a GCD, 0.15 s from the last ability. Everything is ready at the pull except Emerald Knife Juggle's shield (uses loot-modified Secondary cooldown, base 5 s, shortened by cooldown cuts, and grants invulnerability + Secondary use when triggered with "Ghost on hit"); Sapphire Knife Juggle can't throw in the first second.</li>
       <li>One target, always in range, no cast times, movement, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
@@ -621,8 +621,8 @@ lootUI = RNS_LOOT_UI.mount({
     'Shadowstep gives invulnerability and erases projectiles on every use.',
     'Opal Knife Juggle also fires when loot with a cooldown activates; Sapphire Knife Juggle counts loot hits and debuff ticks as damage dealt. Automatic Knife Juggles count as using your Secondary.',
     'Swift Cut\'s, Garnet Assassinate\'s and Garnet Shadowstep\'s resets count as "a % chance succeeded" only when they reset something.',
-    'Emerald Knife Juggle\'s +20 reaches loot and debuffs. Opal Assassinate stops loot % chances too. Sapphire Shadowstep can\'t be reset by loot.',
-    'Emerald Swift Cut gains Charge from loot buffs too (up to 3). Ruby Assassinate\'s Burn counts as a debuff for loot when it lands; it keeps the hit after Curse, and debuff % (Witch\'s Cloak) and flat debuff damage (Venom Hood) raise it. Vanish and Ghost raise loot hits.',
+    'Emerald Knife Juggle\'s +20 reaches loot and debuffs. Opal Assassinate stops loot % chances too. Sapphire Shadowstep can\'t be reset by loot (cooldown cuts still shorten it).',
+    'Emerald Swift Cut gains Charge from loot buffs too (up to 3). Ruby Assassinate\'s Burn counts as a debuff for loot when it lands and when it expires (Painter\'s Beret, Artist Smock); it keeps the hit after Curse, and debuff % (Witch\'s Cloak) and flat debuff damage (Venom Hood) raise it. Vanish and Ghost raise loot hits.',
     'Backstab multiplies Assassinate and the Bleed and Sap added to its hit. Items that need the enemy facing away still do nothing.',
     'Loot that Charges your Special Charges Assassinate; Omega makes the next one deal triple damage.'
   ]

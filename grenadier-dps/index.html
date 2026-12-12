@@ -144,17 +144,17 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <h2>Rules and assumptions</h2>
   <details class="more"><summary>How a hit is worked out</summary>
     <ol class="rules mute">
-      <li><b>Strength</b> = (listed damage + Sapphire Reload's +30 on Primary) × (1 + Emerald Reload's +40% Primary / Sapphire Take Cover's −30% Special / Ruby Take Cover's +100% Special + loot %) × (1 + buffs) × level (+1% per level above 1).</li>
+      <li><b>Strength</b> = (listed damage × (1 + Emerald Reload's +40% Primary / Sapphire Take Cover's −30% Special / Ruby Take Cover's +100% Special + loot %) + Sapphire Reload's +30 flat on Primary + loot flat) × (1 + buffs) × level (+1% per level above 1).</li>
       <li>× the charge the use spends (Mixed Bomb takes Charge ×1.5 and Omegacharge ×3 from loot), + active Bleed/Sap.</li>
       <li>× crit: 1 + chance × 0.75 (30% base + 1% per 2 luck, max 60%; off by default), then × (1 + 10% per active Curse).</li>
     </ol>
   </details>
   <details class="more"><summary>Magazine, bombs, and gem interactions</summary>
     <ul class="rules mute">
-      <li><b>Pistolshot &amp; Reload:</b> Pistolshot starts with a full magazine (<code>stockOnly</code>). Reload immediately refills it to maximum capacity (1.5 s GCD, no damage, does not break Vanish/Counter/Wavestrike). Loot resets on Primary also refill the magazine.</li>
+      <li><b>Pistolshot &amp; Reload:</b> Pistolshot starts with a full magazine (<code>stockOnly</code>). Reload immediately refills it to maximum capacity (1.5 s GCD, no damage, still counts as an attack so it consumes Vanish/Counter/Blackstrike/Wavestrike). Loot resets on Primary also refill the magazine.</li>
       <li><b>Take Cover GCD reset:</b> oGCD, 12 s cooldown (700 ms hidden cooldown), grants invulnerability, erases bullets, and sets GCD to 0.1 s (<code>tpat_player_run_gcd, 100</code>), cutting Reload's 1.5 s GCD (or any long GCD) down to the 0.15 s manual lock.</li>
       <li><b>Opal Reload &amp; Opal Take Cover:</b> draw from the game's 5-debuff random pool (Curse +10%, Bleed 20, Spark 30/s, Poison 50/s, Ghostflame 325×2; 5 s duration, landing 125 ms after each hit). Opal Reload picks two debuffs at fight start (palette 2 from all 5; palette 3 from the 4 damage debuffs, never Curse); Opal Take Cover rolls a fresh debuff (palette 1, all 5) on every Mixed Bomb hit.</li>
-      <li><b>Sapphire / Ruby / Garnet / Emerald Reload:</b> Sapphire fixes Primary GCD to 0.5 s at step 3 (overriding Haste, overridden by Metronome Boots/Quickdraw) and adds +30 base damage; Ruby adds +0.4 s GCD and +1 hit per shot; Garnet rolls 30% per Primary hit for 200 Secondary damage (125 ms delay); Emerald adds +40% Primary damage and +2 shots.</li>
+      <li><b>Sapphire / Ruby / Garnet / Emerald Reload:</b> Sapphire fixes Primary GCD to 0.5 s at step 3 (overriding Haste, overridden by Metronome Boots/Quickdraw) and adds +30 flat damage (<code>strCalc2</code>, after % bonuses); Ruby adds +0.4 s GCD and +1 hit per shot; Garnet rolls 30% per Primary hit for 200 Secondary damage (125 ms delay, counts as an attack); Emerald adds +40% Primary damage and +2 shots.</li>
       <li><b>Mixed Bomb &amp; Take Cover gems:</b> Ruby Mixed Bomb throws two bombs (both hit a single target and fire <code>charProc</code> twice: two shields, two Garnet buffs, or two Emerald butterflies). Emerald Mixed Bomb deals its hits over 6 s (<code>6 / hits</code> spacing). Sapphire Take Cover gives −30% Special damage and doubles hits. Ruby Take Cover gives +100% Special damage, +5 s Special cooldown, blocks Special resets, Oni Staff, and Mermaid Scalemail, and creates an invulnerability + erase shield on explosion. Garnet Take Cover grants a 7 s random Garnet buff (200 ms delay). Emerald Take Cover spawns a butterfly firing 5 shots of 80 Defensive damage (0.7 s first hit, 1.4 s spacing).</li>
     </ul>
   </details>

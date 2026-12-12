@@ -155,7 +155,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>× the charge the use spends: Charge × 1.5, Supercharge × 2, Omegacharge × 3.</li>
       <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%. Off by default.</li>
     </ol>
-    <p class="mute">"50(x3)" is three hits of 50. Opal Lat Holy hits for half of Novi Holy's listed strength (Base 190, Opal 340, Sapphire 110, Ruby 350, Garnet 215, Emerald 180). Sapphire Novi Holy hits once per use it has in stock. % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
+    <p class="mute">"50(x3)" is three hits of 50. Opal Lat Holy hits for half of Novi Holy's base strength (<code>strCalc6</code>, including Special loot %/flat/overrides; Base 190, Opal 340, Sapphire 110, Ruby 350, Garnet 215, Emerald 180 without loot). Sapphire Novi Holy hits once per use it has in stock. % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
   </details>
   <details class="more"><summary>How Novi Holy gets its uses</summary>
     <ul class="rules mute">
@@ -184,11 +184,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Charges: a slot holds up to 5 (game data). A stronger kind replaces the ones already held (a Supercharge on top of 2 Charges leaves 1 Supercharge), a weaker kind is lost, and each use spends one. Lat Holy can't be charged with Sapphire, Ruby or Emerald, so Spear Thrust's charges are lost.</li>
       <li>Opal Spear Thrust holds one Omegacharge at a time.</li>
       <li>Roll &amp; Phalanx counts as gaining invulnerability once, on the roll. The shield that goes up 0.5 s later keeps you invulnerable but is no second gain for your own loot (game code; allies in it do gain it). Opal's Haste 2 comes with the shield and lasts 8 s.</li>
-      <li>Emerald Roll &amp; Phalanx has 4 uses at the pull; a use from full starts its 40 s, which gives all 4 back. Loot can't reset it or change its cooldown.</li>
+      <li>Emerald Roll &amp; Phalanx has 4 uses at the pull; a use from full starts its 40 s, which gives all 4 back. Loot can't reset it or change its base 40 s cooldown (cooldown cuts still shorten its running timer).</li>
       <li>Emerald Lat Holy first fires 1 s into the fight (its hidden cooldown is held until the fight starts), then every 4 s.</li>
-      <li>Ruby Lat Holy starts with no uses: every 4 uses of other abilities give one, up to 2. Sapphire Novi Holy's strikes count.</li>
-      <li>Sapphire Lat Holy deals no damage and isn't an attack.</li>
-      <li>Sapphire Novi Holy also fires in the game when loot with a cooldown activates (cdLootProc). The calculator doesn't model that: uses gained from a loot reset fire with the next ability use instead, under a second later.</li>
+      <li>Ruby Lat Holy starts with no uses: every 4 uses of other abilities give one, up to 2 (Secondary resets also restore a use; Mermaid Scalemail zeroes stock if loot adds a Secondary cooldown). Sapphire Novi Holy's strikes count.</li>
+      <li>Sapphire Lat Holy deals no damage, but still counts as an attack (consuming attack-only buffs like Vanish and Blackstrike).</li>
+      <li>Sapphire Novi Holy also fires when loot with a cooldown activates (<code>cdLootProc</code>); its automatic casts do not count as manual attacks or trigger Repeat.</li>
       <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
@@ -676,7 +676,7 @@ lootUI = RNS_LOOT_UI.mount({
   notes: [
     'Roll & Phalanx is one gain of invulnerability for loot, on the roll (its shield is not a second one); Ruby Novi Holy is one too, the other Novi Holys none. Novi Holy erases projectiles on every use.',
     'Ruby Roll & Phalanx\'s +50% to Spear Thrust adds up with loot\'s % bonuses. Opal Lat Holy hits for half of Novi Holy\'s strength, loot\'s changes to it included.',
-    'Every Novi Holy, Sapphire\'s automatic strikes included, is a use of your Special for loot. Emerald Roll & Phalanx can\'t be reset, and loot doesn\'t change its cooldown.',
+    'Every Novi Holy, Sapphire\'s automatic strikes (including on cooldown-loot activations) included, is a use of your Special for loot. Emerald Roll & Phalanx can\'t be reset and loot doesn\'t change its base 40 s cooldown (cooldown cuts still shorten its running timer).',
     'Loot that resets or refunds your Special gives Novi Holy 2 uses at once, whenever one is missing (Opal: and stops its cooldown if that fills it); a cooldown from loot makes Novi Holy wait between uses. Charge makes the next Novi Holy x1.5, Omega x3 (not Sapphire, which can\'t be charged).'
   ]
 });

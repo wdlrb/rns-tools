@@ -54,12 +54,12 @@
     ['Paint', '70 when it wears off, then a random debuff', '5 s']
   ];
   var RULES = [
-    'Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end. Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).',
-    'A debuff isn\'t refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit, and damage over time ticks on the fight\'s whole seconds (game code).',
+    'Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end; Redwhite Ribbon stacks multiplicatively (×1.5 per copy). Flash-Chr, Wavestrike and Tough Gauntlet apply to Primary, Secondary and Special (not Defensive). Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).',
+    'A debuff isn\'t refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit (Freeze and Deep Freeze trigger debuff-applied hooks on every stack), and damage over time ticks on the fight\'s whole seconds (game code). Crescentmoon Dagger triggers on Secondary hit; Diamond Shield also counts as gaining invulnerability; Holy Greatsword deals its hit before Smite lands.',
     'Random buffs: Usagi Kamen, Desert Earrings, Butterfly Hairpin, Aquamarine Bracelet and Shield of Smiles draw from the Status Effects list, each buff lasting the item\'s own time (5 s, Aquamarine Bracelet 10 s, Shield of Smiles 8 s).',
-    'Never hit: items that break on hits never break, standing-still items are always on.',
+    'Never hit: items that break on hits never break; standing-still items are active on the stationary dummy, while move-distance (rabbitleap) items do not trigger. Bloodflower Brooch is modeled at 75% backstab uptime (3 of every 4 ability uses).',
     'Carried into debuffs: every buff, as into hits (game code). Burn takes none: it copies its hit.',
-    'Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Repeat resets your Special after each use (game data). Staff of Sorrow: every 30 s. Memory set "set to N s" is literal. Book of Cheats and Red Tanzaku do nothing.',
+    'Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Cooldown cuts shorten running cooldowns even on unresettable slots (only resets, Mermaid Scalemail and Seashell Shield are blocked). Haunted, Obsidian, Timespace and Darkglass base-damage overrides require positive base damage. Repeat resets your Special after each use (game data). Staff of Sorrow: every 30 s. Memory set "set to N s" is literal. Book of Cheats and Red Tanzaku do nothing.',
     'Rainbow Cape\'s copy isn\'t modelled.',
     'Loot adds rotation options, tried for every build: an ability first when its "when you use" loot is ready; when loot puts the choice on cooldown, waiting for it or taking another. Loot that ends on your Defensive adds "never use the Defensive"; Dark Wings adds "never repeat an ability".'
   ];
@@ -77,7 +77,7 @@
     el.style.setProperty('--lootAccent', accent);
     el.innerHTML =
       '<h2>Loot</h2>' +
-      '<p class="mute">Your items count everywhere on the page: the result, the timeline and the ranking. Each one\'s share is the DPS lost without it. The target is a dummy, so items that need you to be hit, to move or to face its back do nothing.</p>' +
+      '<p class="mute">Your items count everywhere on the page: the result, the timeline and the ranking. Each one\'s share is the DPS lost without it. The target is a stationary dummy, so items that need you to be hit or to move do nothing; Bloodflower Brooch is modeled at 75% backstab uptime.</p>' +
       '<div class="loot"><div class="card"><h3 data-r="head">Your loot</h3><ul class="ilist" data-r="mine"></ul>' +
       '<p style="margin:12px 0 0"><button type="button" class="act" data-r="clear">Remove all loot</button></p>' +
       '<div class="lsettings"><div class="field"><label>Gold you carry<input data-r="gold" type="number" min="0" max="999" step="1"></label></div>' +

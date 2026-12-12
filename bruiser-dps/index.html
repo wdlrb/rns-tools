@@ -152,9 +152,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </details>
   <details class="more"><summary>Charges, Berserk, and gem interactions</summary>
     <ul class="rules mute">
-      <li><b>Flame Hook charges:</b> Holds up to 4 charges (Supercharge ×2 replaces Charge ×1.5; weaker charges do nothing). Opal Flame Hook resets the active GCD to 0.5 s when cast while charged if the current GCD exceeds 0.5 s. Garnet Flame Hook rolls 30% when charged to reset Fury. Emerald Flame Hook (<code>flags=8</code>) cannot be charged and suppresses Quick Jab's charge proc.</li>
+      <li><b>Flame Hook charges:</b> Holds up to 4 charges (Supercharge ×2 replaces Charge ×1.5; weaker charges do nothing). Opal Flame Hook resets the active GCD to 0.5 s when cast while charged if the current GCD exceeds 0.5 s (running before Shinsoku Katana). Garnet Flame Hook rolls 30% when charged to reset Fury. Emerald Flame Hook (<code>flags=8</code>) cannot be charged and suppresses Quick Jab's charge proc.</li>
       <li><b>Quick Jab:</b> Base/Opal/Sapphire roll 30% once per cast to Charge Flame Hook. Opal cuts all attack and loot cooldowns by 0.5 s (skipping Defensive Footwork: <code>weaponType != 4</code>). Ruby is a 4 s CD / 2.0 s GCD strike granting 5 s Berserk and 1 Charge. Garnet always Supercharges Flame Hook. Emerald is passive and fixes Primary and Special GCDs to 0.8 s at step 3 (<code>cdCalc4b</code>).</li>
-      <li><b>Fury &amp; Berserk / Abyssal Rage:</b> Berserk and Abyssal Rage set every GCD to 0.8 s at step 4 (<code>cdCalc6</code>, after Haste and Emerald Quick Jab, overridden by Quickdraw's 0.5 s); Abyssal Rage also adds +20% damage. Redwhite Ribbon extends Berserk/Abyssal Rage duration by +50%, and gaining them fires <code>Hook::Buff</code>. Emerald Fury starts on a fixed 25 s cooldown and cannot be reset (blocks Garnet resets, Oni Staff, Mermaid Scalemail, and loot resets).</li>
+      <li><b>Fury &amp; Berserk / Abyssal Rage:</b> Berserk and Abyssal Rage set every GCD to 0.8 s at step 4 (<code>cdCalc6</code>, after Haste and Emerald Quick Jab, overridden by Quickdraw's 0.5 s); Abyssal Rage also adds +20% damage. Redwhite Ribbon extends Berserk/Abyssal Rage duration multiplicatively (×1.5 per copy), and gaining them fires <code>Hook::Buff</code>. Emerald Fury starts on a fixed 25 s cooldown and cannot be reset (blocks Garnet resets, Oni Staff, Mermaid Scalemail, and loot resets), though cooldown cuts (Opal Quick Jab, Caver's Cloak, Miner's Headlamp) still shorten its running timer.</li>
       <li><b>Footwork:</b> oGCD defensive dash; stock variants (Base, Opal, Garnet, Emerald) have an 800 ms hidden cooldown, while time variants (Sapphire 3 s fixed, Ruby 12 s) use the 700 ms default. Base/Opal/Ruby/Garnet grant invulnerability and erase projectiles; Sapphire and Emerald grant invulnerability without erasing.</li>
     </ul>
   </details>
@@ -633,8 +633,8 @@ lootUI = RNS_LOOT_UI.mount({
   notes: [
     'Base, Opal, Ruby, and Garnet Footwork grant invulnerability and erase bullets; Sapphire and Emerald Footwork grant invulnerability without erasing.',
     'Opal Quick Jab cuts all attack and loot cooldowns by 0.5 s (skipping Defensive Footwork).',
-    'Berserk and Abyssal Rage set every GCD to 0.8 s (after Haste and Emerald Quick Jab, overridden by Quickdraw), are extended +50% by Redwhite Ribbon, and fire on-buff hooks.',
-    'Emerald Fury starts on a fixed 25 s cooldown and blocks resets, Oni Staff, and Mermaid Scalemail; Sapphire Footwork has a fixed 3 s cooldown.'
+    'Berserk and Abyssal Rage set every GCD to 0.8 s (after Haste and Emerald Quick Jab, overridden by Quickdraw), are extended multiplicatively (×1.5 per copy) by Redwhite Ribbon, and fire on-buff hooks.',
+    'Emerald Fury starts on a fixed 25 s cooldown and blocks resets, Oni Staff, and Mermaid Scalemail (cooldown cuts like Opal Quick Jab, Caver\'s Cloak, and Miner\'s Headlamp still shorten its running timer); Sapphire Footwork has a fixed 3 s cooldown.'
   ]
 });
 const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));

@@ -133,7 +133,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="band" style="background:var(--bg2)"><div class="wrap">
   <h2>Loot</h2>
-  <p class="mute">Your items count everywhere on the page. Each one's share is the DPS lost without it. The target is a dummy, so items that need you to be hit, to move or to face its back do nothing.</p>
+  <p class="mute">Your items count everywhere on the page. Each one's share is the DPS lost without it. The target is a stationary dummy, so items that need you to be hit or to move do nothing; Bloodflower Brooch is modeled at 75% backstab uptime.</p>
   <div class="loot">
     <div class="card">
       <h3 id="minehead">Your loot</h3>
@@ -165,14 +165,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       </div>
       <div>
         <ul class="rules mute">
-          <li>Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end. Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).</li>
-          <li>A debuff isn't refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit, and damage over time ticks on the fight's whole seconds (game code).</li>
+          <li>Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end; Redwhite Ribbon stacks multiplicatively (×1.5 per copy). Flash-Chr, Wavestrike and Tough Gauntlet apply to Primary, Secondary and Special (not Defensive). Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).</li>
+          <li>A debuff isn't refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit (Freeze and Deep Freeze trigger debuff-applied hooks on every stack), and damage over time ticks on the fight's whole seconds (game code). Crescentmoon Dagger triggers on Secondary hit; Diamond Shield also counts as gaining invulnerability; Holy Greatsword deals its hit before Smite lands.</li>
           <li>Random buffs: Garnet Novi Dark uses the Ancient page's pool; Usagi Kamen, Desert Earrings, Butterfly Hairpin, Aquamarine Bracelet and Shield of Smiles draw from the Status Effects list, each buff lasting the item's own time (5 s, Aquamarine Bracelet 10 s, Shield of Smiles 8 s).</li>
-          <li>Novi Dark gives invulnerability once per use and erases projectiles once per hit (twice with Darkspell).</li>
+          <li>Novi Dark gives invulnerability once per use and erases projectiles once per hit (twice with Darkspell). Artist Smock copies of Emerald Poisonhex also copy its DoT ticks (125 ms delay).</li>
           <li>Repeat resets Magicked Fleche after each use, like Heaven's Codex (game data).</li>
-          <li>Never hit: items that break on hits never break, standing-still items are always on.</li>
+          <li>Never hit: items that break on hits never break; standing-still items are active on the stationary dummy, while move-distance (rabbitleap) items do not trigger. Bloodflower Brooch is modeled at 75% backstab uptime (3 of every 4 ability uses).</li>
           <li>Carried into debuffs: every buff, as into hits (game code). Burn takes none: it copies its hit.</li>
-          <li>Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Staff of Sorrow: every 30 s. Memory set "set to N s" is literal, so Memory Greatsword and Staff of Sorrow never fire. Book of Cheats and Red Tanzaku do nothing.</li>
+          <li>Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Cooldown cuts shorten running cooldowns even on unresettable slots (only resets, Mermaid Scalemail and Seashell Shield are blocked). Haunted, Obsidian, Timespace and Darkglass base-damage overrides require positive base damage. Staff of Sorrow: every 30 s. Memory set "set to N s" is literal, so Memory Greatsword and Staff of Sorrow never fire. Book of Cheats and Red Tanzaku do nothing.</li>
           <li>Gold and spent loot come from the settings. Rainbow Cape's copy isn't modelled.</li>
           <li>Loot adds rotation options, tried for every build: Siphon Spell as the filler; an ability first when its "when you use" loot is ready, or while a timed bonus favours it; letting Magicked Fleche uses go to waste; and when loot puts the choice on cooldown, waiting for it or taking another. Loot that ends on Novi Dark adds "never use Novi Dark"; Dark Wings adds "never repeat an ability".</li>
         </ul>
@@ -216,7 +216,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <h2>Rules and assumptions</h2>
   <details class="more"><summary>How a hit is worked out</summary>
     <ol class="rules mute">
-      <li><b>Strength</b> = listed damage × (1 + buffs) × level (+1% per level above 1). Ruby Siphon Spell ×4 at 3 Darkspell or less; Ruby Magicked Fleche × your Darkspell.</li>
+      <li><b>Strength</b> = listed damage × (1 + buffs) × level (+1% per level above 1). Ruby Siphon Spell ×4 at 3 Darkspell or less and Ruby Magicked Fleche × your Darkspell multiply after base %, flat bonuses and overrides (game code).</li>
       <li>× 1.5 Charge (Magicked Fleche) or × 2 Supercharge (Siphon Spell).</li>
       <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%. Off by default.</li>
       <li>× (1 + Hex 10%, Superhex 20% or Poisonhex 10%) while it's on the target.</li>
@@ -239,7 +239,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Darkspell starts at 0, max 9.</li>
       <li>(xN) hits: 1, plus 1 per Darkspell the ability spends, as far as you have them (game code). Opal hits twice with 1 left. Emerald Sword Thrust spends none but still needs 1 for its second hit.</li>
       <li>Every ability spends 1 Darkspell unless its gem says otherwise, Novi Dark included. Emerald Sword Thrust and Ruby and Emerald Siphon Spell spend none.</li>
-      <li>Siphon Spell spends, then gains once per cast (1 → 5, 4 → 8): only its first hit gains, not its second or Sapphire's 4 extra hits (game code).</li>
+      <li>Siphon Spell spends, then gains once per cast (1 → 5, 4 → 8): only its first hit gains, not its second or Sapphire's 4 extra hits (game code). Sapphire Siphon Spell's 4 extra hits are snapshotted at cast and land 0.8, 0.925, 1.05 and 1.175 s later (hits due after the fight ends are lost).</li>
       <li>Siphon Spell's "3 or less" counts Darkspell before use; Ruby Sword Thrust's counts what's left, so it also Supercharges from 0.</li>
       <li>Emerald Siphon Spell hits once ("80", no x2), first about 1 s into the fight (game code: it waits out its 1 s hidden cooldown), then every 4 s.</li>
       <li>Supercharge holds 1, Charge holds 3 (shared with Garnet Magicked Fleche); one spent per cast.</li>
@@ -248,10 +248,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Ruby Magicked Fleche is one hit of 140 × Darkspell (0 with none); Charge applies.</li>
       <li>Every Novi Dark hit applies its Hex again, 125 ms after the hit (game code). A new one keeps the later end and the larger strength; they don't stack.</li>
       <li>Poisonhex: 40 a tick for 7 s, on the game's 1 s clock (whole seconds of the fight; game code); gets level and its +10%, no crit.</li>
-      <li>Opal Siphon Spell's extra hit (80, +5 Darkspell) comes 125 ms after each debuff lands, so twice after a Novi Dark that hits twice (game code), and gets it; it spends no Supercharge. Garnet Novi Dark never triggers it.</li>
+      <li>Opal Siphon Spell's extra hit (80, +5 Darkspell) snapshots on each debuff landing (using Secondary base/GCD/sure-crit and firing on-hit loot) and lands 125 ms later, so twice after a Novi Dark that hits twice (game code), and gets it; it spends no Supercharge. Garnet Novi Dark never triggers it.</li>
       <li>Garnet Novi Dark's buff: one of the Ancient page's 11, equally likely, for 8 s, after its hits. "Smite 4" and the like count as one stack.</li>
-      <li>Smite, Counter, Vanish, Blackstrike and Antihex raise all damage but Poisonhex. Flash-Chr and Wavestrike raise attacks only; Novi Dark and Opal Siphon Spell's extra hit aren't attacks, Emerald's automatic Siphon Spell is.</li>
-      <li>Novi Dark is ready and Magicked Fleche full at the pull. One target, every hit lands, no potions, allies or movement, no prolonged-fight crit growth.</li>
+      <li>Smite, Counter, Vanish, Blackstrike and Antihex raise all damage but Poisonhex. Flash-Chr and Wavestrike raise Primary, Secondary and Special (not Defensive Novi Dark); Novi Dark and Opal Siphon Spell's extra hit aren't attacks, Emerald's automatic Siphon Spell is.</li>
+      <li>Novi Dark is ready and Magicked Fleche full at the pull (Emerald Magicked Fleche starts on cooldown if loot gives it one). One target, every hit lands, no potions, allies or movement, no prolonged-fight crit growth.</li>
     </ul>
   </details>
   <details class="more"><summary>Garnet Novi Dark's buffs</summary>

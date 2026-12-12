@@ -154,9 +154,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li><b>Strength</b> = listed damage × (1 + buffs) × level (+1% per level above 1). Buffs add up: Shadowcry +15%, Abyssal Rage +20%, Warcry +20%, Super +30%, Blackstrike +200%, Flow-Str +70% to Anger, Flow-Dex +70% to Envy, and loot's.</li>
       <li>× the charge the use spends: Charge × 1.5, Supercharge × 2, Omegacharge × 3; + Sap's 20 on every hit while it lasts.</li>
       <li>× crit: 1 + chance × 0.75. Chance 30% + 1% per 2 luck, max 60%. Off by default.</li>
-      <li>× 1.2 while Shadowcurse (Opal Envy) is on the enemy.</li>
+      <li>× 1.2 while Shadowcurse (Opal Envy, lands 0.125 s after the cast) is on the enemy.</li>
     </ol>
-    <p class="mute">"100(x2)" is two hits of 100. Emerald Envy hits for 90 × (1 + 0.3 × the uses in a row before it, up to 9). % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
+    <p class="mute">"100(x2)" is two hits of 100. Emerald Envy multiplies its hit by (1 + 0.3 × the uses in a row before it, up to 9) after base %, flat bonuses and overrides (game code). % chances get +1 point per luck, up to double (System page). Random effects are averaged over many fights, shown with ± one standard error.</p>
   </details>
   <details class="more"><summary>Shackles</summary>
     <ul class="rules mute">
@@ -186,7 +186,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Charges (game code): a stronger kind replaces what a slot holds, the same kind adds up to the source's maximum, a weaker kind is lost; each use spends one. Ruby Anger's Omegacharge and Sapphire Envy's Charge hold one; Ruby Sadness's and Garnet Envy's Supercharges one.</li>
       <li>Ruby Panic deals no damage of its own: its 300 is the eruption that every gain of invulnerability sets off, its own use included (so a charge on Ruby Panic is spent unused). Every leaping Envy, Sapphire Envy's charged cast and loot's invulnerability set it off too, and give Ruby Anger its Omegacharge.</li>
       <li>Garnet Anger's extra hit rolls on every hit of your abilities (Ruby Panic's eruptions included), not on debuff ticks or loot hits.</li>
-      <li>Opal Anger resets every cooldown with 4 s or less left, loot's included; Emerald Panic can't be reset. Opal Sadness turns off every % chance, gems' and loot's, and starts the fight on its 15 s cooldown before loot's start-of-fight resets act.</li>
+      <li>Opal Anger resets every cooldown with 4 s or less left, loot's included; Emerald Panic can't be reset, though cooldown cuts (Caver's Cloak, Miner's Headlamp) still shorten its running timer. Opal Panic's Haste 2 and Opal Envy's Shadowcurse land 0.125 s after the cast (game code). Panic is not an attack (keeps Vanish and Blackstrike), whereas 0-damage Garnet Envy still counts as an attack. Garnet Envy's Supercharge and proc require Defensive to be resettable, and Ruby Sadness's proc requires Special to be resettable. Opal Sadness turns off every % chance, gems' and loot's, and starts the fight on its 15 s cooldown before loot's start-of-fight resets act.</li>
       <li>Envy leaps on 60% of uses (the target more than 3 rabbitleaps away; each use rolls it, and luck doesn't change it): then base, Opal, Ruby and Emerald Envy gain invulnerability before the attack, and Ruby Envy hits a second time. Sapphire Envy (ranged) gains it only when charged; Garnet Envy never.</li>
       <li>Dark Shield and Clarity from Emerald Sadness go to the other players only: alone they do nothing.</li>
       <li>One target, in reach of every attack (Envy leaps to it when it is far), no other movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
@@ -686,7 +686,7 @@ lootUI = RNS_LOOT_UI.mount({
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [
     'Panic gives invulnerability and erases bullets on every use; Sapphire Envy\'s charged cast gives invulnerability too, and Garnet Sadness erases bullets. Loot\'s invulnerability also sets off Ruby Panic\'s eruption and Ruby Anger\'s Omegacharge.',
-    'Anger and Envy have no cooldown: loot that adds one gives them one. Emerald Panic can\'t be reset. Opal Anger also resets loot cooldowns with 4 s or less left.',
+    'Anger and Envy have no cooldown: loot that adds one gives them one. Emerald Panic can\'t be reset (cooldown cuts still shorten its running timer). Opal Anger also resets loot cooldowns with 4 s or less left.',
     'Opal Sadness turns off every % chance, loot\'s included. Garnet Panic\'s +10 luck adds to loot\'s.',
     'Loot that charges your Special charges Sadness: Necronomicon up to 5 Charges, Nova Crown and Nightingale Gown one; a stronger kind replaces what Sadness holds.'
   ]
