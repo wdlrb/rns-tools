@@ -66,12 +66,17 @@ jobs:
           );
 
           for (const mod of ordered) {
+            const notesPath = `staging/${mod.slug}-notes.md`;
+            if (!fs.existsSync(notesPath)) {
+              console.log(`Skipping unchanged mod ${mod.slug} (${mod.tag}).`);
+              continue;
+            }
+
             const assets = [assembleAndVerify(mod.zipName, mod.sha256)];
             if (mod.nupkgName && mod.nupkgSha256) {
               assets.push(assembleAndVerify(mod.nupkgName, mod.nupkgSha256));
             }
 
-            const notesPath = `staging/${mod.slug}-notes.md`;
             const sumSrc = `staging/${mod.slug}-SHA256SUMS.txt`;
             const sumTmp = "staging/SHA256SUMS.txt";
             fs.copyFileSync(sumSrc, sumTmp);
