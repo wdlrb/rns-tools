@@ -384,6 +384,7 @@ function statLine(slot, g) {
       if (t.gain === 'dmg') parts.push('a use every <b>' + t.every + '</b> damage instances');
       if (t.gain === 'still') parts.push('a use every <b>' + sec(t.every) + '</b> standing still');
       if (t.gain === 'chance') parts.push('<b>' + t.uses + '</b> uses', '<b>' + pct(t.chance) + '</b> per ability use to gain one', '<b>' + sec(t.cd) + '</b> between uses');
+      if (t.buff === 'flutterstep') parts.push('Flutterstep for <b>' + sec(t.time) + '</b>');
       if (t.buff === 'haste2') parts.push('Haste for <b>' + sec(t.time) + '</b> (GCDs <b>× ' + E.CONST.HASTE + '</b>)');
       if (t.buff === 'vanish') parts.push('Vanish <b>+' + pct(E.CONST.VANISH) + '</b> for <b>' + sec(t.time) + '</b>, until an attack');
       if (t.buff === 'warcry') parts.push('Warcry <b>+' + pct(E.CONST.WARCRY) + '</b> for <b>' + sec(t.time) + '</b>');
@@ -433,7 +434,7 @@ function rotationText(g, r) {
     (p.waitShort ? ' when it is back within half a Dimi Life GCD.' : ' when it is back before that Dimi Life\'s GCD would end.'));
   if (P.echo) out.push('Sapphire Dimi Life also fires by itself 0.6 s after every ability use, its own included.');
   if (D.gain === 'never') out.push('Nature\'s Blessing never activates here: it only shields you when you would be hit.');
-  else if (!D.buff) out.push('Nature\'s Blessing whenever it is ready' + (D.dmgX ? (opt.far ? '; from this far its damage misses' : ', for ' + D.dmgX + ' × Dimi Life\'s damage (' + fmt(D.dmgX * P.dmg) + ')') : '') + '.');
+  else if (!D.buff || D.buff === 'flutterstep') out.push('Nature\'s Blessing whenever it is ready' + (D.dmgX ? (opt.far ? '; from this far its damage misses' : ', for ' + D.dmgX + ' × Dimi Life\'s damage (' + fmt(D.dmgX * P.dmg) + ')') : '') + '.');
   else if (D.buff === 'haste2') out.push('Nature\'s Blessing right before a GCD use, for Haste' + (tch.hKeep && p.hKeep ? ', but not while Haste is still on' : '') + '.');
   else {
     const b = D.buff === 'vanish' ? 'Vanish' : 'Warcry';
