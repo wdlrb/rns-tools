@@ -179,7 +179,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </div></footer>
 
 <div class="mini" id="mini" aria-hidden="true"></div>
-<script>['item-text.js', 'loot-ui.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
+<script>['item-text.js', 'loot-ui.js'].forEach(function (f) { document.write('<scr' + 'ipt src="' + (/\/classes\/[^/]+\/[^/]+-dps\//.test(location.pathname) ? '../../../loot/' : /-dps\//.test(location.pathname) ? '../loot/' : '') + f + '"></scr' + 'ipt>'); });</script>
 <script src="engine.js"></script>
 <script>
 {

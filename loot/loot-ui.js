@@ -102,7 +102,7 @@
     // Item icons: one sprite sheet (loot/icons.png, make-icon-atlas.py), cell i = the i-th item id in numeric order, 20 per row, 64 px.
     // The icon's border is its chest colour.
     var ORDER = Object.keys(IT).map(Number).sort(function (a, b) { return a - b; });
-    var SHEET = (/-dps\//.test(location.pathname) ? '../loot/' : '') + 'icons.png', COLS = 20, CELL = 40;
+    var SHEET = (/\/classes\/[^/]+\/[^/]+-dps\//.test(location.pathname) ? '../../../loot/' : /-dps\//.test(location.pathname) ? '../loot/' : '') + 'icons.png', COLS = 20, CELL = 40;
     var SHEET_W = COLS * CELL, SHEET_H = Math.ceil(ORDER.length / COLS) * CELL;
     function dot(id) {
       var ch = CHEST[IT[id][1]] || ['', '#888'], i = ORDER.indexOf(id);
