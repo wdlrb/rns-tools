@@ -60,7 +60,7 @@ jobs:
             return outPath;
           };
 
-          // Publish Beam Autoplay first and Run Advisor second so /releases/latest points to Run Advisor.
+          // Publish Run Advisor last so /releases/latest points to Run Advisor.
           const ordered = [...manifest.mods].sort((a, b) =>
             (a.slug === "run-advisor" ? 1 : 0) - (b.slug === "run-advisor" ? 1 : 0)
           );

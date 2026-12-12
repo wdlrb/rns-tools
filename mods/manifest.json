@@ -24,25 +24,6 @@
       "installDoc": "advisor/mod/package/INSTALL.md"
     },
     {
-      "slug": "beam-autoplay",
-      "modId": "RNSReloaded.BeamAutoplay",
-      "name": "Beam Autoplay",
-      "version": "0.1.23",
-      "tag": "beam-autoplay-v0.1.23",
-      "zipName": "RNSReloaded.BeamAutoplay-0.1.23.zip",
-      "sizeBytes": 5265131,
-      "sha256": "c5f84821c91293be3c47d179dbc28cd01e4ddcdda629a6a2c80ce226120a07bf",
-      "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.23/RNSReloaded.BeamAutoplay-0.1.23.zip",
-      "nupkgName": "RNSReloaded.BeamAutoplay.0.1.23.nupkg",
-      "nupkgSizeBytes": 5452734,
-      "nupkgSha256": "bf7bce859f002c24ab05b9281b6c0cbe62541b398892358ce9e0ea8eebd1e63f",
-      "nupkgDownloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.23/RNSReloaded.BeamAutoplay.0.1.23.nupkg",
-      "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/beam-autoplay-v0.1.23",
-      "summary": "Standalone real-time receding-horizon loot-aware beam search auto-rotation mod for all 14 modeled classes. Powered by a native Rust engine with manual Defensive toggle (F6), hold Left Control speed-safe dodge filter, Auto Stop for standing-still items, Auto Keep Moving for rabbitleap distance items, and live hotbar/lookahead HUD.",
-      "requirements": "Reloaded II + RNSReloaded (no Node.js needed)",
-      "installDoc": "autoplay/mod/package/INSTALL.md"
-    },
-    {
       "slug": "quick-pick",
       "modId": "RNSReloaded.QuickPick",
       "name": "Quick Pick",

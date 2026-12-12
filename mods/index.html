@@ -73,7 +73,7 @@ footer a{color:var(--mute)}
   <div class="wrap">
     <a class="back" href="../">&larr; Rabbit and Steel Tools</a>
     <h1>Reloaded II Mods</h1>
-    <p class="sub">Windows x64 Reloaded II mods for Rabbit &amp; Steel (Run Advisor, Beam Autoplay, Quick Pick, and Chat Emojis), built automatically and published via <a href="https://github.com/wdlrb/rns-tools/releases" target="_blank" rel="noopener">GitHub Releases</a> and NuGet V3 packages.</p>
+    <p class="sub">Windows x64 Reloaded II mods for Rabbit &amp; Steel (Run Advisor, Quick Pick, and Chat Emojis), built automatically and published via <a href="https://github.com/wdlrb/rns-tools/releases" target="_blank" rel="noopener">GitHub Releases</a> and NuGet V3 packages.</p>
   </div>
 </header>
 
@@ -95,22 +95,6 @@ footer a{color:var(--mute)}
             <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.12/RNSReloaded.RunAdvisor.0.14.12.nupkg">Download .nupkg</a>
             <a class="btn btn-sec" href="#run-advisor">Install &amp; controls</a>
             <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v0.14.12" target="_blank" rel="noopener">Release notes</a>
-          </div>
-        </div>
-        <div class="mod-card">
-          <div class="mod-top">
-            <h3 class="mod-title" style="margin:0;color:var(--ink)"><span class="dot" style="background:var(--sapphire)"></span>Beam Autoplay</h3>
-            <span class="badge">v0.1.23</span>
-          </div>
-          <p class="mod-desc">Standalone real-time receding-horizon loot-aware beam search auto-rotation mod for all 14 modeled classes. Powered by a native Rust engine with manual Defensive toggle (F6), hold Left Control speed-safe dodge filter, Auto Stop for standing-still items, Auto Keep Moving for rabbitleap distance items, and live hotbar/lookahead HUD.</p>
-          <div class="mod-meta">RNSReloaded.BeamAutoplay-0.1.23.zip · 5.0 MB · Reloaded II + RNSReloaded (no Node.js needed)</div>
-          <div class="sha">ZIP SHA-256: c5f84821c91293be3c47d179dbc28cd01e4ddcdda629a6a2c80ce226120a07bf</div>
-          <div class="sha">NUPKG SHA-256: bf7bce859f002c24ab05b9281b6c0cbe62541b398892358ce9e0ea8eebd1e63f</div>
-          <div class="mod-actions">
-            <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.23/RNSReloaded.BeamAutoplay-0.1.23.zip">Download .zip</a>
-            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.23/RNSReloaded.BeamAutoplay.0.1.23.nupkg">Download .nupkg</a>
-            <a class="btn btn-sec" href="#beam-autoplay">Install &amp; controls</a>
-            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/tag/beam-autoplay-v0.1.23" target="_blank" rel="noopener">Release notes</a>
           </div>
         </div>
         <div class="mod-card">
@@ -155,7 +139,7 @@ footer a{color:var(--mute)}
         <li>Open <strong>Reloaded II</strong> and click the <strong>Download Mods</strong> tab on the left sidebar.</li>
         <li>Click the <strong>⚙ gear icon</strong> (<em>Search Settings</em>) to the right of the search bar, then click <strong>⚙ NuGet</strong> → <strong>New</strong>.</li>
         <li>Set <strong>Name</strong> to <code>RNS Tools</code> (or any name) and <strong>URL</strong> to <code>https://api.nuget.org/v3/index.json</code>, then close the window.</li>
-        <li>Make sure the <strong>Source</strong> dropdown (top-left) is set to <strong>NuGet</strong> (or <strong>All</strong>), search for <strong>Run Advisor</strong> (<code>RNSReloaded.RunAdvisor</code>), <strong>Beam Autoplay</strong> (<code>RNSReloaded.BeamAutoplay</code>), <strong>Quick Pick</strong> (<code>RNSReloaded.QuickPick</code>), <strong>Chat Emojis</strong> (<code>RNSReloaded.ChatEmojis</code>), and click <strong>Download</strong>.</li>
+        <li>Make sure the <strong>Source</strong> dropdown (top-left) is set to <strong>NuGet</strong> (or <strong>All</strong>), search for <strong>Run Advisor</strong> (<code>RNSReloaded.RunAdvisor</code>), <strong>Quick Pick</strong> (<code>RNSReloaded.QuickPick</code>), <strong>Chat Emojis</strong> (<code>RNSReloaded.ChatEmojis</code>), and click <strong>Download</strong>.</li>
       </ol>
       <p style="margin-bottom:0">Prefer manual install? Download a <code>.zip</code> above and drag and drop it directly onto the Reloaded II window.</p>
     </section>
@@ -187,30 +171,6 @@ footer a{color:var(--mute)}
 <p>The models were trained on four-player runs, so their strength at smaller party sizes has not been benchmarked. If the route or the party size doesn't match what the advisor expects, it stops tracking and says so: start a fresh run.</p>
 <h3>Run log</h3>
 <p>The mod keeps a log of your runs in the <code>logs</code> folder beside it: one file per run (<code>run-&lt;date&gt;-&lt;time&gt;.jsonl</code>) and one per day for the Training Dummy (<code>dummy-&lt;date&gt;.jsonl</code>), the newest 200 runs kept. They hold game state only: your class, seed, starting area, difficulty, outcome, the offers, the advice, what you took, and each fight's damage, the enemies in it, the hits you took (when, from which enemy and attack, and the HP left) and its rotation report. No names, Steam ids, file paths or machine names are recorded. To read them, open <code>model/advisor/mod/log-viewer.html</code> in your browser and drop the <code>logs</code> folder on it (it includes direct <code>rns-seedy</code> links for each run's seed, DPS progression charts, expandable stop comparisons, rotation habits, and damage breakdowns), or run <code>node model/advisor/mod/read-logs.js logs</code> in the mod folder. To turn the log off, set <code>&quot;runLog&quot;: false</code> in <code>settings.json</code> beside the mod (or create that file with <code>{&quot;runLog&quot;: false}</code>) and restart the game.</p>
-    </section>
-    <section class="guide-card" id="beam-autoplay">
-      <div class="mod-top" style="margin-bottom:10px">
-        <h2 style="margin:0">Beam Autoplay <span class="badge" style="vertical-align:middle">v0.1.23</span></h2>
-        <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.23/RNSReloaded.BeamAutoplay-0.1.23.zip">Download RNSReloaded.BeamAutoplay-0.1.23.zip</a>
-      </div>
-<p>Plays your ability rotation in real time using a receding-horizon, loot-aware beam search across all <strong>14 modeled classes</strong> (<strong>Spellsword</strong>, <strong>Ancient</strong>, <strong>Defender</strong>, <strong>Assassin</strong>, <strong>Dancer</strong>, <strong>Druid</strong>, <strong>Pyromancer</strong>, <strong>Shadow</strong>, <strong>Grenadier</strong>, <strong>Bruiser</strong>, <strong>Hammermaid</strong>, <strong>Heavyblade</strong>, <strong>Sniper</strong>, and <strong>Wizard</strong>). You still control movement and dodging manually; the mod handles ability casting (<code>P</code>, <code>S</code>, <code>Sp</code>, and optionally <code>D</code>) natively through the game's hotbar queue.</p>
-<h3>Install</h3>
-<ol>
-  <li>Install <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a>.</li>
-  <li>Drag and drop <code>RNSReloaded.BeamAutoplay-*.zip</code> onto the Reloaded II window (or extract the <code>RNSReloaded.BeamAutoplay</code> folder into Reloaded II's <code>Mods</code> directory so <code>RNSReloaded.BeamAutoplay.dll</code>, <code>rns_autoplay.dll</code>, <code>ModConfig.json</code>, and <code>fonts/</code> are inside it).</li>
-  <li>Enable <strong>Beam Autoplay</strong> in Reloaded II and launch Rabbit &amp; Steel. No Node.js install is required — the native Rust beam engine (<code>rns_autoplay.dll</code>) is bundled directly with the mod.</li>
-</ol>
-<h3>Controls &amp; HUD</h3>
-<p>All toggles persist in <code>settings.json</code> beside the mod DLL and can be toggled either by clicking the top-left pills or pressing hotkeys:</p>
-<ul>
-  <li><strong><code>Left Control</code> (hold)</strong>: Speed-safe dodge mode — while held, Beam Autoplay skips any ability/item combo that causes a temporary movement speedup, slowdown, stop, or forced leap (while still casting normal <code>1.0x</code>-speed abilities, and respecting slowdown immunity from Midsummer Dress and Emerald/Sapphire immunity gems), and pauses Auto Stop / Keep Move until released.</li>
-  <li><strong><code>Auto Stop</code> pill (<code>ON / OFF</code>)</strong>: Auto-detects equipped instant standing-still items (<strong>Shinobi Tabi</strong>, <strong>Iron Greaves</strong>, <strong>Floral Bow</strong>, <strong>Clay Rabbit</strong>, <strong>Watermage Pendant</strong>, <strong>Raindrop Earrings</strong>). When one is off cooldown while you are moving, briefly pauses movement (~600 ms, matching the game's <code>stillTickWaitTime</code>) until the exact frame it procs, then immediately resumes.</li>
-  <li><strong><code>Keep Move</code> pill (<code>ON / OFF</code>)</strong>: Auto-detects equipped rabbitleap distance items (<strong>Crane Katana</strong>, <strong>Falconfeather Dagger</strong>, <strong>Tornado Staff</strong>, <strong>Cloud Guard</strong>, <strong>Hermes Bow</strong>, <strong>Talon Charm</strong>, <strong>Beach Sandals</strong>). When you are standing still in combat, performs a tight anchor-locked vertical micro-wiggle in place to rack up distance without drifting, yielding immediately to manual movement, Focus, Left Control, or a ready standing-still item.</li>
-  <li><strong><code>F5</code> / Main card</strong>: Toggle Beam Autoplay <strong>ON / OFF</strong>.</li>
-  <li><strong><code>F6</code> / <code>Auto D: ON/OFF</code></strong>: Toggle whether Defensive (<code>D</code>) is auto-cast for DPS or left manual for dodging boss mechanics. When <strong>OFF</strong>, beam search plans the optimal <code>PRI</code>/<code>SEC</code>/<code>SPEC</code> rotation without assuming <code>DEF</code>, and still reacts immediately whenever you manually press <code>DEF</code>.</li>
-  <li><strong><code>F7</code> / <code>Combat Only</code> vs <code>Always Cast</code></strong>: By default (<code>Combat Only</code>), auto-casting runs during active boss rounds and Training Dummy sessions, and stays idle in menus, shops, chests, and hallways. Switch to <code>Always Cast</code> to test freely anywhere in the lobby.</li>
-  <li><strong><code>F8</code></strong>: Show or hide the HUD overlay (top-left status bar, 4-cast beam lookahead strip, and hotbar slot highlight). Leaves <code>F4</code> for Combat Vision and <code>F9</code>/<code>F11</code> free for Run Advisor.</li>
-</ul>
     </section>
     <section class="guide-card" id="quick-pick">
       <div class="mod-top" style="margin-bottom:10px">
@@ -251,7 +211,7 @@ footer a{color:var(--mute)}
 </ol>
 <h4>Toggle</h4>
 <ul>
-  <li><strong><code>F3</code></strong>: Toggle Quick Pick <strong>ON / OFF</strong> (persists in <code>settings.json</code>). Leaves <code>F4</code> for Combat Vision, <code>F5</code>–<code>F8</code> for Beam Autoplay, and <code>F9</code>/<code>F11</code> for Run Advisor.</li>
+  <li><strong><code>F3</code></strong>: Toggle Quick Pick <strong>ON / OFF</strong> (persists in <code>settings.json</code>). Leaves <code>F9</code>/<code>F11</code> free for Run Advisor.</li>
 </ul>
     </section>
     <section class="guide-card" id="chat-emojis">
