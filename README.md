@@ -1,6 +1,6 @@
 # Rabbit and Steel Tools
 
-Published web pages and Reloaded II mods for Rabbit and Steel: item & shop tier lists, single-target gem DPS calculators, and in-game mods.
+Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item & shop tier lists, single-target gem & loot DPS calculators, and in-game mods.
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
