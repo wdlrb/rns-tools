@@ -155,7 +155,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li><b>Arrowshot:</b> Base, Sapphire, and Ruby have a 4 s cooldown that resets on hit (training dummy hits always land). Opal deals 270 damage and restores a Barrage use (2 with Sapphire Barrage) on hit instead of resetting Arrowshot. Sapphire reduces all GCDs by 0.2 s at step 1 (before Haste and fixed-GCD items). Ruby inflicts 3 s Burn (refresh type 1: ignored while active). Garnet has 0 s cooldown and grants a 7 s random Garnet buff (200 ms delay) when fired charged. Emerald deals 700 damage (2 s GCD, 8 s cooldown) and starts battles on cooldown.</li>
       <li><b>Rabbitsnare:</b> Snare (5 s) and Emerald Tri-Snare (8 s) land 125 ms after cast and use refresh type 1 (reapplying while active is ignored). On expiry, Snare deals its burst and resets Barrage (restoring <code>stockIncrease</code> uses); Tri-Snare deals its burst, refills Barrage to full stock, and Charges Barrage for its full stock. Artist Smock copies of Snare / Tri-Snare also trigger these expiry effects. Opal adds +100% debuff damage. Sapphire raises Snare to 250 and triggers 2 extra Secondary hits (125 ms delay, counting as attacks, firing on-hit loot, and using any live Secondary Charge) whenever Sniper applies any debuff. Ruby removes Snare, deals 350 damage, starts crossed out, and opens after any non-Secondary ability (including Careful Aim). Garnet deals 0 damage (still counts as an attack, so it consumes pre-existing Vanish/Blackstrike and Secondary Charge, while on-use Secondary loot like Firststrike Bracelet grants its buff afterward), restores 1 Barrage use, Supercharges Barrage (max 3), and has a 50% base chance to reset its own 5 s cooldown.</li>
       <li><b>Barrage:</b> Multi-use stock ability (<code>stockGcd</code>). Opal cuts all other running cooldowns (including loot timers) by 1 s per cast. Sapphire holds up to 5 uses and gains 2 per 8 s recharge or reset. Ruby fires 2 heavy arrows (280 × 2, 1.8 s GCD, 20 s recharge). Garnet rolls 10% per hit (3 rolls) to Omegacharge Arrowshot (max 3). Emerald consumes all available uses at once for 3 arrows per use (1.8 s GCD).</li>
-      <li><b>Careful Aim:</b> oGCD invulnerability (700 ms hidden cooldown; 1000 ms on Opal). Base Supercharges Arrowshot; Opal has 2 uses, gives passive +20% all damage, and no longer charges; Sapphire adds 3 s Vanish (+30% next attack, 125 ms delay); Ruby Omegacharges Arrowshot (15 s CD, max 3); Garnet Supercharges both Arrowshot and Rabbitsnare; Emerald adds Tranquility (+30% damage, 125 ms delay, permanent while standing still on a training dummy; 20 s CD).</li>
+      <li><b>Careful Aim:</b> oGCD invulnerability (700 ms hidden cooldown; 1000 ms on Opal). Base Supercharges Arrowshot; Opal has 2 uses, gives passive +20% all damage, and no longer charges; Sapphire adds 3 s Vanish (+30% next attack, 125 ms delay); Ruby Omegacharges Arrowshot (15 s CD, max 3); Garnet Supercharges both Arrowshot and Rabbitsnare; Emerald adds Tranquility (+30% damage for 3 s, 125 ms delay, matching the repo-wide 3 s Tranquility rule; 20 s CD).</li>
     </ul>
   </details>
   <details class="more"><summary>How the rotation is chosen</summary>
@@ -336,7 +336,7 @@ function statLine(slot, g) {
     if (t.pCharge >= 3) parts.push('Omegacharge Primary');
     else if (t.pCharge >= 2) parts.push(t.sCharge >= 2 ? 'Supercharge P &amp; S' : 'Supercharge Primary');
     if (t.vanish) parts.push('Vanish (<b>' + sec(t.vanish) + '</b>)');
-    if (t.stillness) parts.push('Tranquility (<b>+30%</b>)');
+    if (t.stillness) parts.push('Tranquility (<b>+30%, 3 s</b>)');
   }
   return parts.join(' · ');
 }
@@ -634,7 +634,7 @@ lootUI = RNS_LOOT_UI.mount({
   notes: [
     'Snare (5 s) and Tri-Snare (8 s) are enemy debuffs: Witch\'s Cloak, Venom Hood, Artist Smock, and Opal Rabbitsnare (+100%) all scale them, and Artist Smock copies also reset or refill Barrage on expiry.',
     'Sapphire Rabbitsnare fires 2 extra Secondary hits (125 ms delay) whenever Sniper applies any debuff, including loot debuffs and Ruby Arrowshot Burn.',
-    'Emerald Careful Aim grants Tranquility (+30% damage) permanently while standing still on a training dummy, scaling all hits and debuffs.',
+    'Emerald Careful Aim grants Tranquility (+30% damage for 3 s, matching Jade Staff and Clay Rabbit), scaling all hits and debuffs while active.',
     'Opal Barrage reduces all other running cooldowns — including loot cooldowns — by 1 s per cast.'
   ]
 });
