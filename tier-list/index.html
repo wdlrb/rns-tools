@@ -28,11 +28,31 @@ a{color:var(--lilac)}
 .wrap{max-width:1240px;margin:0 auto}
 header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -40%,#3b2462 0,transparent 70%)}
 .sub{color:var(--mute);max-width:72ch}
+.rundps{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:12px}
+.rd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.rd-main{display:flex;flex-direction:column;gap:2px}
+.rd-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700}
+.rd-val-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rd-val{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-weight:700;font-size:32px;line-height:1.05;color:var(--lilac);font-variant-numeric:tabular-nums}
+.rd-unit{font-size:14px;color:var(--mute);font-weight:500}
+.rd-rank{font-size:12px;font-weight:700;color:var(--ink);background:#33264d;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.rd-metrics{display:flex;flex-wrap:wrap;gap:10px 18px}
+.rd-m{display:flex;flex-direction:column;gap:1px}
+.rd-m span{font-size:12px;color:var(--faint)}
+.rd-m b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rd-gain{font-size:13px;color:var(--pos);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rd-all{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.rd-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:border-color .12s ease,background .12s ease,color .12s ease}
+.rd-pill:hover{border-color:var(--lilac);color:var(--ink)}
+.rd-pill[aria-current=true]{border-color:var(--lilac);background:#33264d;color:var(--ink)}
+.rd-pill i{width:8px;height:8px;border-radius:50%;flex:none}
+.rd-pill b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+.rd-note{font-size:12px;color:var(--faint);margin:0}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;padding:0 14px;min-height:40px;border-radius:9px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#33264d;color:var(--ink);box-shadow:inset 0 0 0 1px var(--lilac)}
-.seg button:focus-visible,.tile:focus-visible,input:focus-visible,.chip:focus-visible,.freset:focus-visible,select:focus-visible,.mv:focus-visible,.xc:focus-visible,.tb th button:focus-visible,.ftog:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+.seg button:focus-visible,.tile:focus-visible,input:focus-visible,.chip:focus-visible,.freset:focus-visible,select:focus-visible,.mv:focus-visible,.xc:focus-visible,.tb th button:focus-visible,.ftog:focus-visible,.rd-pill:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
 .gpick{display:none;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px 8px}
 .gpick.on{display:inline-flex;flex-wrap:wrap}
 .gpick i{width:12px;height:12px;border-radius:50%;flex:none}
@@ -150,8 +170,9 @@ footer{color:var(--faint);font-size:13px}
   .fdrawer{display:none;flex-basis:100%;flex-wrap:wrap;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
   .fdrawer.open{display:flex}
   .fdrawer .seg,.fdrawer .gpick{background:var(--bg)}
-  .mvrow{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
-  .mvrow::-webkit-scrollbar{display:none}
+  .mvrow,.rd-all{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .mvrow::-webkit-scrollbar,.rd-all::-webkit-scrollbar{display:none}
+  .rd-val{font-size:26px}
   .row{grid-template-columns:48px minmax(0,1fr)}
   .tl{font-size:22px}.tl small{font-size:10px}
   .tiles{gap:5px;padding:8px}
@@ -169,6 +190,7 @@ footer{color:var(--faint);font-size:13px}
 <header class="band"><div class="wrap">
 <h1 id="title">Spellsword tier list</h1>
 <p class="sub" id="lede">Spellsword chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured by search on 40,000 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
+<div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
     <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button>
@@ -243,34 +265,44 @@ const $ = id => document.getElementById(id);
 
 const CLS = {
   spellsword: {
-    name: 'Spellsword', file: 'tiers.json',
+    name: 'Spellsword', file: 'tiers.json', col: 'var(--sapphire)',
+    audit: { mean: 2093.3, median: 1886.0, p10: 1443.9, greedy: 1715.5, rand: 882.1 },
     src: 'Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).' },
   ancient: {
-    name: 'Ancient', file: 'tiers-ancient.json',
+    name: 'Ancient', file: 'tiers-ancient.json', col: 'var(--opal)',
+    audit: { mean: 2394.6, median: 2221.4, p10: 1489.6, greedy: 1905.1, rand: 812.2 },
     src: 'Data: seeds/tier-list.js over the Ancient v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 4a3fcb8, post-Tranquility 3 s, Hexed Blindfold fix and codebase audit — the labels the promoted Ancient v2 policy was trained on).' },
   defender: {
-    name: 'Defender', file: 'tiers-defender.json',
+    name: 'Defender', file: 'tiers-defender.json', col: 'var(--garnet)',
+    audit: { mean: 2403.5, median: 2127.2, p10: 1456.1, greedy: 1896.5, rand: 837.1 },
     src: 'Data: seeds/tier-list.js over the Defender v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-loot-rotation fixes, and post-Phalanx single-invuln fix 4fefe6e, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Defender v2 policy was trained on).' },
   druid: {
-    name: 'Druid', file: 'tiers-druid.json',
+    name: 'Druid', file: 'tiers-druid.json', col: 'var(--emerald)',
+    audit: { mean: 2159.3, median: 1957.1, p10: 1446.9, greedy: 1844.3, rand: 831.1 },
     src: 'Data: seeds/tier-list.js over the Druid v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-charge-stacking and sFb/sTrig loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Druid v2 policy was trained on).' },
   pyromancer: {
-    name: 'Pyromancer', file: 'tiers-pyromancer.json',
+    name: 'Pyromancer', file: 'tiers-pyromancer.json', col: 'var(--ruby)',
+    audit: { mean: 2105.4, median: 1974.3, p10: 1477.2, greedy: 1796.4, rand: 790.0 },
     src: 'Data: seeds/tier-list.js over the Pyromancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Pyromancer v2 policy was trained on).' },
   shadow: {
-    name: 'Shadow', file: 'tiers-shadow.json',
+    name: 'Shadow', file: 'tiers-shadow.json', col: 'var(--opal)',
+    audit: { mean: 1949.0, median: 1867.9, p10: 1455.1, greedy: 1701.6, rand: 849.3 },
     src: 'Data: seeds/tier-list.js over the Shadow v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Shadow v2 policy was trained on).' },
   dancer: {
-    name: 'Dancer', file: 'tiers-dancer.json',
+    name: 'Dancer', file: 'tiers-dancer.json', col: 'var(--garnet)',
+    audit: { mean: 1905.0, median: 1784.1, p10: 1286.2, greedy: 1629.3, rand: 714.3 },
     src: 'Data: seeds/tier-list.js over the Dancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Dancer v2 policy was trained on).' },
   assassin: {
-    name: 'Assassin', file: 'tiers-assassin.json',
+    name: 'Assassin', file: 'tiers-assassin.json', col: 'var(--ruby)',
+    audit: { mean: 2112.9, median: 1881.1, p10: 1428.9, greedy: 1726.3, rand: 799.7 },
     src: 'Data: seeds/tier-list.js over the Assassin v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 68a15e1, post-Knife Juggle Secondary CD fixes, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Assassin v2 policy was trained on).' },
   grenadier: {
-    name: 'Grenadier', file: 'tiers-grenadier.json',
+    name: 'Grenadier', file: 'tiers-grenadier.json', col: 'var(--garnet)',
+    audit: { mean: 2390.0, median: 2237.9, p10: 1660.7, greedy: 2006.7, rand: 939.1 },
     src: 'Data: seeds/tier-list.js over the Grenadier v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3233a67, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Grenadier v2 policy was trained on).' },
   bruiser: {
-    name: 'Bruiser', file: 'tiers-bruiser.json',
+    name: 'Bruiser', file: 'tiers-bruiser.json', col: 'var(--ruby)',
+    audit: { mean: 1912.5, median: 1799.5, p10: 1386.6, greedy: 1677.5, rand: 766.3 },
     src: 'Data: seeds/tier-list.js over the Bruiser v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3286480, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Bruiser v2 policy was trained on).' },
 };
 
@@ -623,7 +655,38 @@ function render() {
   const n = D.items.map(i => i.n);
   $('offers').textContent = n.length ? Math.min(...n) + ' to ' + Math.max(...n) : '0';
   if (!D.items.some(i => i.id === sel)) { sel = D.items.length ? D.items[0].id : null; mOpen = false; }
+  renderRunDps();
   board(); side(); shop();
+}
+
+const fmtDps = (x, d = 0) => Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const DPS_ORDER = Object.keys(CLS).sort((a, b) => CLS[b].audit.mean - CLS[a].audit.mean);
+
+function renderRunDps() {
+  const c = CLS[cls], a = c.audit;
+  if (!a) return;
+  const rank = DPS_ORDER.indexOf(cls) + 1;
+  const gain = a.mean - a.greedy;
+  const pills = DPS_ORDER.map(k => {
+    const ck = CLS[k];
+    return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
+      '<i style="background:' + ck.col + '"></i>' + esc(ck.name) + ' <b>' + fmtDps(ck.audit.mean) + '</b></button>';
+  }).join('');
+  $('runDps').innerHTML =
+    '<div class="rd-top">' +
+      '<div class="rd-main">' +
+        '<span class="rd-kicker">' + esc(c.name) + ' · Expected end-of-run DPS</span>' +
+        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + ' of ' + DPS_ORDER.length + '</span><span class="rd-gain">' + sg(gain, 0) + ' vs greedy</span></div>' +
+      '</div>' +
+      '<div class="rd-metrics">' +
+        '<div class="rd-m"><span>Median</span><b>' + fmtDps(a.median) + '</b></div>' +
+        '<div class="rd-m"><span>10th pct (floor)</span><b>' + fmtDps(a.p10) + '</b></div>' +
+        '<div class="rd-m"><span>Greedy baseline</span><b>' + fmtDps(a.greedy) + '</b></div>' +
+        '<div class="rd-m"><span>Random picks</span><b>' + fmtDps(a.rand) + '</b></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rd-all" role="group" aria-label="Expected end-of-run DPS by class">' + pills + '</div>' +
+    '<p class="rd-note">Mean final-fight DPS (120 s, 4P Hard, Random Kingdom, crits off, luck 0) across 2,000 reserved layouts with each class’s promoted v2 policy.</p>';
 }
 
 function setClass(k, keepSel = false) {
@@ -631,6 +694,7 @@ function setClass(k, keepSel = false) {
   if (k !== cls) { if (!keepSel) { sel = null; mOpen = false; } fPicked = false; }
   cls = k;
   for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
+  renderRunDps();
   if (V[k]) { render(); return; }
   $('board').innerHTML = '<p class="empty" style="padding:16px">Loading ' + esc(CLS[k].name) + ' tier data…</p>';
   loadClass(k).then(() => { if (cls === k) render(); }).catch(() => {
@@ -680,6 +744,7 @@ $('movers').addEventListener('click', e => {
   board(); side();
 });
 $('side').addEventListener('click', e => { handleCardClick(e); });
+$('runDps').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b && b.dataset.jump !== cls) setClass(b.dataset.jump); });
 $('ftog').addEventListener('click', () => {
   const open = $('fdrawer').classList.toggle('open');
   $('ftog').setAttribute('aria-expanded', String(open));
@@ -707,6 +772,7 @@ const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.js
 const loadClass = k => V[k] ? Promise.resolve(V[k]) : (loading[k] = loading[k] || get(CLS[k].file).then(d => (V[k] = d)).catch(err => { delete loading[k]; throw err; }));
 
 chips();
+renderRunDps();
 for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
 for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === mode);
 for (const b of document.querySelectorAll('[data-disp]')) b.setAttribute('aria-pressed', b.dataset.disp === disp);
