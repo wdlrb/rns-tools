@@ -202,11 +202,11 @@ const SHAPE = {
   garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
   emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12]
 };
-const GLYPH = {
-  P: '<path d="M5 17c2-5 5-9 11-10-1 4-2 6 2 7-4 2-7 4-13 3Z" fill="#ffd0dc" stroke="#161412" stroke-width="1.8" stroke-linejoin="round"/>',
-  S: '<path d="M4 9h14M6 15h14" stroke="#161412" stroke-width="4" stroke-linecap="round"/><path d="M4 9h14M6 15h14" stroke="#dff7c8" stroke-width="2" stroke-linecap="round"/>',
-  Sp: '<path d="M12 4l2.5 5 5.5 1-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1Z" fill="#cfe0ff" stroke="#161412" stroke-width="1.6" stroke-linejoin="round"/>',
-  D: '<path d="M5 16c3-1 5-4 7-8l5 3-3 5h5v3H5Z" fill="#ffe7a3" stroke="#161412" stroke-width="1.6" stroke-linejoin="round"/>'
+const GLYPH = { // slot marks in a 24 box
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>'
 };
 const DESC = {
   P: {
