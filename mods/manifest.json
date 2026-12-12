@@ -1,6 +1,6 @@
 {
-  "publishedAt": "2026-12-12T16:40:49.597Z",
-  "sourceCommit": "83f9413163ccd0d2eb6a218450544a9873eacf1e",
+  "publishedAt": "2026-12-12T16:47:54.426Z",
+  "sourceCommit": "0a697eda22527e9d240be8b266e0d81b0d01eaa7",
   "nugetSourceUrl": "https://api.nuget.org/v3/index.json",
   "nugetPublished": false,
   "mods": [
@@ -12,17 +12,17 @@
       "version": "0.14.12",
       "tag": "run-advisor-v0.14.12",
       "zipName": "RNSReloaded.RunAdvisor-0.14.12.zip",
-      "sizeBytes": 77877435,
-      "sha256": "63d7f9042eacb330a4a966417f41f45d7d3d22c9e477bef771b339abab1a04b5",
+      "sizeBytes": 77883355,
+      "sha256": "d882d7c989d31ac1afe6a591a7100d7158cc218b91c9a8e8b99478860fc3afd7",
       "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.12/RNSReloaded.RunAdvisor-0.14.12.zip",
       "nupkgName": "RNSReloaded.RunAdvisor.0.14.12.nupkg",
-      "nupkgSizeBytes": 79430582,
-      "nupkgSha256": "a5a738701127761df4061cfa9f67eccdc815f9fcfd626db3cd48c574b7e065e1",
+      "nupkgSizeBytes": 79433121,
+      "nupkgSha256": "c159c1dc03485dff21e4733c6ad62598a5de38c203820b87ac8c97c9150f2249",
       "nupkgDownloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.12/RNSReloaded.RunAdvisor.0.14.12.nupkg",
       "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v0.14.12",
       "summary": "In-game chest & shop advisor for 10 trained classes across Kingdom, Extra, and all random routes — showing tier-list-matched expected final-build DPS gain numbers, hover synergy & floor tooltips, a non-live beam-search Build Rotation Guide, and an end-of-run recap card with web log viewer & seed links. Also includes beam+crit Current & Projected DPS, Crit-EV post-fight reports, and co-op party scout across all 14 modeled classes (including Hammermaid, Heavyblade, Sniper, and Wizard). Bundles Windows x64 Node.js 22.",
       "requirements": "Reloaded II + RNSReloaded (Node.js 22 bundled)",
-      "installDoc": "advisor/mod/package/INSTALL.md"
+      "installDoc": "mods/advisor/mod/package/INSTALL.md"
     },
     {
       "slug": "quick-pick",
@@ -32,17 +32,17 @@
       "version": "0.1.5",
       "tag": "quick-pick-v0.1.5",
       "zipName": "RNSReloaded.QuickPick-0.1.5.zip",
-      "sizeBytes": 1150883,
-      "sha256": "d1cb46be47d88fd3bf3c0147fbb6e38e92857a9ba89295ae128f5d33e8fdebdd",
+      "sizeBytes": 1150850,
+      "sha256": "99abc94bfdef74ab3d5ccf8607592821113acead089ff0c8f5ea94f38eee468b",
       "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.5/RNSReloaded.QuickPick-0.1.5.zip",
       "nupkgName": "RNSReloaded.QuickPick.0.1.5.nupkg",
-      "nupkgSizeBytes": 1186945,
-      "nupkgSha256": "bc2f80f56eec18508c505810a75f3d1f0c17838df29d645468cb3efc89e3bc8a",
+      "nupkgSizeBytes": 1186896,
+      "nupkgSha256": "0de3d21aff934cc88c2dba748d9a4aa69d3e49d737444f9872bf01f1cde35ead",
       "nupkgDownloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.5/RNSReloaded.QuickPick.0.1.5.nupkg",
       "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/quick-pick-v0.1.5",
       "summary": "Keyboard quick-picking for chests (1-5, multiplayer multi-pick chat like 125 + auto-pick once teammates select), shops (1-4 gems, Shift+1-5 heal/level/potions, Shift+6 spend all leftover gold on Level Ups), Ctrl+key teammate-targeted chat recommendations, and an optional Run Advisor integration (Ctrl+6) that recommends every player their best chest items or shop gems with expected DPS gains in chat.",
       "requirements": "Reloaded II + RNSReloaded (optional: Run Advisor for Ctrl+6)",
-      "installDoc": "quickpick/mod/package/INSTALL.md"
+      "installDoc": "mods/quickpick/mod/package/INSTALL.md"
     },
     {
       "slug": "chat-emojis",
@@ -52,17 +52,17 @@
       "version": "0.1.3",
       "tag": "chat-emojis-v0.1.3",
       "zipName": "RNSReloaded.ChatEmojis-0.1.3.zip",
-      "sizeBytes": 130089,
-      "sha256": "d3b20b8a34cf8b07650a2f3dab347125fa41717592b27e116cbf0365ebcb22c0",
+      "sizeBytes": 130086,
+      "sha256": "cf3d8bb31b39848cf87c9271675202d1b110dd356f712ca160fd666293415f0c",
       "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/chat-emojis-v0.1.3/RNSReloaded.ChatEmojis-0.1.3.zip",
       "nupkgName": "RNSReloaded.ChatEmojis.0.1.3.nupkg",
-      "nupkgSizeBytes": 133535,
-      "nupkgSha256": "75c610242c0fb37791d2ca1ccad22c7b47850ebae14f5c077a93dba35e2a6863",
+      "nupkgSizeBytes": 133519,
+      "nupkgSha256": "60722b6bc469d28e5ca3e9275e6f0729903e15edf3a6d9b500c8e1ea89ad7d9a",
       "nupkgDownloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/chat-emojis-v0.1.3/RNSReloaded.ChatEmojis.0.1.3.nupkg",
       "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/chat-emojis-v0.1.3",
       "summary": "Renders Discord-style :emoji: shortcodes (static PNG and animated GIF, shipping with :tasshaplush: and :heavyplush: plus drop-in custom emoji packs) inline in Rabbit & Steel chat history and floating chat toasts, with emoji-aware line wrapping, live :emoji autocomplete popup, and local /emojis + /reloademojis commands. Works in vanilla online lobbies.",
       "requirements": "Reloaded II + RNSReloaded (no Node.js needed)",
-      "installDoc": "chatemojis/mod/package/INSTALL.md"
+      "installDoc": "mods/chatemojis/mod/package/INSTALL.md"
     }
   ]
 }
