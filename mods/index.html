@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reloaded II Mods — Rabbit and Steel Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+h3{font-size:19px;line-height:1.2;margin:18px 0 8px;color:var(--lilac)}
+p{margin:0 0 12px}
+a{color:var(--lilac)}
+code{background:#2a1f40;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.9em}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header.band{padding-bottom:18px;background:radial-gradient(1100px 280px at 85% -40%,#3b2462 0,transparent 70%)}
+.sub{color:var(--mute);max-width:72ch}
+.section{margin-top:32px}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.section-head h2{margin:0}
+.section-links{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.section-links a{color:var(--mute);text-decoration:none}
+.section-links a:hover{color:var(--lilac);text-decoration:underline}
+.hero-card{display:block;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#251b3a 0%,#1b1428 100%);border:1px solid var(--lilac);border-radius:16px;padding:20px 22px;transition:transform .12s ease,background .12s ease}
+.hero-card:hover{transform:translateY(-2px);background:linear-gradient(135deg,#2e2248 0%,#221a33 100%)}
+.hero-title{font-family:"Pixelify Sans",sans-serif;font-size:24px;font-weight:700;color:var(--lilac);margin-bottom:6px}
+.hero-desc{color:var(--mute);margin:0 0 12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;transition:border-color .12s ease,background .12s ease}
+.pill:hover{border-color:var(--lilac);background:#33264d}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .12s ease,transform .12s ease,background .12s ease}
+.card:hover{border-color:var(--lilac);background:var(--card);transform:translateY(-2px)}
+.card-name{font-family:"Pixelify Sans",sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-sub{color:var(--faint);font-size:14px}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.mod-card{display:flex;flex-direction:column;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.mod-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mod-title{font-family:"Pixelify Sans",sans-serif;font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0}
+.badge{font-size:13px;font-weight:700;color:var(--lilac);background:#2b2042;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.mod-desc{color:var(--mute);font-size:15px;margin:0;flex:1}
+.mod-meta{color:var(--faint);font-size:13px}
+.mod-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid var(--lilac);background:#2e2248;color:var(--ink);transition:background .12s ease,transform .12s ease}
+.btn:hover{background:#3d2d5e;transform:translateY(-1px)}
+.btn-sec{border-color:var(--line);background:transparent;color:var(--mute);font-weight:400}
+.btn-sec:hover{border-color:var(--lilac);color:var(--ink);background:#251b3a}
+.guide-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:18px}
+.guide-card ul,.guide-card ol{margin:0 0 12px;padding-left:22px;color:var(--mute)}
+.guide-card li{margin-bottom:6px}
+.guide-card li strong{color:var(--ink)}
+.guide-card p{color:var(--mute)}
+.guide-card p strong{color:var(--ink)}
+.sha{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--faint);word-break:break-all}
+.back{display:inline-block;margin-bottom:14px;font-size:14px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--lilac)}
+a:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <a class="back" href="../">&larr; Rabbit and Steel Tools</a>
+    <h1>Reloaded II Mods</h1>
+    <p class="sub">Windows x64 Reloaded II mods for Rabbit &amp; Steel, built automatically and published via <a href="https://github.com/wdlrb/rns-tools/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <section>
+      <div class="mod-grid">
+        <div class="mod-card">
+          <div class="mod-top">
+            <h3 class="mod-title" style="margin:0;color:var(--ink)"><span class="dot" style="background:var(--emerald)"></span>Run Advisor</h3>
+            <span class="badge">v0.14.1</span>
+          </div>
+          <p class="mod-desc">In-game chest &amp; shop advisor for 10 classes (Kingdom, Extra, and all random routes), live receding-horizon beam hotbar highlight, rotation guide, Crit-EV post-fight report, co-op party scout, and offline run log viewer.</p>
+          <div class="mod-meta">RNSReloaded.RunAdvisor-0.14.1.zip · 41.6 MB · Reloaded II + RNSReloaded + Node.js 22+</div>
+          <div class="sha">SHA-256: 77c792efdd4cde53772d0d190a72222dd824eadda8cd96ebb58e7402321a035b</div>
+          <div class="mod-actions">
+            <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.1/RNSReloaded.RunAdvisor-0.14.1.zip">Download .zip</a>
+            <a class="btn btn-sec" href="#run-advisor">Install &amp; controls</a>
+            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v0.14.1" target="_blank" rel="noopener">Release notes</a>
+          </div>
+        </div>
+        <div class="mod-card">
+          <div class="mod-top">
+            <h3 class="mod-title" style="margin:0;color:var(--ink)"><span class="dot" style="background:var(--sapphire)"></span>Beam Autoplay</h3>
+            <span class="badge">v0.1.15</span>
+          </div>
+          <p class="mod-desc">Standalone real-time receding-horizon loot-aware beam search auto-rotation mod for 10 classes. Native Rust engine (rns_autoplay.dll), manual Defensive toggle, and live hotbar/lookahead HUD.</p>
+          <div class="mod-meta">RNSReloaded.BeamAutoplay-0.1.15.zip · 4.4 MB · Reloaded II + RNSReloaded (no Node.js needed)</div>
+          <div class="sha">SHA-256: 20556ad80b45c796efa58a95179ba91b357f9073999c9bbfa4c475c295794669</div>
+          <div class="mod-actions">
+            <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.15/RNSReloaded.BeamAutoplay-0.1.15.zip">Download .zip</a>
+            <a class="btn btn-sec" href="#beam-autoplay">Install &amp; controls</a>
+            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/tag/beam-autoplay-v0.1.15" target="_blank" rel="noopener">Release notes</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-card" id="run-advisor">
+      <div class="mod-top" style="margin-bottom:10px">
+        <h2 style="margin:0">Run Advisor <span class="badge" style="vertical-align:middle">v0.14.1</span></h2>
+        <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.1/RNSReloaded.RunAdvisor-0.14.1.zip">Download RNSReloaded.RunAdvisor-0.14.1.zip</a>
+      </div>
+<p>This Rabbit &amp; Steel mod labels each option in your chests and shops during a <strong>Kingdom, Extra, or random-route run</strong> (Random Kingdom, Random Extra, True Random, and Chaotic Random), solo or with up to three other players: a tag over every square, like a TFT overlay, shown only while a chest or the shop is open. It advises the first player on your machine whose class has a trained model. Today that covers all 10 modeled classes (<strong>Spellsword</strong>, <strong>Ancient</strong>, <strong>Defender</strong>, <strong>Druid</strong>, <strong>Pyromancer</strong>, <strong>Shadow</strong>, <strong>Dancer</strong>, <strong>Assassin</strong>, <strong>Grenadier</strong>, and <strong>Bruiser</strong>). For any other class the window says there is no model yet. Close it to hide it for the rest of that run.</p>
+<p>The window reads the offers the game reveals and tracks your loot, gold and purchases. All parties see five offers in the first two chests. Chests 3–6 have three offers with one player, four with two or three, and five with four. Toybox and Credits are ignored automatically.</p>
+<p>For online play, install the advisor and its dependencies on the machine that wants recommendations. You can host or join a normal lobby while the other players use their regular installation. The advisor only reads game state and runs the model locally; it never enters inputs or changes the run. Workshop registration, the online protocol version, and the game's modded-run status stay under the game's control.</p>
+<h3>Install</h3>
+<ol>
+  <li>Install <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and add <code>RabbitSteel.exe</code> as an application. Install <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a> and its dependencies through Reloaded II.</li>
+  <li>Install <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">Node.js 22 or newer</a> for Windows and make <code>node.exe</code> available on <code>PATH</code>, or put a Windows x64 <code>node.exe</code> beside the advisor DLL. Restart Reloaded II after installing Node.</li>
+  <li>Extract the <code>RNSReloaded.RunAdvisor</code> folder into Reloaded II's <code>Mods</code> folder. Enable <strong>Run Advisor</strong> and launch the game through Reloaded II. If you used version 0.2 (<strong>Spellsword Run Advisor</strong>, folder <code>RNSReloaded.SpellswordAdvisor</code>), disable or delete it: this mod replaces it.</li>
+</ol>
+<h3>Use</h3>
+<ul>
+  <li><strong>Lobby &amp; run wait zones:</strong> a compact badge in the top-right corner confirms <strong>Run Advisor</strong> is on, shows a class/rabbit icon and your detected class (<code>Ready</code> until you pick one, <code>&lt;Class&gt; (Live)</code> for live-rotation-only classes, or <code>No model</code> if unmodeled), and includes <strong><code>Guide: ON/OFF</code></strong>, <strong><code>Live: ON/OFF</code></strong> and <strong><code>Report: ON/OFF</code></strong> toggles right below it. On your first run ready screen, a one-time <strong>Hotkeys</strong> card explains <code>F9</code>, <code>F10</code> and <code>F11</code> until you click <strong>Got it</strong> (saved in <code>hotkey-tutorial.json</code>). Everything hides automatically during combat and while a chest or shop is open.</li>
+  <li><strong>Chests:</strong> the window ranks the offers when the chest opens. In multiplayer it removes items as other players win them and re-ranks the rest. A roll counts toward your build when the game awards you the item. Skipping a chest is recorded too.</li>
+  <li><strong>Shops:</strong> talk to the shopkeeper to see suggestions. The window ranks the whole visit's purchase bundles together, for example Ruby Special and then the rest on Level Up at the last shop. Shop advice covers gems, Golden Potion in the first two shops, and Level Up at the last shop.</li>
+  <li><strong>Class badge:</strong> above the chest and shop labels, a compact badge shows which class model is running (<code>Run Advisor - Spellsword</code>) with <strong><code>Rot</code></strong> and <strong><code>Live</code></strong> buttons.</li>
+  <li><strong>Rotation helper (real-time receding-horizon beam search):</strong> these can be toggled on or off anytime (saved in <code>settings.json</code>):<ul><li><strong>Live Combat Hotbar Highlight</strong> (<code>Live</code> button, <code>Live: ON/OFF</code>, or <strong><code>F10</code></strong>): powered by the native Rust receding-horizon beam search (<code>rns_autoplay.dll</code>, re-planning a 16 s lookahead after every cast in 1–10 ms) across all 10 modeled classes (<strong>Spellsword</strong>, <strong>Ancient</strong>, <strong>Defender</strong>, <strong>Assassin</strong>, <strong>Dancer</strong>, <strong>Druid</strong>, <strong>Pyromancer</strong>, <strong>Shadow</strong>, <strong>Grenadier</strong>, <strong>Bruiser</strong>) in both Kingdom fights and the Training Dummy. Highlights the next ability directly on your hotbar with a rounded colored border and <code>NEXT</code> (or amber <code>HOLD</code>) tag. Strictly read-only (never enters inputs).</li><li><strong>Detailed Build Rotation Guide</strong> (<code>Rot</code> button in chest/shop, <code>Guide: ON/OFF</code>, or <strong><code>F9</code></strong> anytime — opens/closes the card in chests, shops, and the final build, or flips <code>Guide: ON/OFF</code> in the lobby/wait zone): shows beam DPS vs rules DPS, opener sequence, steady-state loop, cast mix %, and loot-specific notes across all 10 modeled classes.</li><li><strong>Post-fight report</strong> (<code>Report: ON/OFF</code> or <strong><code>F11</code></strong>, needs <code>Live</code> on): after a fight a compact card below the badge leads with your modeled DPS % difference from the plan (<code>-2% vs plan DPS</code>) and a <code>Game | Model</code> DPS line. When your DPS is within 5% of the plan it stays brief (adding only a <code>Hit ...</code> line if you took damage in a Kingdom fight); when the gap is larger it also shows your prompts followed, idle time, and top miss. Full stats are still saved to the run log. A dummy session ends 6 s after your last press. Short fights (under 10 s or 10 casts) get no card.</li></ul></li>
+  <li><strong>The labels:</strong> in a chest every item shows its rank and expected <strong>final-fight DPS gain</strong> over skipping the chest (<code>#1 +282</code>); the pick is gold on green. In a shop every gem and Golden Potion shows its gain if bought on its own, and <code>BUY</code> marks the recommended purchase (the whole visit's bundle is ranked together); at the last shop the Level Up square shows how many to buy (<code>x7</code>). A smaller second line, <code>now +120</code>, is the build's DPS change right away (the fight engine, no later loot). A big gain with a small <code>now</code> is a bet on items and gems still to come. A <code>~</code> after a chest label (<code>#1 +282 ~</code>, <code>#2 +275 ~</code>, amber frame) means the two are within the estimate's noise (under 2 standard errors over the 16 imagined runs): either is a fine pick. A short note above the class badge says when the pick is not clearly better than skipping (<code>+40 (+/-25)</code>: the gain and how uncertain it is), when a shop's runner-up purchase is that close, and, in a chest, which two gems the build would want most after the pick (<code>After Reddragon Blade: wants Ruby Special +310, Sapphire Primary +120</code>). While the model thinks (a second or a few, on half your CPU cores) each square shows <code>...</code>. When the labels can't be placed, or after an error, a small window shows the top three as text instead. Before the last chest these come from a value network trained beside the model, for a slightly weaker player than the model itself, so they are estimates; at the last chest the full fight engine computes them exactly. The ranks follow the gains: each option and skipping are played out in the same 16 imagined rest-of-runs by the trained policy, and its critic scores the results.</li>
+  <li><strong>The text window</strong> can be closed with its title-bar button; that hides the advisor until the next run.</li>
+</ul>
+<p>The models were trained on four-player runs, so their strength at smaller party sizes has not been benchmarked. If the route or the party size doesn't match what the advisor expects, it stops tracking and says so: start a fresh run.</p>
+<h3>Run log</h3>
+<p>The mod keeps a log of your runs in the <code>logs</code> folder beside it: one file per run (<code>run-&lt;date&gt;-&lt;time&gt;.jsonl</code>) and one per day for the Training Dummy (<code>dummy-&lt;date&gt;.jsonl</code>), the newest 200 runs kept. They hold game state only: your class, seed, starting area, difficulty, outcome, the offers, the advice, what you took, and each fight's damage, the enemies in it, the hits you took (when, from which enemy and attack, and the HP left) and its rotation report. No names, Steam ids, file paths or machine names are recorded. To read them, open <code>model/advisor/mod/log-viewer.html</code> in your browser and drop the <code>logs</code> folder on it (it includes direct <code>rns-seedy</code> links for each run's seed, DPS progression charts, expandable stop comparisons, rotation habits, and damage breakdowns), or run <code>node model/advisor/mod/read-logs.js logs</code> in the mod folder. To turn the log off, set <code>&quot;runLog&quot;: false</code> in <code>settings.json</code> beside the mod (or create that file with <code>{&quot;runLog&quot;: false}</code>) and restart the game.</p>
+    </section>
+    <section class="guide-card" id="beam-autoplay">
+      <div class="mod-top" style="margin-bottom:10px">
+        <h2 style="margin:0">Beam Autoplay <span class="badge" style="vertical-align:middle">v0.1.15</span></h2>
+        <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.15/RNSReloaded.BeamAutoplay-0.1.15.zip">Download RNSReloaded.BeamAutoplay-0.1.15.zip</a>
+      </div>
+<p>Plays your ability rotation in real time using a receding-horizon, loot-aware beam search across all 10 modeled classes (<strong>Spellsword</strong>, <strong>Ancient</strong>, <strong>Defender</strong>, <strong>Assassin</strong>, <strong>Dancer</strong>, <strong>Druid</strong>, <strong>Pyromancer</strong>, <strong>Shadow</strong>, <strong>Grenadier</strong>, <strong>Bruiser</strong>). You still control movement and dodging manually; the mod handles ability casting (<code>P</code>, <code>S</code>, <code>Sp</code>, and optionally <code>D</code>) natively through the game's hotbar queue.</p>
+<h3>Install</h3>
+<ol>
+  <li>Install <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a>.</li>
+  <li>Copy the contents of this folder into a new folder named <code>RNSReloaded.BeamAutoplay</code> inside Reloaded II's <code>Mods</code> directory (make sure <code>RNSReloaded.BeamAutoplay.dll</code>, <code>rns_autoplay.dll</code>, <code>ModConfig.json</code>, and <code>fonts/</code> are inside it).</li>
+  <li>Enable <strong>Beam Autoplay</strong> in Reloaded II and launch Rabbit &amp; Steel. No Node.js install is required — the native Rust beam engine (<code>rns_autoplay.dll</code>) is bundled directly with the mod.</li>
+</ol>
+<h3>Controls &amp; HUD</h3>
+<p>All toggles persist in <code>settings.json</code> beside the mod DLL and can be toggled either by clicking the top-right pills or pressing hotkeys:</p>
+<ul>
+  <li><strong><code>F5</code> / Main card</strong>: Toggle Beam Autoplay <strong>ON / OFF</strong>.</li>
+  <li><strong><code>F6</code> / <code>Auto D: ON/OFF</code></strong>: Toggle whether Defensive (<code>D</code>) is auto-cast for DPS or left manual for dodging boss mechanics. When <strong>OFF</strong>, beam search plans the optimal <code>PRI</code>/<code>SEC</code>/<code>SPEC</code> rotation without assuming <code>DEF</code>, and still reacts immediately whenever you manually press <code>DEF</code>.</li>
+  <li><strong><code>F7</code> / <code>Combat Only</code> vs <code>Always Cast</code></strong>: By default (<code>Combat Only</code>), auto-casting runs during active boss rounds and Training Dummy sessions, and stays idle in menus, shops, chests, and hallways. Switch to <code>Always Cast</code> to test freely anywhere in the lobby.</li>
+  <li><strong><code>F8</code></strong>: Show or hide the HUD overlay (top-left status bar, 4-cast beam lookahead strip, and hotbar slot highlight). Leaves <code>F4</code> for Combat Vision and <code>F9</code>/<code>F10</code>/<code>F11</code> free for Run Advisor.</li>
+</ul>
+    </section>
+
+    <footer>
+      Published from <code>wdlrb/rns</code> (2b368a8). Requires <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a>.
+    </footer>
+  </div>
+</main>
+</body>
+</html>

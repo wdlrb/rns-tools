@@ -1,0 +1,36 @@
+{
+  "publishedAt": "2026-12-12T01:50:53.352Z",
+  "sourceCommit": "2b368a8571368b86656fb0a69842e704c8cb640c",
+  "mods": [
+    {
+      "slug": "run-advisor",
+      "modId": "RNSReloaded.RunAdvisor",
+      "name": "Run Advisor",
+      "version": "0.14.1",
+      "tag": "run-advisor-v0.14.1",
+      "zipName": "RNSReloaded.RunAdvisor-0.14.1.zip",
+      "sizeBytes": 43570935,
+      "sha256": "77c792efdd4cde53772d0d190a72222dd824eadda8cd96ebb58e7402321a035b",
+      "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.1/RNSReloaded.RunAdvisor-0.14.1.zip",
+      "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v0.14.1",
+      "summary": "In-game chest & shop advisor for 10 classes (Kingdom, Extra, and all random routes), live receding-horizon beam hotbar highlight, rotation guide, Crit-EV post-fight report, co-op party scout, and offline run log viewer.",
+      "requirements": "Reloaded II + RNSReloaded + Node.js 22+",
+      "installDoc": "advisor/mod/package/INSTALL.md"
+    },
+    {
+      "slug": "beam-autoplay",
+      "modId": "RNSReloaded.BeamAutoplay",
+      "name": "Beam Autoplay",
+      "version": "0.1.15",
+      "tag": "beam-autoplay-v0.1.15",
+      "zipName": "RNSReloaded.BeamAutoplay-0.1.15.zip",
+      "sizeBytes": 4623138,
+      "sha256": "20556ad80b45c796efa58a95179ba91b357f9073999c9bbfa4c475c295794669",
+      "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/beam-autoplay-v0.1.15/RNSReloaded.BeamAutoplay-0.1.15.zip",
+      "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/beam-autoplay-v0.1.15",
+      "summary": "Standalone real-time receding-horizon loot-aware beam search auto-rotation mod for 10 classes. Native Rust engine (rns_autoplay.dll), manual Defensive toggle, and live hotbar/lookahead HUD.",
+      "requirements": "Reloaded II + RNSReloaded (no Node.js needed)",
+      "installDoc": "autoplay/mod/package/INSTALL.md"
+    }
+  ]
+}
