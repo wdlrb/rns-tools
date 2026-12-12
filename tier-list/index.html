@@ -6,20 +6,20 @@
 <title>Rabbit and Steel Tier Lists</title>
 <meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier and Bruiser, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a careful fan reference: game lettering, exact numbers, every caveat beside its number.
    IDEA: the game's own item grid sorted onto a tier board, each icon ringed in its chest colour.
    PICTURE: the S+ to F board itself, icons in rows; tap one for its numbers in the side card.
-   COLOUR and TYPE: the calculators' dark-magic violet night, lilac ink, gem colours on the rings, warm-to-cold tier labels; Pixelify Sans + Atkinson Hyperlegible.
+   COLOUR and TYPE: the calculators' dark-magic violet night, lilac ink, gem colours on the rings, warm-to-cold tier labels; Fraunces + Karla.
    LAYOUT: title and controls; board left with a sticky item card right; shop chart; method. Phone: board, card as a bottom sheet. */
 :root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
 --opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff;--pos:#7fe0a8;--neg:#ff86a0}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+body{margin:0;color:var(--ink);font:16px/1.55 "Karla",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.pix{font-family:"Fraunces",Georgia,serif;font-weight:700}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
 h2{font-size:26px;line-height:1.1;margin:0 0 6px}
 p{margin:0 0 10px}
@@ -63,8 +63,8 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .board{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
 .row{display:grid;grid-template-columns:72px minmax(0,1fr);border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
-.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1224;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:30px;line-height:1;padding:8px 2px;text-align:center}
-.tl small{font-family:"Atkinson Hyperlegible",sans-serif;font-size:12px;font-weight:700;margin-top:4px;opacity:.75;white-space:nowrap}
+.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1224;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:30px;line-height:1;padding:8px 2px;text-align:center}
+.tl small{font-family:"Karla",system-ui,sans-serif;font-size:12px;font-weight:700;margin-top:4px;opacity:.75;white-space:nowrap}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;padding:10px;align-content:flex-start;min-height:62px}
 .tile{appearance:none;border:0;padding:0;background:none;cursor:pointer;width:44px;height:44px;border-radius:9px;position:relative}
 .ico{display:block;width:40px;height:40px;margin:2px;border-radius:8px;background-color:#120c1a;image-rendering:pixelated}
@@ -88,15 +88,15 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .titem{display:flex;align-items:center;gap:8px;min-width:0}
 .titem .ico{width:24px;height:24px;margin:0;flex:none;border-radius:5px}
 .titem .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tbadge{display:inline-block;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:13px;line-height:1;padding:2px 6px;border-radius:5px;color:#1a1224;min-width:26px;text-align:center;flex:none}
+.tbadge{display:inline-block;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:13px;line-height:1;padding:2px 6px;border-radius:5px;color:#1a1224;min-width:26px;text-align:center;flex:none}
 .empty{color:var(--faint);font-size:14px;align-self:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .side{position:sticky;top:16px}
 .ihead{display:flex;gap:12px;align-items:center;margin-bottom:10px;padding-right:32px}
 .ihead .ico{width:52px;height:52px;margin:0;flex:none}
-.iname{font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:21px;line-height:1.1}
+.iname{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:21px;line-height:1.1}
 .iset{color:var(--mute);font-size:13px}
-.big{font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:38px;line-height:1;white-space:nowrap}
+.big{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:38px;line-height:1;white-space:nowrap}
 .delta{color:var(--mute);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
 .delta b{font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}

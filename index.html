@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
 --opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
-h1,h2,h3{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 10px}
-h2{font-size:24px;line-height:1.15;margin:0 0 12px}
-h3{font-size:19px;line-height:1.2;margin:18px 0 8px;color:var(--lilac)}
+body{margin:0;color:var(--ink);font:16px/1.6 "Karla",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-optical-sizing:auto;letter-spacing:-.015em}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.06;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:25px;line-height:1.15;margin:0 0 12px}
+h3{font-size:19px;line-height:1.25;margin:18px 0 8px;color:var(--lilac)}
 p{margin:0 0 12px}
 a{color:var(--lilac)}
 code{background:#2a1f40;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.9em}
@@ -31,21 +31,21 @@ header.band{padding-bottom:18px;background:radial-gradient(1100px 280px at 85% -
 .section-links a:hover{color:var(--lilac);text-decoration:underline}
 .hero-card{display:block;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#251b3a 0%,#1b1428 100%);border:1px solid var(--lilac);border-radius:16px;padding:20px 22px;transition:transform .12s ease,background .12s ease}
 .hero-card:hover{transform:translateY(-2px);background:linear-gradient(135deg,#2e2248 0%,#221a33 100%)}
-.hero-title{font-family:"Pixelify Sans",sans-serif;font-size:24px;font-weight:700;color:var(--lilac);margin-bottom:6px}
+.hero-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:24px;font-weight:700;letter-spacing:-.015em;color:var(--lilac);margin-bottom:6px}
 .hero-desc{color:var(--mute);margin:0 0 12px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.pill{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;transition:border-color .12s ease,background .12s ease}
+.pill{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;transition:border-color .12s ease,background .12s ease}
 .pill:hover{border-color:var(--lilac);background:#33264d}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .12s ease,transform .12s ease,background .12s ease}
 .card:hover{border-color:var(--lilac);background:var(--card);transform:translateY(-2px)}
-.card-name{font-family:"Pixelify Sans",sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-name{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .card-sub{color:var(--faint);font-size:14px}
 .mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .mod-card{display:flex;flex-direction:column;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
 .mod-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.mod-title{font-family:"Pixelify Sans",sans-serif;font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0}
+.mod-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:22px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:8px;margin:0}
 .badge{font-size:13px;font-weight:700;color:var(--lilac);background:#2b2042;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .mod-desc{color:var(--mute);font-size:15px;margin:0;flex:1}
 .mod-meta{color:var(--faint);font-size:13px}

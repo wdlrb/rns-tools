@@ -6,20 +6,20 @@
 <title>Assassin Gem DPS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a careful fan tool: playful game lettering, exact numbers, every rule stated.
    IDEA: the Assassin's loadout screen: four ability sockets, a gem in each, and the fight log it produces.
    PICTURE: the live DPS beside the sockets, then a 24-second lane timeline of the simulated rotation with Vanish windows.
-   COLOUR and TYPE: moonlit-kingdom night indigo, moon-cream ink, the five gem colours as the only accents; Pixelify Sans + Atkinson Hyperlegible.
+   COLOUR and TYPE: moonlit-kingdom night indigo, moon-cream ink, the five gem colours as the only accents; Fraunces + Karla.
    LAYOUT: sockets left, result right; timeline full width; rankings; then the rules and the wiki numbers. */
 :root{color-scheme:dark;--bg:#16112a;--bg2:#1f1838;--card:#261d45;--line:#3b2f63;--ink:#f4efe3;--mute:#b9b0d4;--faint:#8b80ad;
 --opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--moon:#f6dd9c;
 --cP:#f6dd9c;--cS:#b49cff;--cSp:#ff86b6;--cB:#ff9a4d;--cC:#5fd4c9;--cL:#ffe066;--cLX:#e9e4f5}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big,.pix{font-family:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Karla",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.pix{font-family:"Fraunces",Georgia,serif;font-weight:700}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
 h2{font-size:26px;line-height:1.1;margin:0 0 6px}
 p{margin:0 0 10px}
@@ -46,7 +46,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .big{font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--moon);white-space:nowrap}
 .big small{font-size:.32em;color:var(--mute);margin-left:6px}
 .build{font-size:16px;margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px 14px}.build .g{display:inline-flex;align-items:center;gap:5px}.build svg{width:18px;height:18px}
-.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#33285a;border:1px solid var(--moon);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Pixelify Sans",sans-serif;font-size:22px;color:var(--moon)}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:#33285a;border:1px solid var(--moon);border-radius:12px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}.mini b{font-family:"Fraunces",Georgia,serif;font-size:22px;color:var(--moon)}
 @media(max-width:980px){.mini.on{display:block}body{padding-bottom:64px}}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 .kv div{background:var(--bg2);border-radius:10px;padding:8px 10px}
