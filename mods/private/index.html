@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Private Download — Rabbit and Steel Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 "Karla",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-optical-sizing:auto;letter-spacing:-.015em}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.06;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:25px;line-height:1.15;margin:0 0 12px}
+h3{font-size:19px;line-height:1.25;margin:18px 0 8px;color:var(--lilac)}
+p{margin:0 0 12px}
+a{color:var(--lilac)}
+code{background:#2a1f40;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.9em}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header.band{padding-bottom:18px;background:radial-gradient(1100px 280px at 85% -40%,#3b2462 0,transparent 70%)}
+.sub{color:var(--mute);max-width:72ch}
+.section{margin-top:32px}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.section-head h2{margin:0}
+.section-links{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.section-links a{color:var(--mute);text-decoration:none}
+.section-links a:hover{color:var(--lilac);text-decoration:underline}
+.hero-card{display:block;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#251b3a 0%,#1b1428 100%);border:1px solid var(--lilac);border-radius:16px;padding:20px 22px;transition:transform .12s ease,background .12s ease}
+.hero-card:hover{transform:translateY(-2px);background:linear-gradient(135deg,#2e2248 0%,#221a33 100%)}
+.hero-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:24px;font-weight:700;letter-spacing:-.015em;color:var(--lilac);margin-bottom:6px}
+.hero-desc{color:var(--mute);margin:0 0 12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;transition:border-color .12s ease,background .12s ease}
+.pill:hover{border-color:var(--lilac);background:#33264d}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .12s ease,transform .12s ease,background .12s ease}
+.card:hover{border-color:var(--lilac);background:var(--card);transform:translateY(-2px)}
+.card-name{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card-sub{color:var(--faint);font-size:14px}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.mod-card{display:flex;flex-direction:column;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.mod-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mod-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:22px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:8px;margin:0}
+.badge{font-size:13px;font-weight:700;color:var(--lilac);background:#2b2042;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.mod-desc{color:var(--mute);font-size:15px;margin:0;flex:1}
+.mod-meta{color:var(--faint);font-size:13px}
+.mod-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid var(--lilac);background:#2e2248;color:var(--ink);transition:background .12s ease,transform .12s ease}
+.btn:hover{background:#3d2d5e;transform:translateY(-1px)}
+.btn-sec{border-color:var(--line);background:transparent;color:var(--mute);font-weight:400}
+.btn-sec:hover{border-color:var(--lilac);color:var(--ink);background:#251b3a}
+.guide-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:18px}
+.guide-card ul,.guide-card ol{margin:0 0 12px;padding-left:22px;color:var(--mute)}
+.guide-card li{margin-bottom:6px}
+.guide-card li strong{color:var(--ink)}
+.guide-card p{color:var(--mute)}
+.guide-card p strong{color:var(--ink)}
+.sha{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--faint);word-break:break-all}
+.back{display:inline-block;margin-bottom:14px;font-size:14px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--lilac)}
+a:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+footer a{color:var(--mute)}
+.lock-card{max-width:520px;margin:20px auto 0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+.lock-card h2{margin:0 0 8px}
+.lock-row{display:flex;gap:8px;margin-top:14px}
+.pw-wrap{position:relative;flex:1;display:flex}
+.pw-input{width:100%;padding:10px 42px 10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px "Karla",system-ui,sans-serif}
+.pw-input:focus{outline:2px solid var(--lilac);outline-offset:1px;border-color:var(--lilac)}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--mute);cursor:pointer;font-size:13px;padding:4px 6px}
+.pw-toggle:hover{color:var(--lilac)}
+button.btn{cursor:pointer;font-family:inherit}
+button.btn:disabled{opacity:.6;cursor:wait}
+.status{margin-top:12px;font-size:14px;min-height:1.4em;color:var(--mute)}
+.status.err{color:var(--ruby)}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <a class="back" href="../../">&larr; Rabbit and Steel Tools</a>
+    <h1>Private Mod Access</h1>
+    <p class="sub">Enter the password to decrypt and download the package locally in your browser (AES-256-GCM).</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <section id="lock-view" class="lock-card">
+      <h2>Unlock Package</h2>
+      <p class="mod-desc">Decryption happens entirely in your browser — nothing is sent to any server.</p>
+      <form id="unlock-form" autocomplete="off">
+        <div class="lock-row">
+          <div class="pw-wrap">
+            <input id="pw-input" class="pw-input" type="password" placeholder="Password" autocomplete="current-password" required autofocus>
+            <button id="pw-toggle" class="pw-toggle" type="button" aria-label="Show password">Show</button>
+          </div>
+          <button id="unlock-btn" class="btn" type="submit">Unlock</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="unlocked-view" class="hidden">
+      <div class="mod-card">
+        <div class="mod-top">
+          <h2 class="mod-title"><span class="dot" style="background:var(--sapphire)"></span><span id="mod-name"></span></h2>
+          <span id="mod-version" class="badge"></span>
+        </div>
+        <p id="mod-summary" class="mod-desc"></p>
+        <div id="mod-meta" class="mod-meta"></div>
+        <div class="mod-actions">
+          <a id="download-btn" class="btn" href="#">Download .zip</a>
+          <button id="lock-btn" class="btn btn-sec" type="button">Lock</button>
+        </div>
+        <div id="mod-sha" class="sha"></div>
+      </div>
+      <section id="install-card" class="guide-card hidden">
+        <div id="install-html"></div>
+      </section>
+    </section>
+
+    <footer>
+      Mods require <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a>.
+    </footer>
+  </div>
+</main>
+
+<script>
+(() => {
+  const form = document.getElementById('unlock-form');
+  const pwInput = document.getElementById('pw-input');
+  const pwToggle = document.getElementById('pw-toggle');
+  const unlockBtn = document.getElementById('unlock-btn');
+  const statusEl = document.getElementById('status');
+  const lockView = document.getElementById('lock-view');
+  const unlockedView = document.getElementById('unlocked-view');
+  const downloadBtn = document.getElementById('download-btn');
+  const lockBtn = document.getElementById('lock-btn');
+
+  let cachedPayload = null;
+  let activeBlobUrl = null;
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg;
+    statusEl.classList.toggle('err', !!isErr);
+  }
+
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    if (bytes >= 1024) return Math.round(bytes / 1024) + ' KB';
+    return bytes + ' B';
+  }
+
+  function revokeActiveBlob() {
+    if (activeBlobUrl) {
+      URL.revokeObjectURL(activeBlobUrl);
+      activeBlobUrl = null;
+    }
+  }
+
+  async function fetchPayload() {
+    if (cachedPayload) return cachedPayload;
+    const res = await fetch('./payload.bin', { cache: 'no-store' });
+    if (res.status === 404) {
+      throw new Error('NO_PAYLOAD');
+    }
+    if (!res.ok) {
+      throw new Error('HTTP_' + res.status);
+    }
+    cachedPayload = new Uint8Array(await res.arrayBuffer());
+    return cachedPayload;
+  }
+
+  async function decryptBundle(bytes, password) {
+    if (bytes.byteLength < 56) throw new Error('BAD_FORMAT');
+    const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+    if (magic !== 'RNS1') throw new Error('BAD_FORMAT');
+
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const iterations = view.getUint32(4, false);
+    const salt = bytes.subarray(8, 24);
+    const iv = bytes.subarray(24, 36);
+    const ciphertext = bytes.subarray(36);
+
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      aesKey,
+      ciphertext
+    );
+    const plain = new Uint8Array(plainBuf);
+    const pView = new DataView(plain.buffer, plain.byteOffset, plain.byteLength);
+    const metaLen = pView.getUint32(0, false);
+    if (4 + metaLen > plain.byteLength) throw new Error('BAD_FORMAT');
+    const meta = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + metaLen)));
+    const zipBytes = plain.subarray(4 + metaLen);
+    return { meta, zipBytes };
+  }
+
+  pwToggle.addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? 'Hide' : 'Show';
+    pwInput.focus();
+  });
+
+  lockBtn.addEventListener('click', () => {
+    revokeActiveBlob();
+    pwInput.value = '';
+    pwInput.type = 'password';
+    pwToggle.textContent = 'Show';
+    document.getElementById('install-html').innerHTML = '';
+    unlockedView.classList.add('hidden');
+    lockView.classList.remove('hidden');
+    setStatus('', false);
+    pwInput.focus();
+  });
+
+  window.addEventListener('pagehide', revokeActiveBlob);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!window.crypto || !window.crypto.subtle) {
+      setStatus('Web Crypto requires HTTPS. Open this page over https://wdlrb.github.io/rns-tools/mods/private/.', true);
+      return;
+    }
+    const password = pwInput.value;
+    if (!password) return;
+
+    unlockBtn.disabled = true;
+    setStatus('Downloading & decrypting...', false);
+    try {
+      const payload = await fetchPayload();
+      const { meta, zipBytes } = await decryptBundle(payload, password);
+
+      revokeActiveBlob();
+      const blob = new Blob([zipBytes], { type: 'application/zip' });
+      activeBlobUrl = URL.createObjectURL(blob);
+
+      document.getElementById('mod-name').textContent = meta.name || 'Private Mod';
+      document.getElementById('mod-version').textContent = meta.version ? 'v' + meta.version : '';
+      document.getElementById('mod-summary').textContent = meta.summary || '';
+      const metaParts = [meta.zipName, formatBytes(meta.sizeBytes), meta.requirements].filter(Boolean);
+      document.getElementById('mod-meta').textContent = metaParts.join(' · ');
+      document.getElementById('mod-sha').textContent = meta.sha256 ? 'ZIP SHA-256: ' + meta.sha256 : '';
+
+      downloadBtn.href = activeBlobUrl;
+      downloadBtn.download = meta.zipName || 'mod.zip';
+      downloadBtn.textContent = 'Download ' + (meta.zipName || '.zip');
+
+      const installCard = document.getElementById('install-card');
+      const installHtml = document.getElementById('install-html');
+      if (meta.installHtml) {
+        installHtml.innerHTML = meta.installHtml;
+        installCard.classList.remove('hidden');
+      } else {
+        installHtml.innerHTML = '';
+        installCard.classList.add('hidden');
+      }
+
+      pwInput.value = '';
+      lockView.classList.add('hidden');
+      unlockedView.classList.remove('hidden');
+      setStatus('', false);
+    } catch (err) {
+      if (err && err.message === 'NO_PAYLOAD') {
+        setStatus('Encrypted package has not been published yet.', true);
+      } else if (err && err.message && err.message.startsWith('HTTP_')) {
+        setStatus('Failed to download encrypted package (' + err.message + ').', true);
+      } else if (err && err.message === 'BAD_FORMAT') {
+        setStatus('Encrypted package is corrupted or uses an unsupported format.', true);
+      } else {
+        setStatus('Incorrect password.', true);
+        pwInput.select();
+        pwInput.focus();
+      }
+    } finally {
+      unlockBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
