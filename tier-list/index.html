@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tier Lists</title>
-<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier and Bruiser, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
+<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade and Hammermaid, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -192,7 +192,7 @@ footer{color:var(--faint);font-size:13px}
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
-    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button>
+    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button>
   </div>
   <div class="seg" id="dispSeg" role="group" aria-label="Display">
     <button data-disp="board" aria-pressed="true">Board</button><button data-disp="table" aria-pressed="false">Table</button>
@@ -303,6 +303,14 @@ const CLS = {
     name: 'Bruiser', file: 'tiers-bruiser.json', col: 'var(--ruby)',
     audit: { mean: 1912.5, median: 1799.5, p10: 1386.6, p90: 2515.1, rand: 766.3 },
     src: 'Data: seeds/tier-list.js over the Bruiser v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3286480, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Bruiser v2 policy was trained on).' },
+  heavyblade: {
+    name: 'Heavyblade', file: 'tiers-heavyblade.json', col: 'var(--garnet)',
+    audit: { mean: 2536.0, median: 2387.7, p10: 1754.4, p90: 3433.2, rand: 1000.7 },
+    src: 'Data: seeds/tier-list.js over the Heavyblade v3 2026-12-12/13 unified Crit-EV search labels (51,000 decisions: round 1 + round 2 chunks 0–6 on engine e0e12f9; DPS summary from v3-policy-r1 devEval-1000 Crit-EV).' },
+  hammermaid: {
+    name: 'Hammermaid', file: 'tiers-hammermaid.json', col: 'var(--sapphire)',
+    audit: { mean: 2660.1, median: 2466.0, p10: 1836.2, p90: 3612.8, rand: 933.3 },
+    src: 'Data: seeds/tier-list.js over the Hammermaid v3 2026-12-12/13 unified Crit-EV search labels (66,000 decisions: round 1 + round 2 chunks 0–11 on engine d236e36; DPS summary from v3-policy-r1 devEval-1000 Crit-EV).' },
 };
 
 const parseBuild = s => {
