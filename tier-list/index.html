@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tier Lists</title>
-<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade and Hammermaid, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
+<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid and Wizard, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -192,7 +192,7 @@ footer{color:var(--faint);font-size:13px}
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
-    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button>
+    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button>
   </div>
   <div class="seg" id="dispSeg" role="group" aria-label="Display">
     <button data-disp="board" aria-pressed="true">Board</button><button data-disp="table" aria-pressed="false">Table</button>
@@ -265,8 +265,8 @@ const $ = id => document.getElementById(id);
 const CLS = {
   spellsword: {
     name: 'Spellsword', file: 'tiers.json', col: 'var(--sapphire)',
-    audit: { mean: 2093.3, median: 1886.0, p10: 1443.9, p90: 2783.7, rand: 882.1 },
-    src: 'Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).' },
+    audit: { mean: 2705.8, median: 2419.8, p10: 1817.1, p90: 3680.8, rand: 1104.4 },
+    src: 'Data: seeds/tier-list.js over 20,000 Spellsword v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (4p audit 2,705.8 / +530.0 vs greedy, 1p 2,340.6 / +369.3 on 2,000 reserved layouts, engine 69cd110).' },
   ancient: {
     name: 'Ancient', file: 'tiers-ancient.json', col: 'var(--opal)',
     audit: { mean: 2394.6, median: 2221.4, p10: 1489.6, p90: 3453.7, rand: 812.2 },
@@ -293,8 +293,8 @@ const CLS = {
     src: 'Data: seeds/tier-list.js over the Dancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Dancer v2 policy was trained on).' },
   assassin: {
     name: 'Assassin', file: 'tiers-assassin.json', col: 'var(--ruby)',
-    audit: { mean: 2112.9, median: 1881.1, p10: 1428.9, p90: 3026.6, rand: 799.7 },
-    src: 'Data: seeds/tier-list.js over the Assassin v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 68a15e1, post-Knife Juggle Secondary CD fixes, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Assassin v2 policy was trained on).' },
+    audit: { mean: 2693.6, median: 2421.2, p10: 1822.1, p90: 3905.9, rand: 1005.3 },
+    src: 'Data: seeds/tier-list.js over 20,000 Assassin v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (4p audit 2,693.6 / +519.7 vs greedy, 1p 2,312.5 / +376.8 on 2,000 reserved layouts, engine 69cd110).' },
   grenadier: {
     name: 'Grenadier', file: 'tiers-grenadier.json', col: 'var(--garnet)',
     audit: { mean: 2390.0, median: 2237.9, p10: 1660.7, p90: 3307.9, rand: 939.1 },
@@ -305,12 +305,16 @@ const CLS = {
     src: 'Data: seeds/tier-list.js over the Bruiser v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3286480, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Bruiser v2 policy was trained on).' },
   heavyblade: {
     name: 'Heavyblade', file: 'tiers-heavyblade.json', col: 'var(--garnet)',
-    audit: { mean: 2536.0, median: 2387.7, p10: 1754.4, p90: 3433.2, rand: 1000.7 },
-    src: 'Data: seeds/tier-list.js over the Heavyblade v3 2026-12-12/13 unified Crit-EV search labels (51,000 decisions: round 1 + round 2 chunks 0–6 on engine e0e12f9; DPS summary from v3-policy-r1 devEval-1000 Crit-EV).' },
+    audit: { mean: 2373.4, median: 2240.6, p10: 1658.9, p90: 3244.7, rand: 968.7 },
+    src: 'Data: seeds/tier-list.js over 20,000 Heavyblade v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Special 6 s CD; 4p audit 2,373.4 / +320.0 vs greedy, 1p 2,062.9 / +237.0 on 2,000 reserved layouts, engine 0cc4039).' },
   hammermaid: {
     name: 'Hammermaid', file: 'tiers-hammermaid.json', col: 'var(--sapphire)',
-    audit: { mean: 2660.1, median: 2466.0, p10: 1836.2, p90: 3612.8, rand: 933.3 },
-    src: 'Data: seeds/tier-list.js over the Hammermaid v3 2026-12-12/13 unified Crit-EV search labels (66,000 decisions: round 1 + round 2 chunks 0–11 on engine d236e36; DPS summary from v3-policy-r1 devEval-1000 Crit-EV).' },
+    audit: { mean: 2677.3, median: 2510.8, p10: 1842.8, p90: 3595.8, rand: 922.8 },
+    src: 'Data: seeds/tier-list.js over the Hammermaid v3 2026-12-12/13 unified Crit-EV search labels (66,000 decisions: round 1 + round 2 chunks 0–11 on engine d236e36; 4p audit 2,677.3 / +380.8 vs greedy, 1p 2,320.1 / +289.3 from v3-policy-r2 on 2,000 reserved layouts).' },
+  wizard: {
+    name: 'Wizard', file: 'tiers-wizard.json', col: 'var(--opal)',
+    audit: { mean: 3397.1, median: 3045.2, p10: 1944.0, p90: 5218.1, rand: 1054.3 },
+    src: 'Data: seeds/tier-list.js over 20,000 Wizard v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (4p audit 3,397.1 / +675.2 vs greedy, 1p 2,908.8 / +521.2 on 2,000 reserved layouts, engine 76574c5).' },
 };
 
 const parseBuild = s => {

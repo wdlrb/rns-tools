@@ -4,7 +4,7 @@ Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
-- [Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid)
+- [Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid, Wizard)
 - [Reloaded II Mods](https://wdlrb.github.io/rns-tools/mods/) ([GitHub Releases](https://github.com/wdlrb/rns-tools/releases)):
   - **Run Advisor v0.14.16** — [Download `RNSReloaded.RunAdvisor-0.14.16.zip`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.16/RNSReloaded.RunAdvisor-0.14.16.zip) (Reloaded II + RNSReloaded (Node.js 22 bundled), 84.0 MB) · [`RNSReloaded.RunAdvisor.0.14.16.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.16/RNSReloaded.RunAdvisor.0.14.16.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v0.14.16) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#run-advisor)
   - **Quick Pick v0.1.7** — [Download `RNSReloaded.QuickPick-0.1.7.zip`](https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick-0.1.7.zip) (Reloaded II + RNSReloaded (optional: Run Advisor for Ctrl+6), 1.1 MB) · [`RNSReloaded.QuickPick.0.1.7.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick.0.1.7.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/quick-pick-v0.1.7) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#quick-pick)
