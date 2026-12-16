@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tier Lists</title>
-<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid and Wizard, one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured by search over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
+<meta name="claude:search" content="Rabbit and Steel item and shop tier lists for all 14 classes (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid, Wizard and Sniper), one class at a time, ranked by expected final-build DPS increase over a blank/0-DPS item, measured over thousands of simulated runs. Tap an item icon to see its expected DPS gain, spread, best-pick rate and early versus late value; filter by any slot and gem (with or without) and by early or late chests. A second chart ranks shop gem upgrades. Dark violet game-style board with item icons in S+ to F rows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ a{color:var(--lilac)}
 .wrap{max-width:1240px;margin:0 auto}
 header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -40%,#3b2462 0,transparent 70%)}
 .sub{color:var(--mute);max-width:72ch}
-.rundps{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:12px}
+.rundps{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .rd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
 .rd-main{display:flex;flex-direction:column;gap:2px}
 .rd-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700}
@@ -41,7 +41,7 @@ header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -
 .rd-m span{font-size:12px;color:var(--faint)}
 .rd-m b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rd-all{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
-.rd-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:border-color .12s ease,background .12s ease,color .12s ease}
+.rd-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;flex:none;transition:border-color .12s ease,background .12s ease,color .12s ease}
 .rd-pill:hover{border-color:var(--lilac);color:var(--ink)}
 .rd-pill[aria-current=true]{border-color:var(--lilac);background:#33264d;color:var(--ink)}
 .rd-pill i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -188,11 +188,11 @@ footer{color:var(--faint);font-size:13px}
 <body>
 <header class="band"><div class="wrap">
 <h1 id="title">Spellsword tier list</h1>
-<p class="sub" id="lede">Spellsword chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured by search on 40,000 decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.</p>
+<p class="sub" id="lede">Spellsword chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured on 25,000 decisions from the trained run solver. One-player (Solo) Hard, Random Kingdom start, 120-second final fight.</p>
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
-    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button>
+    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button><button data-cls="sniper" aria-pressed="false">Sniper</button>
   </div>
   <div class="seg" id="dispSeg" role="group" aria-label="Display">
     <button data-disp="board" aria-pressed="true">Board</button><button data-disp="table" aria-pressed="false">Table</button>
@@ -239,11 +239,11 @@ footer{color:var(--faint);font-size:13px}
 <section class="band"><div class="wrap">
   <h2>How it was measured</h2>
   <div class="notes">
-    <p><b>Search labels.</b> At each labelled decision, every option was tried in the same 16 to 64 imagined futures that match only what had been revealed; the trained actor played three events on and its critic scored the result (the last chest is scored by the fight simulator). Each item's <b>DPS gain</b> is its leave-one-out advantage over the other four items offered beside it, shifted by the per-chest-colour baseline anchored so the 19 pure zero-DPS items average 0 DPS — removing both the average-alternative offset and cross-colour chest-strength bias (<span id="offers">187 to 499</span> offers each; separate early/late and per-gem-filter baselines).</p>
-    <p><b>What it covers.</b> Final-build DPS in the modelled fight: luck 0, crits off, tuned rotation, typical gold and XP. Not survival, dodging, team roles or clear rate. The decisions come from runs played the way the trained network plays them, so a build-dependent item is judged in the builds that network reaches.</p>
-    <p><b>Reading the tiers.</b> Numbers reflect expected final-build DPS added over taking a blank/0-DPS item (an average chest item adds ~+110 to +150 DPS depending on class; only actively harmful drawback items sit well below 0). Values depend on the build and what else is offered: a C item can be the right pick in the right build. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds and chests (wide means synergy-dependent).</p>
+    <p><b>Search labels.</b> At each labelled decision in 1-player (Solo) Hard runs, every legal option is scored by the class's promoted v3 policy and critic trained over shared imagined futures (the last chest is scored directly by the fight simulator). Each item's <b>DPS gain</b> is its leave-one-out advantage over the other offered items beside it (5-item chests 1–2, 3-item chests 3–6), shifted by the per-chest-colour baseline anchored so the 19 pure zero-DPS items average 0 DPS — removing both the average-alternative offset and cross-colour chest-strength bias (<span id="offers">150 to 400</span> offers each; separate early/late and per-gem-filter baselines).</p>
+    <p><b>What it covers.</b> Final-build DPS in the modelled fight: luck 0, expected-value crits, tuned rotation, typical gold and XP. Not survival, dodging, team roles or clear rate. The decisions come from runs played the way the trained network plays them, so a build-dependent item is judged in the builds that network reaches.</p>
+    <p><b>Reading the tiers.</b> Numbers reflect expected final-build DPS added over taking a blank/0-DPS item (an average chest item adds ~+120 to +200 DPS depending on class; only actively harmful drawback items sit well below 0). Values depend on the build and what else is offered: a C item can be the right pick in the right build. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds and chests (wide means synergy-dependent).</p>
   </div>
-  <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over the Spellsword v2 2026-12-10 round 2 full-horizon search labels (40,000 decisions on engine 4a3fcb8, post-Tranquility 3 s, post-audit, post-reset rules, with paired-world racing fix 60ccd13).</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.</p></footer>
+  <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over v3 1-player Crit-EV decisions scored by each class's promoted v3 policy and critic.</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool.</p></footer>
 </div></section>
 
 <script>
@@ -265,56 +265,60 @@ const $ = id => document.getElementById(id);
 const CLS = {
   spellsword: {
     name: 'Spellsword', file: 'tiers.json', col: 'var(--sapphire)',
-    audit: { mean: 2705.8, median: 2419.8, p10: 1817.1, p90: 3680.8, rand: 1104.4 },
-    src: 'Data: seeds/tier-list.js over 20,000 Spellsword v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (4p audit 2,705.8 / +530.0 vs greedy, 1p 2,340.6 / +369.3 on 2,000 reserved layouts, engine 69cd110).' },
+    audit: { mean: 2340.6, median: 2158.2, p10: 1637.3, p90: 3124.8, rand: 1100.4 },
+    src: 'Data: seeds/tier-list.js over 25,000 Spellsword v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,340.6 / +369.3 vs greedy, +36.2 vs v2; 4p 2,705.8 / +530.0 on 2,000 reserved layouts, engine 69cd110).' },
   ancient: {
     name: 'Ancient', file: 'tiers-ancient.json', col: 'var(--opal)',
-    audit: { mean: 2394.6, median: 2221.4, p10: 1489.6, p90: 3453.7, rand: 812.2 },
-    src: 'Data: seeds/tier-list.js over the Ancient v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine 4a3fcb8, post-Tranquility 3 s, Hexed Blindfold fix and codebase audit — the labels the promoted Ancient v2 policy was trained on).' },
+    audit: { mean: 2631.6, median: 2440.9, p10: 1638.4, p90: 3803.6, rand: 1023.7 },
+    src: 'Data: seeds/tier-list.js over 25,000 Ancient v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,631.6 / +459.5 vs greedy, +33.6 vs v2; 4p 3,134.3 / +630.9 on 2,000 reserved layouts, engine 76574c5).' },
   defender: {
     name: 'Defender', file: 'tiers-defender.json', col: 'var(--garnet)',
-    audit: { mean: 2403.5, median: 2127.2, p10: 1456.1, p90: 3669.5, rand: 837.1 },
-    src: 'Data: seeds/tier-list.js over the Defender v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-loot-rotation fixes, and post-Phalanx single-invuln fix 4fefe6e, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Defender v2 policy was trained on).' },
+    audit: { mean: 2521.9, median: 2289.5, p10: 1669.2, p90: 3598.3, rand: 1043.1 },
+    src: 'Data: seeds/tier-list.js over 25,000 Defender v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,521.9 / +387.7 vs greedy, +75.7 vs v2; 4p 2,927.3 / +535.2 on 2,000 reserved layouts, engine 0cc4039).' },
   druid: {
     name: 'Druid', file: 'tiers-druid.json', col: 'var(--emerald)',
-    audit: { mean: 2159.3, median: 1957.1, p10: 1446.9, p90: 3096.1, rand: 831.1 },
-    src: 'Data: seeds/tier-list.js over the Druid v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit, post-charge-stacking and sFb/sTrig loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Druid v2 policy was trained on).' },
+    audit: { mean: 2366.2, median: 2141.6, p10: 1567.0, p90: 3489.4, rand: 1010.2 },
+    src: 'Data: seeds/tier-list.js over 25,000 Druid v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Defensive 16 s CD; 1p audit 2,366.2 / +294.3 vs greedy, +52.8 vs v2; 4p 2,796.7 / +428.0 on 2,000 reserved layouts, engine 76574c5).' },
   pyromancer: {
     name: 'Pyromancer', file: 'tiers-pyromancer.json', col: 'var(--ruby)',
-    audit: { mean: 2105.4, median: 1974.3, p10: 1477.2, p90: 2854.1, rand: 790.0 },
-    src: 'Data: seeds/tier-list.js over the Pyromancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Pyromancer v2 policy was trained on).' },
+    audit: { mean: 2353.8, median: 2228.7, p10: 1658.7, p90: 3181.3, rand: 993.9 },
+    src: 'Data: seeds/tier-list.js over 25,000 Pyromancer v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,353.8 / +347.9 vs greedy, +43.0 vs v2; 4p 2,704.0 / +446.3 on 2,000 reserved layouts, engine 76574c5).' },
   shadow: {
     name: 'Shadow', file: 'tiers-shadow.json', col: 'var(--opal)',
-    audit: { mean: 1949.0, median: 1867.9, p10: 1455.1, p90: 2512.2, rand: 849.3 },
-    src: 'Data: seeds/tier-list.js over the Shadow v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Shadow v2 policy was trained on).' },
+    audit: { mean: 2185.7, median: 2093.1, p10: 1639.6, p90: 2788.8, rand: 1066.7 },
+    src: 'Data: seeds/tier-list.js over 25,000 Shadow v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,185.7 / +256.2 vs greedy, +38.4 vs v2; 4p 2,469.1 / +331.4 on 2,000 reserved layouts, engine 76574c5).' },
   dancer: {
     name: 'Dancer', file: 'tiers-dancer.json', col: 'var(--garnet)',
-    audit: { mean: 1905.0, median: 1784.1, p10: 1286.2, p90: 2619.5, rand: 714.3 },
-    src: 'Data: seeds/tier-list.js over the Dancer v2 2026-12-10 search labels, rounds 1 and 2 (70,500 decisions on engine d280261, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Dancer v2 policy was trained on).' },
+    audit: { mean: 2097.8, median: 1975.7, p10: 1454.9, p90: 2836.2, rand: 895.8 },
+    src: 'Data: seeds/tier-list.js over 25,000 Dancer v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,097.8 / +266.3 vs greedy, +28.6 vs v2; 4p 2,391.8 / +345.8 on 2,000 reserved layouts, engine 0cc4039).' },
   assassin: {
     name: 'Assassin', file: 'tiers-assassin.json', col: 'var(--ruby)',
-    audit: { mean: 2693.6, median: 2421.2, p10: 1822.1, p90: 3905.9, rand: 1005.3 },
-    src: 'Data: seeds/tier-list.js over 20,000 Assassin v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (4p audit 2,693.6 / +519.7 vs greedy, 1p 2,312.5 / +376.8 on 2,000 reserved layouts, engine 69cd110).' },
+    audit: { mean: 2312.5, median: 2104.6, p10: 1616.8, p90: 3214.1, rand: 1005.0 },
+    src: 'Data: seeds/tier-list.js over 25,000 Assassin v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,312.5 / +376.8 vs greedy, +28.7 vs v2; 4p 2,693.6 / +519.7 on 2,000 reserved layouts, engine 69cd110).' },
   grenadier: {
     name: 'Grenadier', file: 'tiers-grenadier.json', col: 'var(--garnet)',
-    audit: { mean: 2390.0, median: 2237.9, p10: 1660.7, p90: 3307.9, rand: 939.1 },
-    src: 'Data: seeds/tier-list.js over the Grenadier v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3233a67, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Grenadier v2 policy was trained on).' },
+    audit: { mean: 2598.7, median: 2425.8, p10: 1812.9, p90: 3528.5, rand: 1156.3 },
+    src: 'Data: seeds/tier-list.js over 25,000 Grenadier v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,598.7 / +362.9 vs greedy, +36.4 vs v2; 4p 3,018.5 / +509.9 on 2,000 reserved layouts, engine 0cc4039).' },
   bruiser: {
     name: 'Bruiser', file: 'tiers-bruiser.json', col: 'var(--ruby)',
-    audit: { mean: 1912.5, median: 1799.5, p10: 1386.6, p90: 2515.1, rand: 766.3 },
-    src: 'Data: seeds/tier-list.js over the Bruiser v2 2026-12-11 search labels, rounds 1 and 2 (70,500 decisions on engine 3286480, post-Tranquility 3 s, post-audit and post-loot-rotation fixes, with paired-world racing fix 60ccd13 across all stages — the labels the promoted Bruiser v2 policy was trained on).' },
+    audit: { mean: 2115.5, median: 2005.3, p10: 1549.4, p90: 2770.5, rand: 956.7 },
+    src: 'Data: seeds/tier-list.js over 25,000 Bruiser v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,115.5 / +236.9 vs greedy, +38.0 vs v2; 4p 2,414.5 / +312.5 on 2,000 reserved layouts, engine 0cc4039).' },
   heavyblade: {
     name: 'Heavyblade', file: 'tiers-heavyblade.json', col: 'var(--garnet)',
-    audit: { mean: 2373.4, median: 2240.6, p10: 1658.9, p90: 3244.7, rand: 968.7 },
-    src: 'Data: seeds/tier-list.js over 20,000 Heavyblade v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Special 6 s CD; 4p audit 2,373.4 / +320.0 vs greedy, 1p 2,062.9 / +237.0 on 2,000 reserved layouts, engine 0cc4039).' },
+    audit: { mean: 2062.9, median: 1946.8, p10: 1502.2, p90: 2764.8, rand: 962.0 },
+    src: 'Data: seeds/tier-list.js over 25,000 Heavyblade v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Special 6 s CD; 1p audit 2,062.9 / +237.0 vs greedy; 4p 2,373.4 / +320.0 on 2,000 reserved layouts, engine 0cc4039).' },
   hammermaid: {
     name: 'Hammermaid', file: 'tiers-hammermaid.json', col: 'var(--sapphire)',
-    audit: { mean: 2677.3, median: 2510.8, p10: 1842.8, p90: 3595.8, rand: 922.8 },
-    src: 'Data: seeds/tier-list.js over the Hammermaid v3 2026-12-12/13 unified Crit-EV search labels (66,000 decisions: round 1 + round 2 chunks 0–11 on engine d236e36; 4p audit 2,677.3 / +380.8 vs greedy, 1p 2,320.1 / +289.3 from v3-policy-r2 on 2,000 reserved layouts).' },
+    audit: { mean: 2320.1, median: 2192.4, p10: 1604.4, p90: 3103.5, rand: 935.2 },
+    src: 'Data: seeds/tier-list.js over 25,000 Hammermaid v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,320.1 / +289.3 vs greedy; 4p 2,677.3 / +380.8 on 2,000 reserved layouts, engine 69cd110).' },
   wizard: {
     name: 'Wizard', file: 'tiers-wizard.json', col: 'var(--opal)',
-    audit: { mean: 3397.1, median: 3045.2, p10: 1944.0, p90: 5218.1, rand: 1054.3 },
-    src: 'Data: seeds/tier-list.js over 20,000 Wizard v3 unified Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (4p audit 3,397.1 / +675.2 vs greedy, 1p 2,908.8 / +521.2 on 2,000 reserved layouts, engine 76574c5).' },
+    audit: { mean: 2908.8, median: 2597.9, p10: 1735.0, p90: 4346.1, rand: 1055.1 },
+    src: 'Data: seeds/tier-list.js over 25,000 Wizard v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,908.8 / +521.2 vs greedy; 4p 3,397.1 / +675.2 on 2,000 reserved layouts, engine 76574c5).' },
+  sniper: {
+    name: 'Sniper', file: 'tiers-sniper.json', col: 'var(--emerald)',
+    audit: { mean: 2325.6, median: 2218.6, p10: 1679.7, p90: 3093.8, rand: 1051.7 },
+    src: 'Data: seeds/tier-list.js over 25,000 Sniper v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,325.6 / +257.2 vs greedy; 4p 2,645.7 / +330.0 on 2,000 reserved layouts, engine 0cc4039).' },
 };
 
 const parseBuild = s => {
@@ -387,7 +391,7 @@ function sliceData(base, slot, bmode, gem) {
   const parts = gs.map(g => base.byGem[slot][g]);
   const chest = parts.reduce((a, p) => a + p.d[0], 0), shopN = parts.reduce((a, p) => a + p.d[1], 0);
   const tierOfB = v => { for (const [t, lo] of base.tiers) if (lo === null || v >= lo) return t; return 'F'; };
-  const isGain = base.metric === 'dps_increase';
+  const isGain = base.metric === 'dps_increase', LOO = base.looScale || 1.25;
   const raw = [];
   for (let i = 0; i < base.items.length; i++) {
     let n = 0, s = 0, sq = 0, b = 0, nE = 0, sE = 0;
@@ -395,9 +399,9 @@ function sliceData(base, slot, bmode, gem) {
     const id = base.items[i].id, col = (IT[id] || [])[1] || '', nL = n - nE;
     raw.push({
       id, name: base.items[i].name, col, n, s, sq, b, nE, sE, nL, sL: s - sE,
-      loo: n ? 1.25 * (s / n) : null,
-      looE: nE ? 1.25 * (sE / nE) : null,
-      looL: nL ? 1.25 * ((s - sE) / nL) : null,
+      loo: n ? LOO * (s / n) : null,
+      looE: nE ? LOO * (sE / nE) : null,
+      looL: nL ? LOO * ((s - sE) / nL) : null,
     });
   }
   const bl = base.baseline || {};
@@ -412,8 +416,8 @@ function sliceData(base, slot, bmode, gem) {
       const bA = slAll.byColour[r.col] ?? slAll.mu;
       const bE = slEarly.byColour[r.col] ?? slEarly.mu;
       const bL = slLate.byColour[r.col] ?? slLate.mu;
-      const v = r1(1.25 * mAdv + bA);
-      items.push({ id: r.id, name: r.name, tier: tierOfB(v), value: v, se: seAdv !== null ? r1(1.25 * seAdv) : null, best: r1(100 * r.b / r.n),
+      const v = r1(LOO * mAdv + bA);
+      items.push({ id: r.id, name: r.name, tier: tierOfB(v), value: v, se: seAdv !== null ? r1(LOO * seAdv) : null, best: r1(100 * r.b / r.n),
         early: r.nE ? r1(r.looE + bE) : null, late: r.nL ? r1(r.looL + bL) : null, n: r.n });
     } else {
       const v = r1(mAdv);
@@ -654,7 +658,7 @@ function render() {
   document.title = c.name + ' tier list';
   const dec = D.decisions.toLocaleString('en');
   if (bm === 'all') {
-    $('lede').textContent = c.name + ' chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured by search on ' + dec + ' decisions from the trained run solver. Four-player Hard, Random Kingdom start, 120-second final fight.';
+    $('lede').textContent = c.name + ' chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured on ' + dec + ' decisions from the trained run solver. One-player (Solo) Hard, Random Kingdom start, 120-second final fight.';
   } else if (bm === 'is') {
     $('lede').textContent = c.name + ', builds that already carry ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ': ' + dec + ' decisions (chests 3–6, shops 2–4). Items offered fewer than ' + MIN_N + ' times there are left out; a later shop can still swap the gem.';
   } else {
@@ -685,7 +689,7 @@ function renderRunDps() {
   $('runDps').innerHTML =
     '<div class="rd-top">' +
       '<div class="rd-main">' +
-        '<span class="rd-kicker">' + esc(c.name) + ' · Expected end-of-run DPS</span>' +
+        '<span class="rd-kicker">' + esc(c.name) + ' · Expected end-of-run DPS (1P Solo)</span>' +
         '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + ' of ' + DPS_ORDER.length + '</span></div>' +
       '</div>' +
       '<div class="rd-metrics">' +
@@ -696,7 +700,7 @@ function renderRunDps() {
       '</div>' +
     '</div>' +
     '<div class="rd-all" role="group" aria-label="Expected end-of-run DPS by class">' + pills + '</div>' +
-    '<p class="rd-note">Mean final-fight DPS (120 s, 4P Hard, Random Kingdom, crits off, luck 0) across 2,000 reserved layouts with each class’s promoted v2 policy.</p>';
+    '<p class="rd-note">Mean final-fight DPS (120 s, 1P Hard Solo, Random Kingdom, expected-value crits, luck 0) across 2,000 reserved layouts with each class’s promoted v3 policy.</p>';
 }
 
 function setClass(k, keepSel = false) {
