@@ -1,10 +1,10 @@
 # Rabbit and Steel Tools
 
-Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item & shop tier lists, single-target gem & loot DPS calculators, and in-game mods.
+Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item & gem tier lists, single-target gem & loot DPS calculators, and in-game mods.
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
-- [Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid, Wizard, Sniper)
+- [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid, Wizard, Sniper)
 - [Reloaded II Mods](https://wdlrb.github.io/rns-tools/mods/) ([GitHub Releases](https://github.com/wdlrb/rns-tools/releases)):
   - **Run Advisor v0.14.19** — [Download `RNSReloaded.RunAdvisor-0.14.19.zip`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.19/RNSReloaded.RunAdvisor-0.14.19.zip) (Reloaded II + RNSReloaded (Node.js 22 bundled), 109.1 MB) · [`RNSReloaded.RunAdvisor.0.14.19.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v0.14.19/RNSReloaded.RunAdvisor.0.14.19.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v0.14.19) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#run-advisor)
   - **Quick Pick v0.1.7** — [Download `RNSReloaded.QuickPick-0.1.7.zip`](https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick-0.1.7.zip) (Reloaded II + RNSReloaded (optional: Run Advisor for Ctrl+6), 1.1 MB) · [`RNSReloaded.QuickPick.0.1.7.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick.0.1.7.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/quick-pick-v0.1.7) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#quick-pick)
