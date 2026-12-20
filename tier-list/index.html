@@ -545,12 +545,34 @@ const ico = (id, px) => {
   if (i < 0) return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
   return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px;box-shadow:0 0 0 2px ' + (ch ? ch[1] : '#888') + ';background-image:url(' + BASE + 'icons.png);background-size:' + 20 * px + 'px ' + Math.ceil(ORDER.length / 20) * px + 'px;background-position:-' + (i % 20) * px + 'px -' + Math.floor(i / 20) * px + 'px"></span>';
 };
-const gemIco = (gemKey, px) => {
-  const col = (CHEST[gemKey] || [])[1] || 'var(--lilac)';
-  return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"><svg viewBox="0 0 28 28" width="' + px + '" height="' + px + '" aria-hidden="true">' +
-    '<polygon points="14,2 25,11 14,26 3,11" fill="' + col + '" stroke="rgba(255,255,255,.32)" stroke-width="1.2"/>' +
-    '<polygon points="14,2 25,11 14,12 3,11" fill="rgba(255,255,255,.26)"/>' +
-    '<polygon points="14,2 19,11 14,26 9,11" fill="rgba(255,255,255,.12)"/>' +
+const GC = { // rim, body, shade (matches the class calculators)
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'],
+};
+const SHAPE = { // outline in a 24 box, and the point it shrinks towards
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12],
+};
+const GLYPH = { // slot marks in a 24 box
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>',
+};
+const gemIco = (gemKey, px, slot) => {
+  const c = GC[gemKey], sh = SHAPE[gemKey];
+  if (!c || !sh) return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
+  const [rim, body, shade] = c, [d, cx, cy] = sh;
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"><svg viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true">' +
+    '<path d="' + d + '" fill="' + rim + '" stroke="#140d26" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/>' +
+    '<path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot && GLYPH[slot] ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') +
     '</svg></span>';
 };
 const tierOf = (v, tiers = D.tiers) => { for (const [t, lo] of tiers) if (lo === null || v >= lo) return t; return 'F'; };
@@ -670,7 +692,7 @@ function gemCardHtml(g) {
     slotPeers.map(x => {
       const xv = gVal(x), xt = xv != null ? gTierOf(xv) : null;
       return '<button type="button" class="xc" data-gid="' + x.id + '"' + (x.id === g.id ? ' aria-current="true"' : '') + '>' +
-        '<i style="width:8px;height:8px;border-radius:50%;background:' + CHEST[x.gem][1] + ';flex:none"></i>' +
+        gemIco(x.gem, 15) +
         '<span>' + esc(x.gemName) + '</span>' +
         (xt ? '<span class="tbadge" style="background:' + TCOL[xt] + '">' + xt + '</span>' : '') +
         '<span style="color:' + (xv == null ? 'var(--faint)' : xv >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(xv) + '</span></button>';
@@ -680,7 +702,7 @@ function gemCardHtml(g) {
     ? '<button type="button" class="gcta" data-items-gem="' + g.slot + ':' + g.gem + '">See item tier list with ' + esc(g.name) + ' →</button>'
     : '';
   return '<button type="button" class="x" data-close aria-label="Close">×</button>' +
-    '<div class="ihead">' + gemIco(g.gem, 48) + '<div><div class="iname">' + esc(g.name) + '</div><div class="iset">' +
+    '<div class="ihead">' + gemIco(g.gem, 52, g.slot) + '<div><div class="iname">' + esc(g.name) + '</div><div class="iset">' +
       (info.ability ? esc(info.ability) + ' · ' : '') + esc(g.slotName) + ' slot</div></div></div>' +
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" style="color:' + (!hasV ? 'var(--faint)' : v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>' +
       (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') +
@@ -800,7 +822,7 @@ function boardGems() {
         (bm !== 'all' ? '<td>' + g.best.toFixed(0) + '%</td>' : '') +
         '<td>' + sg(g.byShop[0]) + '</td><td>' + sg(g.byShop[1]) + '</td><td>' + sg(g.byShop[2]) + '</td><td>' + sg(g.byShop[3]) + '</td>' +
         '<td style="color:' + (g.replacing == null ? 'var(--faint)' : g.replacing >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(g.replacing) + '</td>');
-      return '<tr data-id="' + g.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + gemIco(g.gem, 22) +
+      return '<tr data-id="' + g.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + gemIco(g.gem, 24, g.slot) +
         '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' +
         '<span class="tn">' + esc(g.name) + '</span>' +
         (isSwap ? '<em class="tag">swap</em>' : '') +
@@ -825,7 +847,7 @@ function boardGems() {
         const v = gVal(g), dim = !gMatches(g, terms), info = gInfo(g);
         const isSwap = gMode === 'replacing' || (gMode === 'adds' && g.swapOnly);
         return '<button class="gtile' + (dim ? ' dim' : '') + '" data-id="' + g.id + '" aria-pressed="' + (g.id === gSel) + '" title="' + esc(g.name + (info.ability ? ' (' + info.ability + ')' : '') + ' ' + sg(v) + ' DPS') + '" aria-label="' + esc(g.name) + ', ' + sg(v) + ' DPS">' +
-          gemIco(g.gem, 26) +
+          gemIco(g.gem, 30, g.slot) +
           '<span class="gt-body"><span class="gt-name">' + esc(g.name) + (isSwap ? '<em class="tag">swap</em>' : '') + '</span>' +
           (info.ability ? '<span class="gt-sub">' + esc(info.ability) + '</span>' : '') + '</span>' +
           '<span class="gt-val" style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span></button>';
@@ -933,8 +955,9 @@ function shop() {
   const col = n => GEMC[n.split(' ')[0]] || 'var(--lilac)';
   $('bars').innerHTML = D.buys.map(b => {
     const v = vb(b), rp = b.adds === null, w = Math.abs(v) / span * 100, left = v >= 0 ? z : z - w;
-    const isGem = /Upgrade$/.test(b.name), gt = isGem && v != null ? gTierOf(v) : null;
-    return '<div class="bar"' + (rp ? ' title="Always replaces a ' + SLOTS[fSlot] + ' gem in this view"' : '') + '><span class="lab"><i style="background:' + col(b.name) + '"></i>' +
+    const pg = parseGemBuy(b), gt = pg && v != null ? gTierOf(v) : null;
+    const mark = pg ? gemIco(pg.gem, 18, pg.slot) : '<i style="background:' + col(b.name) + '"></i>';
+    return '<div class="bar"' + (rp ? ' title="Always replaces a ' + SLOTS[fSlot] + ' gem in this view"' : '') + '><span class="lab">' + mark +
       (gt ? '<span class="tbadge" style="background:' + TCOL[gt] + '">' + gt + '</span>' : '') +
       '<span>' + esc(b.name.replace(' Upgrade', '')) + '</span>' + (rp ? '<em class="tag">swap</em>' : '') + '</span><span class="track" style="--z:' + z + '%"><span class="fill" style="left:' + left + '%;width:' + w + '%;background:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + (rp ? ';opacity:.55' : '') + '"></span></span><span class="num">' + sg(v) + '</span></div>';
   }).join('');
@@ -942,7 +965,7 @@ function shop() {
 }
 
 function chips() {
-  $('chips').innerHTML = Object.entries(CHEST).map(([k, [n, c]]) => '<button class="chip" data-c="' + k + '" aria-pressed="' + shown.has(k) + '"><i style="background:' + c + '"></i>' + n + '</button>').join('');
+  $('chips').innerHTML = Object.entries(CHEST).map(([k, [n, c]]) => '<button class="chip" data-c="' + k + '" aria-pressed="' + shown.has(k) + '">' + (tab === 'gems' ? gemIco(k, 16) : '<i style="background:' + c + '"></i>') + n + '</button>').join('');
 }
 
 function updateMethodText() {
@@ -1006,6 +1029,7 @@ function render() {
   if (!D.items.some(i => i.id === sel)) { sel = D.items.length ? D.items[0].id : null; if (tab === 'items') mOpen = false; }
   const gs = gemsOf(D).filter(g => gVal(g) != null);
   if (!gs.some(g => g.id === gSel)) { gSel = gs.length ? gs[0].id : null; if (tab === 'gems') mOpen = false; }
+  chips();
   renderRunDps();
   board(); side(); shop();
 }
