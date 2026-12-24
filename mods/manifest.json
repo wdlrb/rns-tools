@@ -1,6 +1,6 @@
 {
-  "publishedAt": "2026-12-16T10:48:34.394Z",
-  "sourceCommit": "66f15e89890e20c786810cade080c6eea6b4f8ec",
+  "publishedAt": "2026-12-24T23:31:30.115Z",
+  "sourceCommit": "610c5da71fea4efcfaf98c90a6117b666166e355",
   "nugetSourceUrl": "https://api.nuget.org/v3/index.json",
   "nugetPublished": false,
   "mods": [
@@ -63,6 +63,26 @@
       "summary": "Renders Discord-style :emoji: shortcodes (static PNG and animated GIF, shipping with 12 built-in RNS Discord & reaction emojis including :tasshaplush:, :hbplush:, :hbplushmk2:, :rbplush:, :gbplush:, :rnsfishing:, animated :leirplush:, :pensive:, :wiltedrose:, :six:, :seven:, and :skull:, plus drop-in custom emoji packs) inline in Rabbit & Steel chat history and floating chat toasts, with emoji-aware line wrapping, live :emoji autocomplete popup, and local /emojis + /reloademojis commands. Works in vanilla online lobbies.",
       "requirements": "Reloaded II + RNSReloaded (no Node.js needed)",
       "installDoc": "mods/chatemojis/mod/package/INSTALL.md"
+    },
+    {
+      "slug": "buff-icons",
+      "publishTarget": "public",
+      "modId": "RNSReloaded.BuffIcons",
+      "name": "Buff Icons",
+      "version": "0.1.0",
+      "tag": "buff-icons-v0.1.0",
+      "zipName": "RNSReloaded.BuffIcons-0.1.0.zip",
+      "sizeBytes": 104539,
+      "sha256": "5997c6b91ddda97fb71b4c37e81d9ab1124a241c612bd06362decd2f670abaa7",
+      "downloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/buff-icons-v0.1.0/RNSReloaded.BuffIcons-0.1.0.zip",
+      "nupkgName": "RNSReloaded.BuffIcons.0.1.0.nupkg",
+      "nupkgSizeBytes": 107866,
+      "nupkgSha256": "dd6fa4d6fa45ca437d6d7c7f341a0caca7f5c38dd7918410f6f095476a7fe851",
+      "nupkgDownloadUrl": "https://github.com/wdlrb/rns-tools/releases/download/buff-icons-v0.1.0/RNSReloaded.BuffIcons.0.1.0.nupkg",
+      "releaseUrl": "https://github.com/wdlrb/rns-tools/releases/tag/buff-icons-v0.1.0",
+      "summary": "Enlarge and reposition buff and debuff icons in Rabbit & Steel. Supports both character-attached icons (bigger and/or offset around your character) and a fixed on-screen HUD buff bar (with optional separate buff/debuff anchors, backdrop, scaled countdown timers & stack numbers, live Preview Mode, Reloaded II Configure Mod UI, and local /buffs chat commands). Purely visual and safe in vanilla online lobbies.",
+      "requirements": "Reloaded II + RNSReloaded (no Node.js needed)",
+      "installDoc": "mods/bufficons/mod/package/INSTALL.md"
     }
   ]
 }
