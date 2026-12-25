@@ -101,17 +101,17 @@ footer a{color:var(--mute)}
         <div class="mod-card">
           <div class="mod-top">
             <h3 class="mod-title" style="margin:0;color:var(--ink)"><span class="dot" style="background:var(--garnet)"></span>Quick Pick</h3>
-            <span class="badge">v0.1.7</span>
+            <span class="badge">v0.1.8</span>
           </div>
-          <p class="mod-desc">Keyboard quick-picking for chests (1-5, multiplayer multi-pick chat like 125 + auto-pick once teammates select), shops (1-4 gems, Shift+1-5 heal/level/potions, Shift+6 spend all leftover gold on Level Ups), Ctrl+key teammate-targeted chat recommendations, and an optional Run Advisor integration (Ctrl+6) that recommends every player their best chest items or shop gems with expected DPS gains in chat.</p>
-          <div class="mod-meta">RNSReloaded.QuickPick-0.1.7.zip · 1.1 MB · Reloaded II + RNSReloaded (optional: Run Advisor for Ctrl+6)</div>
-          <div class="sha">ZIP SHA-256: edbd4b68d2c2b9a99b410dd9fefdd90caf96bb9ba0c75472f6109a0198008a64</div>
-          <div class="sha">NUPKG SHA-256: 8a48449e7d6f64f457275846605b9d3959f1bf802d4b680cb53dbcb601a8aa82</div>
+          <p class="mod-desc">Keyboard quick-picking for chests (1-5, multiplayer multi-pick chat like 125 + auto-pick once teammates select), shops (1-4 gems, Shift+1-5 heal/level/potions, Shift+6 spend all leftover gold on Level Ups), Ctrl+key teammate-targeted chat recommendations voiced randomly by Tassha, Asha, or Twili (with character-colored local sender header spoofing and [Name] tags for vanilla teammates, configurable in Reloaded II), and an optional Run Advisor integration (Ctrl+6).</p>
+          <div class="mod-meta">RNSReloaded.QuickPick-0.1.8.zip · 1.1 MB · Reloaded II + RNSReloaded (optional: Run Advisor for Ctrl+6)</div>
+          <div class="sha">ZIP SHA-256: 61cec51fb504d9278035d496d5e781d88a6590bb50977840f4b275ca88bbcd16</div>
+          <div class="sha">NUPKG SHA-256: f3242e2accf116561ea10ccc34a12af65baa8c6b29d5322323e210d067120731</div>
           <div class="mod-actions">
-            <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick-0.1.7.zip">Download .zip</a>
-            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick.0.1.7.nupkg">Download .nupkg</a>
+            <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.8/RNSReloaded.QuickPick-0.1.8.zip">Download .zip</a>
+            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.8/RNSReloaded.QuickPick.0.1.8.nupkg">Download .nupkg</a>
             <a class="btn btn-sec" href="#quick-pick">Install &amp; controls</a>
-            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/tag/quick-pick-v0.1.7" target="_blank" rel="noopener">Release notes</a>
+            <a class="btn btn-sec" href="https://github.com/wdlrb/rns-tools/releases/tag/quick-pick-v0.1.8" target="_blank" rel="noopener">Release notes</a>
           </div>
         </div>
         <div class="mod-card">
@@ -192,8 +192,8 @@ footer a{color:var(--mute)}
     </section>
     <section class="guide-card" id="quick-pick">
       <div class="mod-top" style="margin-bottom:10px">
-        <h2 style="margin:0">Quick Pick <span class="badge" style="vertical-align:middle">v0.1.7</span></h2>
-        <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.7/RNSReloaded.QuickPick-0.1.7.zip">Download RNSReloaded.QuickPick-0.1.7.zip</a>
+        <h2 style="margin:0">Quick Pick <span class="badge" style="vertical-align:middle">v0.1.8</span></h2>
+        <a class="btn" href="https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.1.8/RNSReloaded.QuickPick-0.1.8.zip">Download RNSReloaded.QuickPick-0.1.8.zip</a>
       </div>
 <p>Fast keyboard controls for chests, shops, multiplayer multi-pick etiquette, and chat item recommendations.</p>
 <h3>Install</h3>
@@ -207,8 +207,8 @@ footer a{color:var(--mute)}
 <h4>Chests</h4>
 <ul>
   <li><strong><code>1</code>–<code>5</code></strong>: Pick chest item 1–5 (left to right).<ul><li><strong>Solo (or last player picking)</strong>: picks immediately.</li><li><strong>Multiplayer</strong>: opens a brief 0.6 s combo window.</li><li>Press one key (e.g. <code>2</code>) -&gt; picks item 2 when the window finishes (or press <code>Enter</code> right away).</li><li>Press multiple keys (e.g. <code>1</code>, <code>2</code>, <code>5</code>) -&gt; posts <code>125</code> in chat and watches the party; as soon as every other unfinished player selects an item, automatically picks the first uncontested item in the order you pressed (or your first choice if all are contested).</li><li>Press an already-queued number again to remove it; press <code>Esc</code> or <code>Backspace</code> to cancel.</li></ul></li>
-  <li><strong><code>Ctrl + 1</code>–<code>5</code></strong>: Recommend chest item 1–5 in chat.<ul><li>In multiplayer, opens a quick target strip: press <code>1</code>–<code>3</code> to mention a specific teammate (<code>@Name recommend #3 Item</code>), press <code>Space</code>/<code>Enter</code> (or wait 2.5 s) to post to general chat, or <code>Esc</code> to cancel.</li></ul></li>
-  <li><strong><code>Ctrl + 6</code></strong> *(optional, off by default)*: Recommend every unfinished player their best chest item (with expected DPS gain) in chat using <strong>Run Advisor</strong> (optimal party assignment across unclaimed items).</li>
+  <li><strong><code>Ctrl + 1</code>–<code>5</code></strong>: Recommend chest item 1–5 in chat.<ul><li>Voiced randomly by <strong>Tassha</strong>, <strong>Asha</strong>, or <strong>Twili</strong> in their in-game tone (with character-colored sender headers on your screen and for teammates running Quick Pick, and <code>[Tassha]</code> / <code>[Asha]</code> / <code>[Twili]</code> tags for vanilla teammates).</li><li>In multiplayer, opens a quick target strip: press <code>1</code>–<code>3</code> to mention a specific teammate (<code>@Name ...</code>), press <code>Space</code>/<code>Enter</code> (or wait 2.5 s) to post to general chat, or <code>Esc</code> to cancel.</li></ul></li>
+  <li><strong><code>Ctrl + 6</code></strong> *(optional, off by default)*: Recommend chest items (with expected DPS gain) in chat using <strong>Run Advisor</strong> (currently solo-only while Run Advisor is solo-only).</li>
 </ul>
 <h4>Shops</h4>
 <ul>
@@ -217,16 +217,17 @@ footer a{color:var(--mute)}
   <li><strong><code>Shift + 2</code></strong>: Buy 1 Level Up.</li>
   <li><strong><code>Shift + 3</code>–<code>5</code></strong>: Buy Potion 1–3 (left to right).</li>
   <li><strong><code>Shift + 6</code></strong>: Buy Level Ups with all leftover gold.</li>
-  <li><strong><code>Ctrl + 1</code>–<code>4</code></strong>: Recommend Gem 1–4 in chat (with teammate picker in multiplayer).</li>
+  <li><strong><code>Ctrl + 1</code>–<code>4</code></strong>: Recommend Gem 1–4 in chat (voiced by Tassha / Asha / Twili, with teammate picker in multiplayer).</li>
   <li><strong><code>Ctrl + Shift + 1</code>–<code>5</code></strong>: Recommend Heal / Level Up / Potion 1–3 in chat.</li>
-  <li><strong><code>Ctrl + 6</code></strong> *(optional, off by default)*: Recommend every player which shop gems to buy (with expected DPS gain) or skip in chat using <strong>Run Advisor</strong>.</li>
+  <li><strong><code>Ctrl + 6</code></strong> *(optional, off by default)*: Recommend shop gems to buy or skip in chat using <strong>Run Advisor</strong>.</li>
 </ul>
-<h4>Optional Run Advisor Integration (<code>Ctrl + 6</code>)</h4>
-<ol>
-  <li>Install and enable <strong>Run Advisor</strong> (<code>RNSReloaded.RunAdvisor</code> <code>0.14.11</code>+) alongside <strong>Quick Pick</strong> in Reloaded II (optional dependency — Quick Pick works standalone without it).</li>
-  <li>Select <strong>Quick Pick</strong> in Reloaded II, click <strong>Configure Mod</strong>, and enable <strong>Run Advisor Party Recommend (Ctrl+6)</strong>.</li>
-  <li>Changes apply immediately (including live while the game is running).</li>
-</ol>
+<h4>Configure Mod (Reloaded II)</h4>
+<p>Select <strong>Quick Pick</strong> in Reloaded II and click <strong>Configure Mod</strong> (changes apply live, even while the game is running):</p>
+<ul>
+  <li><strong>Character-Voiced Recommendations</strong> *(default: ON)*: Voice <code>Ctrl</code>+key recommendations randomly as <strong>Tassha</strong>, <strong>Asha</strong>, or <strong>Twili</strong> with context-aware item/gem/heal/utility flavor text (turn OFF for plain <code>recommend ...</code> text).</li>
+  <li><strong>Spoof Recommendation Chat Sender Header</strong> *(default: ON)*: Locally replace the chat sender name &amp; color with <strong>Tassha</strong>, <strong>Asha</strong>, or <strong>Twili</strong> (stripping the <code>[Name]</code> prefix from the message body) on your screen and for teammates running Quick Pick, while keeping <code>[Name]</code> intact on the wire for vanilla teammates.</li>
+  <li><strong>Run Advisor Party Recommend (Ctrl+6)</strong> *(default: OFF)*: Optional integration when <strong>Run Advisor</strong> (<code>RNSReloaded.RunAdvisor</code>) is also enabled.</li>
+</ul>
 <h4>Toggle</h4>
 <ul>
   <li><strong><code>F3</code></strong>: Toggle Quick Pick <strong>ON / OFF</strong> (persists in <code>settings.json</code>). Leaves <code>F9</code>/<code>F11</code> free for Run Advisor.</li>
@@ -304,7 +305,7 @@ footer a{color:var(--mute)}
     </section>
 
     <footer>
-      Published from <code>wdlrb/rns</code> (46e3b84). Requires <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a>.
+      Published from <code>wdlrb/rns</code> (dce1d5d). Requires <a href="https://reloaded-project.github.io/Reloaded-II/" target="_blank" rel="noopener">Reloaded II</a> and <a href="https://github.com/NotNite/RNSReloaded" target="_blank" rel="noopener">RNSReloaded</a>.
     </footer>
   </div>
 </main>
