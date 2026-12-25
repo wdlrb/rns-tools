@@ -230,12 +230,12 @@ footer{color:var(--faint);font-size:13px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1 id="title">Spellsword tier list</h1>
-<p class="sub" id="lede">Spellsword chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured on 25,000 decisions from the trained run solver. One-player (Solo) Hard, Random Kingdom start, 120-second final fight.</p>
+<h1 id="title">Spellsword</h1>
+<p class="sub" id="lede">Solo · 25,000 decisions</p>
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="listModeSeg" role="group" aria-label="Game mode">
-    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry (preview)</button>
+    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
   </div>
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
     <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button><button data-cls="sniper" aria-pressed="false">Sniper</button>
@@ -268,12 +268,12 @@ footer{color:var(--faint);font-size:13px}
     </div>
     <div class="gpick hide" id="gshopPick">
       <select id="gShop" aria-label="Shop timing">
-        <option value="adds">Empty slot (all shops)</option>
+        <option value="adds">Empty slot</option>
         <option value="s0">Shop 1</option>
         <option value="s1">Shop 2</option>
         <option value="s2">Shop 3</option>
         <option value="s3">Shop 4</option>
-        <option value="replacing">Swapping (replace gem)</option>
+        <option value="replacing">Swapping</option>
       </select>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Chest colours"></div>
@@ -285,7 +285,7 @@ footer{color:var(--faint);font-size:13px}
   <div class="col">
     <div class="surv-panel" id="survPanel" aria-label="Carry survival items"></div>
     <div class="movers" id="movers" aria-label="Biggest movers versus all builds"></div>
-    <div class="board" id="board" aria-label="Tier board"><p class="empty" style="padding:16px">Loading the tier data…</p></div>
+    <div class="board" id="board" aria-label="Tier board"><p class="empty" style="padding:16px">Loading…</p></div>
     <div class="pot-note" id="potNote"></div>
   </div>
   <aside class="card side" id="side" aria-live="polite"></aside>
@@ -293,24 +293,23 @@ footer{color:var(--faint);font-size:13px}
 
 <section class="band" id="shopSec" style="background:var(--bg2)"><div class="wrap">
   <div class="shop-head">
-    <h2 id="shopH">Shop purchases</h2>
-    <button type="button" class="shop-link" id="openGemsBtn">Open Gem Tier List →</button>
+    <h2 id="shopH">Shop</h2>
+    <button type="button" class="shop-link" id="openGemsBtn">Gems →</button>
   </div>
-  <p class="sub">What one purchase adds to expected final DPS on top of the rest of the same bundle, when it fills an empty slot. Gold not spent goes to levels and later shops. Replacing a gem the slot already holds is a different choice and usually costs DPS. Best bundle is how often search's best bundle included it when offered.</p>
   <div class="shop">
     <div class="bars" id="bars"></div>
-    <div class="scroll"><table id="shopT"><thead><tr><th>Purchase</th><th>Shop 1</th><th>Shop 2</th><th>Shop 3</th><th>Shop 4</th><th>Replacing</th><th>Best bundle</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="shopT"><thead><tr><th>Purchase</th><th>Shop 1</th><th>Shop 2</th><th>Shop 3</th><th>Shop 4</th><th>Replacing</th><th>Best</th></tr></thead><tbody></tbody></table></div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>How it was measured</h2>
+  <h2>Method</h2>
   <div class="notes">
-    <p id="howMain"><b>Search labels.</b> At each labelled decision in 1-player (Solo) Hard runs, every legal option is scored by the class's promoted v3 policy and critic trained over shared imagined futures (the last chest is scored directly by the fight simulator). Each item's <b>DPS gain</b> is its leave-one-out advantage over the other offered items beside it (5-item chests 1–2, 3-item chests 3–6), shifted by the per-chest-colour baseline anchored so the 19 pure zero-DPS items average 0 DPS — removing both the average-alternative offset and cross-colour chest-strength bias (<span id="offers">150 to 400</span> offers each; separate early/late and per-gem-filter baselines).</p>
-    <p><b>What it covers.</b> Final-build DPS in the modelled fight: luck 0, expected-value crits, tuned rotation, typical gold and XP. Not survival, dodging, team roles or clear rate. The decisions come from runs played the way the trained network plays them, so a build-dependent item or gem is judged in the builds that network reaches.</p>
-    <p id="howRead"><b>Reading the tiers.</b> Numbers reflect expected final-build DPS added over taking a blank/0-DPS item (an average chest item adds ~+120 to +200 DPS depending on class; only actively harmful drawback items sit well below 0). Values depend on the build and what else is offered: a C item can be the right pick in the right build. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds and chests (wide means synergy-dependent).</p>
+    <p id="howMain"><b>Score.</b> DPS gain vs 0-DPS item (<span id="offers">150–400</span> offers/item), colour-adjusted.</p>
+    <p id="howCov"><b>Model.</b> Crit-EV DPS, luck 0. Survival tags are callouts only.</p>
+    <p id="howRead"><b>Stats.</b> <b>Best</b> = #1 pick % · <b>±</b> = SE · <b>10th–90th</b> = build spread.</p>
   </div>
-  <footer><p style="margin-top:18px"><span id="src">Data: seeds/tier-list.js over v3 1-player Crit-EV decisions scored by each class's promoted v3 policy and critic.</span> Item text and icons: rns.miraheze.org Loot page via cronox123/RabbitAndSteel-WebTool. Ability gem text: rns.miraheze.org wiki.</p></footer>
+  <footer><p style="margin-top:14px"><span id="src">Solo v3 · 25,000 decisions</span> · Icons/text: rns.miraheze.org</p></footer>
 </div></section>
 
 <script>
@@ -393,30 +392,30 @@ const CLS = {
 const LIST_MODES = {
   solo: {
     label: 'Solo',
-    short: '1P Solo',
+    short: 'Solo',
     fileFor: k => CLS[k].file,
-    itemMetric: 'Expected final-build DPS gain',
-    ledeItems: (name, dec) => name + ' chest items ranked by expected final-build DPS increase over taking a blank/0-DPS item, measured on ' + dec + ' decisions from the trained run solver. One-player (Solo) Hard, Random Kingdom start, 120-second final fight.',
-    ledeGems: (name, dec) => name + ' gem upgrades ranked by expected final-build DPS added into an empty slot across ' + dec + ' decisions (net of gold opportunity cost). One-player (Solo) Hard, Random Kingdom start, 120-second final fight.',
-    srcFor: k => CLS[k].src,
+    itemMetric: 'DPS gain',
+    ledeItems: (name, dec) => 'Solo · ' + dec + ' decisions',
+    ledeGems: (name, dec) => 'Solo · ' + dec + ' decisions',
+    srcFor: k => 'Solo v3 · 25,000 ' + CLS[k].name + ' decisions',
   },
   '4p-carry': {
-    label: '4P Carry (preview)',
+    label: '4P Carry',
     short: '4P Carry',
     fileFor: k => 'tiers-4p-carry-' + k + '.json',
-    itemMetric: 'Expected 4P Carry value (DPS-eq)',
-    ledeItems: (name, dec) => name + ' 4P Carry chest items (makeshift preview from ' + dec + ' V4 training labels; full 15k pass coming next). Ranked by 4P DPS-equivalent value: Lunar, 2 carries at 100% uptime, 2 pubs at 25% uptime (75% KO), Farrah Area 1–3 enrage, mandatory Shop 1 Regen Potion, breakables disabled.',
-    ledeGems: (name, dec) => name + ' 4P Carry gem upgrades (makeshift preview from ' + dec + ' V4 training labels). Ranked by 4P DPS-equivalent value added into an empty slot (Lunar, Farrah Area 1–3 enrage, 2-carry 100% / 2-pub 25% uptime).',
-    srcFor: k => 'Makeshift preview: seeds/tier-list-4p.js over 2,000 ' + CLS[k].name + ' V4 4P Carry training labels (K=16..32, Lunar, Farrah Area 1–3 enrage, 2-carry 100% / 2-pub 25% uptime, breakables disabled). Full 15k post-training pass coming next.',
+    itemMetric: '4P Carry DPS-eq',
+    ledeItems: (name, dec) => '4P Carry preview · ' + dec + ' labels · breakables off',
+    ledeGems: (name, dec) => '4P Carry preview · ' + dec + ' labels',
+    srcFor: k => '4P Carry preview · 2,000 ' + CLS[k].name + ' labels',
   },
   '4p-normal': {
     label: '4P Normal',
     short: '4P Normal',
     fileFor: k => 'tiers-4p-normal-' + k + '.json',
-    itemMetric: 'Expected 4P Normal value (DPS-eq)',
-    ledeItems: (name, dec) => name + ' 4P Normal chest items (from ' + dec + ' V4 4P decisions). Ranked by 4P DPS-equivalent value: coordinated Lunar lobby at 82% uptime, Kingdom Area 1–3 enrage, mandatory Shop 1 Regen Potion, 120-way chest assignment.',
-    ledeGems: (name, dec) => name + ' 4P Normal gem upgrades (from ' + dec + ' V4 4P decisions). Ranked by 4P DPS-equivalent value added into an empty slot.',
-    srcFor: k => 'Data: seeds/tier-list-4p.js over ' + CLS[k].name + ' V4 4P Normal decisions (Lunar, 82% uptime, Kingdom Area 1–3 enrage, coordinated 120-way chests).',
+    itemMetric: '4P Normal DPS-eq',
+    ledeItems: (name, dec) => '4P Normal · ' + dec + ' decisions',
+    ledeGems: (name, dec) => '4P Normal · ' + dec + ' decisions',
+    srcFor: k => '4P Normal · ' + CLS[k].name + ' labels',
   },
 };
 const AVAILABLE_LIST_MODES = new Set(['solo', '4p-carry']);
@@ -719,20 +718,20 @@ function cardHtml(it) {
     const ct = tierOf(ci.value, base.tiers);
     return '<button type="button" class="xc" data-xcls="' + k + '"' + (k === cls ? ' aria-current="true"' : '') + '><span>' + esc(CLS[k].name) + '</span><span class="tbadge" style="background:' + TCOL[ct] + '">' + ct + '</span><span style="color:' + (ci.value >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(ci.value) + '</span></button>';
   }).filter(Boolean);
-  const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes (all builds)</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
+  const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
   const survBadge = it.survival
-    ? '<div class="surv-badge"><b>' + esc(it.survival.tag) + '</b> — ' + esc(it.survival.detail) + '</div>' : '';
+    ? '<div class="surv-badge"><b>' + esc(it.survival.tag) + '</b> · ' + esc(it.survival.detail) + '</div>' : '';
   const brkNote = it.disabledBreakable
-    ? '<div class="delta" style="color:var(--neg)">Breakable disabled in Carry (counts as spent for Fanciful Book / Apple Plate)</div>' : '';
+    ? '<div class="delta" style="color:var(--neg)">Disabled in Carry (spent)</div>' : '';
   const splitDps = it.selfDps != null && it.partyDps != null
-    ? '<div class="delta">Self final DPS: <b>' + sg(it.selfDps) + '</b> · 4P party DPS: <b>' + sg(it.partyDps) + '</b></div>' : '';
-  return '<button type="button" class="x" data-close aria-label="Close">×</button><div class="ihead">' + ico(it.id, 52) + '<div><div class="iname">' + esc(it.name) + '</div><div class="iset">' + (ch ? ch[0] + ' chest' : '') + (t[2] ? ' · ' + esc(t[2]) + ' set' : '') + '</div></div></div>' +
+    ? '<div class="delta">Self: <b>' + sg(it.selfDps) + '</b> · Party: <b>' + sg(it.partyDps) + '</b></div>' : '';
+  return '<button type="button" class="x" data-close aria-label="Close">×</button><div class="ihead">' + ico(it.id, 52) + '<div><div class="iname">' + esc(it.name) + '</div><div class="iset">' + (ch ? ch[0] : '') + (t[2] ? ' · ' + esc(t[2]) : '') + '</div></div></div>' +
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" style="color:' + (!hasV ? 'var(--faint)' : v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>' + (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') + '</div>' +
     '<div style="color:var(--faint);font-size:13px">' + esc(LIST_MODES[listMode].itemMetric) + subTxt + '</div>' +
     survBadge + brkNote + splitDps +
     (diff !== null ? '<div class="delta">All builds: ' + sg(allIt.value) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
     spread +
-    '<div class="stats"><div' + (mode === 'early' ? ' class="act"' : '') + '><b>' + sg(it.early) + '</b><span>' + earlyLab() + '</span></div><div' + (mode === 'late' ? ' class="act"' : '') + '><b>' + sg(it.late) + '</b><span>Chests 4–6</span></div><div><b>' + it.best.toFixed(0) + '%</b><span>Search\'s best pick</span></div><div><b>' + it.n + '</b><span>Times offered</span></div></div>' +
+    '<div class="stats"><div' + (mode === 'early' ? ' class="act"' : '') + '><b>' + sg(it.early) + '</b><span>' + earlyLab() + '</span></div><div' + (mode === 'late' ? ' class="act"' : '') + '><b>' + sg(it.late) + '</b><span>Chests 4–6</span></div><div><b>' + it.best.toFixed(0) + '%</b><span>Best pick</span></div><div><b>' + it.n + '</b><span>Offered</span></div></div>' +
     (t[3] ? '<p class="txt">' + esc(t[3]) + '</p>' : '') + xBlock;
 }
 
@@ -945,8 +944,7 @@ function renderSurvivalPanel(active, terms) {
   }).join('');
   el.classList.add('on');
   el.innerHTML =
-    '<div class="surv-head"><span class="surv-title">Carry Survival Items (' + surv.length + ')</span>' +
-    '<span class="surv-sub">Max HP, Vanish/Ghost i-frames, Defensive resets/CD, invuln, revive, shields & heal — informational tags only (DPS rankings unchanged)</span></div>' +
+    '<div class="surv-head"><span class="surv-title">Survival (' + surv.length + ')</span><span class="surv-sub">Callouts only</span></div>' +
     '<div class="surv-list">' + chipsHtml + '</div>' +
     (selSurv ? '<div class="mcard">' + cardHtml(selSurv) + '</div>' : '');
 }
@@ -1069,13 +1067,14 @@ function chips() {
 
 function updateMethodText() {
   const n = D ? D.items.map(i => i.n) : [];
-  const offTxt = n.length ? Math.min(...n) + ' to ' + Math.max(...n) : '0';
+  const offTxt = n.length ? Math.min(...n) + '–' + Math.max(...n) : '0';
+  const modeTag = listMode === '4p-carry' ? '4P Carry (Lunar, Farrah enrage, breakables off)' : listMode === '4p-normal' ? '4P Normal (Lunar, Kingdom enrage)' : 'Solo Hard (120s)';
   if (tab === 'gems') {
-    $('howMain').innerHTML = '<b>Shop bundle pairs.</b> At every shop in 1-player (Solo) Hard runs, every legal bundle is scored by the class\'s promoted v3 policy and critic. Each gem\'s <b>DPS gain</b> is the average difference across every pair of shop bundles identical except for buying that gem into an <b>empty slot</b> (net of gold opportunity cost — unspent gold stays for levels or later shops). Replacing an existing gem is tracked separately under <b>Swapping</b>.';
-    $('howRead').innerHTML = '<b>Reading the gem tiers.</b> Cutoffs are <b>S+</b> ≥ +200, <b>S</b> +120 to +199, <b>A</b> +60 to +119, <b>B</b> +20 to +59, <b>C</b> 0 to +19, <b>D</b> −40 to −1, and <b>F</b> &lt; −40 DPS. Negative values in early shops mean locking that slot early costs more expected DPS than waiting for a better gem or spending gold on levels — switch to <b>Shop 4</b> to see late-game fill value.';
+    $('howMain').innerHTML = '<b>Gems.</b> Paired bundle DPS gain into an empty slot (' + modeTag + '). Swaps under <b>Swapping</b>.';
+    $('howRead').innerHTML = '<b>Tiers.</b> S+ ≥ +200 · S +120 · A +60 · B +20 · C 0 · D −40 · F &lt; −40.';
   } else {
-    $('howMain').innerHTML = '<b>Search labels.</b> At each labelled decision in 1-player (Solo) Hard runs, every legal option is scored by the class\'s promoted v3 policy and critic trained over shared imagined futures (the last chest is scored directly by the fight simulator). Each item\'s <b>DPS gain</b> is its leave-one-out advantage over the other offered items beside it (5-item chests 1–2, 3-item chests 3–6), shifted by the per-chest-colour baseline anchored so the 19 pure zero-DPS items average 0 DPS — removing both the average-alternative offset and cross-colour chest-strength bias (<span id="offers">' + offTxt + '</span> offers each; separate early/late and per-gem-filter baselines).';
-    $('howRead').innerHTML = '<b>Reading the tiers.</b> Numbers reflect expected final-build DPS added over taking a blank/0-DPS item (an average chest item adds ~+120 to +200 DPS depending on class; only actively harmful drawback items sit well below 0). Values depend on the build and what else is offered: a C item can be the right pick in the right build. <b>Best pick</b> is how often search ranked it first when offered; <b>±</b> is one standard error; <b>10th–90th</b> is the spread across builds and chests (wide means synergy-dependent).';
+    $('howMain').innerHTML = '<b>Items.</b> DPS gain vs 0-DPS item (' + modeTag + ', <span id="offers">' + offTxt + '</span> offers/item).';
+    $('howRead').innerHTML = '<b>Stats.</b> <b>Best</b> = #1 pick % · <b>±</b> = SE · <b>10th–90th</b> = build spread.';
   }
 }
 
@@ -1099,30 +1098,21 @@ function render() {
   $('gshopPick').classList.toggle('hide', tab !== 'gems');
   $('gshopPick').classList.toggle('on', tab === 'gems');
   $('shopSec').classList.toggle('hide', tab === 'gems');
-  $('q').placeholder = tab === 'gems' ? 'Find gems, ability, effect' : 'Find items (a, b)';
-  $('q').setAttribute('aria-label', tab === 'gems' ? 'Find gems, ability name, or effect (comma-separated)' : 'Find items, set, or effect (comma-separated)');
+  $('q').placeholder = tab === 'gems' ? 'Find gems' : 'Find items';
+  $('q').setAttribute('aria-label', tab === 'gems' ? 'Find gems' : 'Find items');
   $('chips').setAttribute('aria-label', tab === 'gems' ? 'Gem colours' : 'Chest colours');
   if (bm !== 'all') updateGemOptions();
   const modeSuffix = listMode === 'solo' ? '' : ' · ' + lm.short;
-  $('title').textContent = (tab === 'gems' ? c.name + ' gem tier list' : c.name + ' tier list') + modeSuffix;
-  document.title = (tab === 'gems' ? c.name + ' gem tier list' : c.name + ' tier list') + modeSuffix;
+  const tabSuffix = tab === 'gems' ? ' · Gems' : '';
+  $('title').textContent = c.name + modeSuffix + tabSuffix;
+  document.title = c.name + modeSuffix + tabSuffix + ' — Tier List';
   const dec = D.decisions.toLocaleString('en');
-  if (tab === 'gems') {
-    if (bm === 'all') {
-      $('lede').textContent = lm.ledeGems(c.name, dec);
-    } else if (bm === 'is') {
-      $('lede').textContent = c.name + ' (' + lm.short + ') gem upgrades for builds that already carry ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ': ' + dec + ' decisions (shops 2–4). Upgrades in the ' + SLOTS[fSlot] + ' slot show swap value.';
-    } else {
-      const rest = GEMS.filter(g => g !== fGem).map(g => CHEST[g][0]);
-      $('lede').textContent = c.name + ' (' + lm.short + ') gem upgrades for builds whose ' + SLOTS[fSlot] + ' gem is not ' + CHEST[fGem][0] + ' (' + rest.slice(0, -1).join(', ') + ' or ' + rest.at(-1) + '): ' + dec + ' decisions (shops 2–4).';
-    }
-  } else if (bm === 'all') {
-    $('lede').textContent = lm.ledeItems(c.name, dec);
+  if (bm === 'all') {
+    $('lede').textContent = tab === 'gems' ? lm.ledeGems(c.name, dec) : lm.ledeItems(c.name, dec);
   } else if (bm === 'is') {
-    $('lede').textContent = c.name + ' (' + lm.short + '), builds that already carry ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ': ' + dec + ' decisions (chests 3–6, shops 2–4). Items offered fewer than ' + MIN_N + ' times there are left out; a later shop can still swap the gem.';
+    $('lede').textContent = lm.short + ' · With ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ' · ' + dec + ' decisions';
   } else {
-    const rest = GEMS.filter(g => g !== fGem).map(g => CHEST[g][0]);
-    $('lede').textContent = c.name + ' (' + lm.short + '), builds that already carry a ' + SLOTS[fSlot] + ' gem other than ' + CHEST[fGem][0] + ' (' + rest.slice(0, -1).join(', ') + ' or ' + rest.at(-1) + '): ' + dec + ' decisions (chests 3–6, shops 2–4). Items offered fewer than ' + MIN_N + ' times there are left out; a later shop can still swap the gem.';
+    $('lede').textContent = lm.short + ' · Without ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ' · ' + dec + ' decisions';
   }
   $('mEarly').textContent = earlyLab();
   $('src').textContent = lm.srcFor(cls);
@@ -1153,18 +1143,17 @@ function renderRunDps() {
   $('runDps').innerHTML =
     '<div class="rd-top">' +
       '<div class="rd-main">' +
-        '<span class="rd-kicker">' + esc(c.name) + ' · Expected end-of-run DPS (1P Solo)</span>' +
-        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + ' of ' + DPS_ORDER.length + '</span></div>' +
+        '<span class="rd-kicker">' + esc(c.name) + ' · Solo DPS</span>' +
+        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + '/' + DPS_ORDER.length + '</span></div>' +
       '</div>' +
       '<div class="rd-metrics">' +
-        '<div class="rd-m"><span>10th pct (floor)</span><b>' + fmtDps(a.p10) + '</b></div>' +
+        '<div class="rd-m"><span>P10</span><b>' + fmtDps(a.p10) + '</b></div>' +
         '<div class="rd-m"><span>Median</span><b>' + fmtDps(a.median) + '</b></div>' +
-        '<div class="rd-m"><span>90th pct (ceiling)</span><b>' + fmtDps(a.p90) + '</b></div>' +
-        '<div class="rd-m"><span>Random picks</span><b>' + fmtDps(a.rand) + '</b></div>' +
+        '<div class="rd-m"><span>P90</span><b>' + fmtDps(a.p90) + '</b></div>' +
+        '<div class="rd-m"><span>Random</span><b>' + fmtDps(a.rand) + '</b></div>' +
       '</div>' +
     '</div>' +
-    '<div class="rd-all" role="group" aria-label="Expected end-of-run DPS by class">' + pills + '</div>' +
-    '<p class="rd-note">Mean final-fight DPS (120 s, 1P Hard Solo, Random Kingdom, expected-value crits, luck 0) across 2,000 reserved layouts with each class’s promoted v3 policy.</p>';
+    '<div class="rd-all" role="group" aria-label="Solo DPS by class">' + pills + '</div>';
 }
 
 function setListMode(lm) {
