@@ -235,7 +235,7 @@ footer{color:var(--faint);font-size:13px}
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="listModeSeg" role="group" aria-label="Game mode">
-    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
+    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-normal" aria-pressed="false">4P Normal</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
   </div>
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
     <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button><button data-cls="sniper" aria-pressed="false">Sniper</button>
@@ -404,21 +404,21 @@ const LIST_MODES = {
     short: '4P Carry',
     fileFor: k => 'tiers-4p-carry-' + k + '.json',
     itemMetric: '4P Carry DPS-eq',
-    ledeItems: (name, dec) => '4P Carry preview · ' + dec + ' labels · breakables off',
-    ledeGems: (name, dec) => '4P Carry preview · ' + dec + ' labels',
-    srcFor: k => '4P Carry preview · 2,000 ' + CLS[k].name + ' labels',
+    ledeItems: (name, dec) => '4P Carry · ' + dec + ' labels · 75/75/25/25 · breakables off',
+    ledeGems: (name, dec) => '4P Carry · ' + dec + ' labels · 75/75/25/25',
+    srcFor: k => '4P Carry · 2,000 ' + CLS[k].name + ' labels',
   },
   '4p-normal': {
     label: '4P Normal',
     short: '4P Normal',
     fileFor: k => 'tiers-4p-normal-' + k + '.json',
     itemMetric: '4P Normal DPS-eq',
-    ledeItems: (name, dec) => '4P Normal · ' + dec + ' decisions',
-    ledeGems: (name, dec) => '4P Normal · ' + dec + ' decisions',
-    srcFor: k => '4P Normal · ' + CLS[k].name + ' labels',
+    ledeItems: (name, dec) => '4P Normal · ' + dec + ' labels · 82% uptime',
+    ledeGems: (name, dec) => '4P Normal · ' + dec + ' labels · 82% uptime',
+    srcFor: k => '4P Normal · 2,000 ' + CLS[k].name + ' labels',
   },
 };
-const AVAILABLE_LIST_MODES = new Set(['solo', '4p-carry']);
+const AVAILABLE_LIST_MODES = new Set(['solo', '4p-normal', '4p-carry']);
 
 const parseBuild = s => {
   const m = /^(primary|secondary|special|defensive)-(is|not)-(opal|sapphire|ruby|garnet|emerald)$/.exec(s || '');
@@ -477,9 +477,11 @@ const syncUrl = () => {
   } catch (e) {}
 };
 
-const ZERO_DPS_IDS = new Set([429, 435, 436, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574, 654]);
+// Pure zero-DPS anchor items: 18 items in Solo (matches seeds/tier-list.js); 17 items in 4P (excludes 654 Beach Sandals, matches seeds/tier-list-4p.js).
+const ZERO_DPS_IDS = new Set([429, 435, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574, 654]);
+const ZERO_DPS_IDS_4P = new Set([429, 435, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574]);
 
-function solveSliceBaseline(rows, fallback) {
+function solveSliceBaseline(rows, fallback, zeroIds = ZERO_DPS_IDS) {
   const colSum = {}, colN = {};
   for (const c of GEMS) { colSum[c] = 0; colN[c] = 0; }
   for (const r of rows) {
@@ -493,7 +495,7 @@ function solveSliceBaseline(rows, fallback) {
   }
   let zSum = 0, zN = 0;
   for (const r of rows) {
-    if (!ZERO_DPS_IDS.has(r.id) || !r.n || r.loo === null || !r.col) continue;
+    if (!zeroIds.has(r.id) || !r.n || r.loo === null || !r.col) continue;
     zSum += (-r.loo - (5 / 3) * meanLoo[r.col]) * r.n; zN += r.n;
   }
   const kZero = fallback ? 40 : 0;
@@ -525,9 +527,10 @@ function sliceData(base, slot, bmode, gem) {
     });
   }
   const bl = base.baseline || {};
-  const slAll = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.n, loo: r.loo })), bl.all) : null;
-  const slEarly = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nE, loo: r.looE })), bl.early) : null;
-  const slLate = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nL, loo: r.looL })), bl.late) : null;
+  const zeroIds = (base.metric === '4p_dps_eq' || base.players === 4) ? ZERO_DPS_IDS_4P : ZERO_DPS_IDS;
+  const slAll = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.n, loo: r.loo })), bl.all, zeroIds) : null;
+  const slEarly = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nE, loo: r.looE })), bl.early, zeroIds) : null;
+  const slLate = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nL, loo: r.looL })), bl.late, zeroIds) : null;
   const items = [];
   for (const r of raw) {
     if (r.n < MIN_N) continue;
