@@ -125,6 +125,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="field"><label for="luck">Extra luck (beyond gems and loot)</label><input id="luck" type="number" min="0" max="200" step="1" value="0"></div>
     <div class="field"><label for="runs">Precision</label><select id="runs"><option value="60">60 runs per build</option><option value="200">200 runs per build (slower)</option></select></div>
     <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="hold4321" type="checkbox"> 4-3-2-1 hold priority</label><div class="faint">Hold all four keys (Smokestep → Flare Kick → Lat Fire → Dimi Fire) instead of searching optimal holds.</div></div>
   </div>
 </div></section>
 
@@ -169,6 +170,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Smokestep before a Dimi Fire that is ready at the same moment (its charge lands on it; its reset goes unused).</li>
       <li>Emerald Lat Fire: when the next Lat Fire brings Abyssal Flame, Dimi Fire, Smokestep and Emerald Flare Kick wait for it, up to 1.2 s or only when it is due that moment.</li>
     </ul>
+    <p class="mute">Turning on <b>4-3-2-1 hold priority</b> skips the rotation search and uses strict Smokestep → Flare Kick → Lat Fire → Dimi Fire priority whenever ready (matching holding all four keys in-game, with no intentional holds).</p>
     <p class="mute">Timing, from the game's code: a reset lands 100 ms after the proc, only when more than 0.6 s are left, and not inside the ability's hidden cooldown; on an ability with 2 uses it gives both back at once whenever one is missing, and full again, its recharge waits for the next use, which starts a full one; a cut has no other floor, and no cooldown has a 1 s minimum. Two uses you press are at least 0.15 s apart, so when a no-GCD ability and a GCD ability are both ready, the second goes 0.15 s later. Hidden cooldowns from a use (the Pyromancer page's oGCD table and the game's definitions): Dimi Fire 1 s (Sapphire 0.7 s), Smokestep 0.7 s (Emerald 1 s), Emerald Flare Kick 1 s, abilities on the GCD 0.3 s. GCDs at least 0.3 s. Hits with a delay in the game data land later, with the strength and buffs they had at the use: Ruby Smokestep's 450 0.125 s after it, Sapphire Lat Fire's 3 more hits 0.5, 0.625 and 0.75 s after it. Emerald Dimi Fire fires 2 frames (1/30 s) after its Lat Fire, with the charge and buffs it has then. A hit that would land after the fight is lost.</p>
   </details>
   <details class="more"><summary>Where the wiki is silent</summary>
@@ -327,12 +329,21 @@ const keyOf = g => g.P + '/' + g.S + '/' + g.Sp + '/' + g.D;
 const clamp = (v, lo, hi, dflt) => { if (v === '' || v === null || v === undefined) return dflt; v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
 let gems = { P: 'none', S: 'none', Sp: 'none', D: 'none' };
 let opt = { T: 120, level: 1, luck: 0, runs: 60, noCrit: true, items: [], gold: 0, spent: 0 };
+let hold4321 = false;
+const HOLD_4321 = Object.assign({}, E.DEFAULT_POLICY, { hold4321: true });
+function evalBuild(g, o, h = hold4321) {
+  if (!h) return E.evaluate(g, o);
+  const r = E.average(g, o, HOLD_4321, o.runs);
+  r.policy = HOLD_4321;
+  return r;
+}
 let locks = { P: 'any', S: 'any', Sp: 'any', D: 'any' };
 let shown = 20, ranking = null, rankByKey = null, job = 0, lootUI = null, lastR = null, rankTmr = null;
 const scheduleRank = (ms = 600) => { clearTimeout(rankTmr); rankTmr = setTimeout(startRanking, ms); };
 try {
   const s = JSON.parse(localStorage.getItem('rns-pyromancer-dps') || 'null');
   if (s && s.gems) SLOTS.forEach(sl => { if (E.GEMS.includes(s.gems[sl.k])) gems[sl.k] = s.gems[sl.k]; });
+  if (s && 'hold4321' in s) hold4321 = !!s.hold4321;
   if (s && s.opt) {
     if ('T' in s.opt) opt.T = clamp(s.opt.T, 10, 600, 120);
     if ('level' in s.opt) opt.level = Math.round(clamp(s.opt.level, 1, 99, 1));
@@ -344,7 +355,7 @@ try {
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
-function save() { try { localStorage.setItem('rns-pyromancer-dps', JSON.stringify({ v: 1, gems, opt })); } catch (e) {} }
+function save() { try { localStorage.setItem('rns-pyromancer-dps', JSON.stringify({ v: 1, gems, opt, hold4321 })); } catch (e) {} }
 
 // ---- loadout ----
 function statLine(slot, g) {
@@ -416,8 +427,13 @@ function renderLoadout() {
 
 // ---- result ----
 function rotationText(g, r) {
-  const p = r.policy, tch = r.touched, out = [];
+  const p = r.policy, tch = r.touched || {}, out = [];
   const P = E.PRIMARY[g.P], Sp = E.SPECIAL[g.Sp], D = E.DEFENSIVE[g.D];
+  if (p && p.hold4321) {
+    out.push('4-3-2-1 hold priority: Smokestep, Flare Kick, Lat Fire, then ' + (P.auto ? '(automatic Dimi Fire)' : 'Dimi Fire') + ' whenever ready (matching holding all four keys in-game; no intentional holds).');
+    if (P.auto) out.push('Emerald Dimi Fire fires by itself 2 frames after every Lat Fire.');
+    return out;
+  }
   if (P.auto) out.push('Dimi Fire fires by itself with every Lat Fire.');
   else out.push('Dimi Fire whenever it is ready' + (tch.pHold && p.pHold ? ', except while Flare Kick is ready' + (p.pHold === 'reset' ? ' or has 0.6 s or less left' : '') + ' and the GCD busy, so its reset isn\'t spent on ' + (p.pHold === 'reset' ? 'a Flare Kick it can\'t reset' : 'a ready Flare Kick') : '') + '.');
   if (Sp.og) out.push('Flare Kick (no GCD) whenever it is ready' + (tch.waitD && p.waitD ? ', except that uncharged it waits up to 1.5 s for Opal Smokestep\'s Supercharge' : '') + '.');
@@ -448,7 +464,7 @@ function rotationText(g, r) {
 function renderSelected() {
   renderLoadout();
   const rk = rankByKey && rankByKey[keyOf(gems)];
-  const r = rk && rk.full ? rk.full : E.evaluate(gems, opt); // a re-run top build shows its re-run numbers
+  const r = rk && rk.full ? rk.full : evalBuild(gems, opt); // a re-run top build shows its re-run numbers
   $('dps').innerHTML = fmt(r.dps) + (r.random ? '<small>± ' + fmt(r.se, 1) + '</small>' : '');
   $('buildname').innerHTML = buildName(gems);
   $('mini').innerHTML = '<b>' + fmt(r.dps) + '</b> DPS' + (ranking ? ' · rank #' + rankByKey[keyOf(gems)].rank : '');
@@ -586,14 +602,14 @@ function buildFilters() {
 }
 const lootTxt = o => o.items.length ? ', ' + o.items.length + ' loot item' + (o.items.length > 1 ? 's' : '') + ' (' + o.items.map(id => window.RNS_ITEM_TEXT[id][0]).join(', ') + ')' : ', no loot';
 function startRanking() {
-  const my = ++job, combos = E.allCombos(), out = [], o = Object.assign({}, opt);
+  const my = ++job, combos = E.allCombos(), out = [], o = Object.assign({}, opt), myHold = hold4321;
   ranking = null; rankByKey = null; renderCompare({ dps: 0 });
   $('rank').tBodies[0].innerHTML = ''; $('more').hidden = true;
   let i = 0;
   (function chunk() {
     if (my !== job) return;
     const t0 = performance.now();
-    while (i < combos.length && performance.now() - t0 < 30) { const g = combos[i++]; const r = E.evaluate(g, o); out.push({ g, dps: r.dps, se: r.se, policy: r.policy }); }
+    while (i < combos.length && performance.now() - t0 < 30) { const g = combos[i++]; const r = evalBuild(g, o, myHold); out.push({ g, dps: r.dps, se: r.se, policy: r.policy }); }
     $('prog').firstElementChild.style.width = (90 * i / combos.length) + '%';
     $('rankstatus').textContent = i < combos.length ? 'Ranking ' + fmt(i) + ' of 1,296 builds…' : '';
     if (i < combos.length) { setTimeout(chunk, 0); return; }
@@ -614,7 +630,7 @@ function startRanking() {
       out.sort((a, b) => b.dps - a.dps);
       rankByKey = {}; out.forEach((x, n) => { x.rank = n + 1; rankByKey[keyOf(x.g)] = x; });
       ranking = out;
-      $('rankstatus').textContent = 'Ranked for ' + o.T + ' s fights, level ' + o.level + ', luck ' + o.luck + ', crits ' + (o.noCrit ? 'off' : 'on') + lootTxt(o) + ', ' + o.runs + ' runs per build.';
+      $('rankstatus').textContent = 'Ranked for ' + o.T + ' s fights, level ' + o.level + ', luck ' + o.luck + ', crits ' + (o.noCrit ? 'off' : 'on') + (myHold ? ', 4-3-2-1 hold' : '') + lootTxt(o) + ', ' + o.runs + ' runs per build.';
       renderSelected();
     })();
   })();
@@ -662,28 +678,30 @@ function buildDataTable() {
 
 // ---- settings ----
 function bindSettings() {
-  $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit;
+  $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit; $('hold4321').checked = hold4321;
   function read() {
     opt.T = clamp($('T').value, 10, 600, 120);
     opt.level = Math.round(clamp($('level').value, 1, 99, 1));
     opt.luck = clamp($('luck').value, 0, 200, 0);
     opt.runs = Number($('runs').value) === 200 ? 200 : 60;
     opt.noCrit = !$('crit').checked;
+    hold4321 = $('hold4321').checked;
     $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs);
+    ranking = null; rankByKey = null;
     save(); renderSelected();
     scheduleRank(350);
   }
-  ['T', 'level', 'luck', 'runs', 'crit'].forEach(id => $(id).addEventListener('change', read));
+  ['T', 'level', 'luck', 'runs', 'crit', 'hold4321'].forEach(id => $(id).addEventListener('change', read));
 }
 
 buildLoadout(); buildFilters(); buildDataTable(); bindSettings();
 lootUI = RNS_LOOT_UI.mount({
   el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT, accent: 'var(--flame)',
-  items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
+  items: () => opt.items, setItems: ids => { opt.items = ids; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
-  setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
-  evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
-  current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
+  setGold: n => { opt.gold = n; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); },
+  evalWith: ids => evalBuild(gems, Object.assign({}, opt, { items: ids })),
+  current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt) + '|' + hold4321,
   notes: [
     'Smokestep gives invulnerability and erases projectiles on every use; Sapphire Flare Kick erases them too. Sapphire Smokestep\'s Dimi Fire keeps loot Vanish as well as Ghost.',
     'Emerald Dimi Fire\'s +20% adds up with loot\'s % bonuses and reaches loot hits and debuffs; Abyssal Flame\'s +20% is a buff, and its −2 s reaches loot cooldowns that start during it.',
