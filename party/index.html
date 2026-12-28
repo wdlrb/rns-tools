@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4P Party Draft — Rabbit and Steel Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#130e1c;--bg2:#1b1428;--card:#221a33;--line:#3a2d52;--ink:#f3eef9;--mute:#bdb3d3;--faint:#8f84aa;
+--opal:#5a44e2;--sapphire:#3a77f0;--ruby:#ff3d6d;--garnet:#ffa766;--emerald:#2bcea1;--lilac:#d2b4ff;--pos:#7ee2a8;--neg:#ff8ca3;--gold:#ffe066}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15.5px/1.5 "Karla",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.pix{font-family:"Fraunces",Georgia,serif;font-weight:700;font-optical-sizing:auto;letter-spacing:-.015em}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.06;letter-spacing:-.025em;margin:0 0 6px}
+h2{font-size:21px;line-height:1.15;margin:0}
+h3{font-size:16px;line-height:1.25;margin:0}
+a{color:var(--lilac)}
+.band{padding:clamp(16px,2.5vw,28px) max(3vw,14px)}
+.wrap{max-width:1380px;margin:0 auto}
+header.band{padding-bottom:16px;background:radial-gradient(1200px 260px at 82% -45%,#3b2462 0,transparent 72%)}
+.crumb{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;margin-bottom:8px}
+.crumb a{color:var(--mute);text-decoration:none}
+.crumb a:hover{color:var(--lilac);text-decoration:underline}
+.top-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 18px}
+.sub{color:var(--mute);margin:0;font-size:14.5px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:0 13px;min-height:36px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:#33264d;color:var(--ink);font-weight:700}
+
+/* 4-player team bar */
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.slot-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;position:relative;transition:border-color .12s ease}
+.slot-card.is-carry{border-color:#684fa6;background:linear-gradient(180deg,#231838 0%,var(--bg2) 100%)}
+.slot-card.is-noob{border-color:#2e5c4a;background:linear-gradient(180deg,#182628 0%,var(--bg2) 100%)}
+.slot-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slot-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
+.slot-tag i{width:10px;height:10px;border-radius:50%;display:block;flex:none}
+.role-btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;cursor:pointer;transition:background .12s ease,border-color .12s ease}
+.role-btn.carry{border-color:var(--lilac);background:#33264d;color:var(--gold)}
+.role-btn.noob{border-color:#2e5c4a;background:#192e27;color:var(--pos)}
+.slot-sel{display:flex;align-items:center;gap:8px}
+.slot-sel select{flex:1;appearance:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:7px 10px;cursor:pointer}
+.slot-sel select:focus{outline:1.5px solid var(--lilac);border-color:var(--lilac)}
+.slot-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--faint)}
+.slot-meta a{color:var(--faint);text-decoration:none}
+.slot-meta a:hover{color:var(--lilac);text-decoration:underline}
+
+/* Chest lookup & optimal splitter */
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:12px}
+.panel-sub{font-size:13.5px;color:var(--mute)}
+.chest-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:relative}
+.search-wrap{position:relative;flex:1 1 300px}
+.search-wrap input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:15px;padding:10px 14px;min-height:44px}
+.search-wrap input:focus{outline:1.5px solid var(--lilac);border-color:var(--lilac)}
+.ac-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#1d152c;border:1px solid var(--lilac);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.55);max-height:360px;overflow-y:auto;padding:4px}
+.ac-list.open{display:block}
+.ac-item{width:100%;appearance:none;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:7px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.ac-item:hover,.ac-item.act{background:#31244a}
+.ac-main{flex:1;min-width:0}
+.ac-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ac-sub{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-scores{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;font-variant-numeric:tabular-nums}
+.ac-pill{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:2px 6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ac-pill.best{border-color:var(--pos);background:#182c24}
+.ac-pill i{width:7px;height:7px;border-radius:50%;display:block}
+
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 13px;cursor:pointer;white-space:nowrap;transition:border-color .12s ease,background .12s ease}
+.btn:hover{border-color:var(--lilac);background:#33264d}
+.btn.subtle{background:transparent;color:var(--mute);font-weight:500}
+.btn.subtle:hover{color:var(--ink)}
+.tog-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;user-select:none}
+.tog-pill input{accent-color:var(--pos);margin:0;cursor:pointer}
+
+.chest-tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.tray-chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--lilac);border-radius:11px;padding:4px 8px 4px 5px;font-size:13.5px;font-weight:700}
+.tray-chip button{appearance:none;border:0;background:none;color:var(--mute);font-size:17px;line-height:1;cursor:pointer;padding:0 3px;border-radius:6px}
+.tray-chip button:hover{color:#fff;background:#3a2d52}
+
+/* Assignment results */
+.assign-wrap{margin-top:14px;display:grid;gap:12px}
+.assign-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#251b3d 0%,#1d152e 100%);border:1px solid #564085}
+.assign-total{font-size:15px}
+.assign-total b{color:var(--pos);font-variant-numeric:tabular-nums}
+.assign-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;gap:7px}
+.acard.assigned{border-color:var(--pos)}
+.acard-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700}
+.acard-cls{display:inline-flex;align-items:center;gap:6px}
+.acard-cls i{width:9px;height:9px;border-radius:50%;display:block}
+.acard-item{display:flex;align-items:center;gap:9px}
+.acard-iname{font-weight:700;font-size:14.5px;line-height:1.2}
+.acard-val{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
+.acard-note{font-size:12px;color:var(--mute);line-height:1.35}
+.leftover-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:8px 12px;background:#171124;border:1px dashed var(--line);border-radius:10px}
+
+/* Single-item detailed breakdown */
+.single-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:12px}
+.single-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.single-title{display:flex;align-items:center;gap:12px}
+.single-ranks{display:grid;gap:7px}
+.srank{display:grid;grid-template-columns:minmax(130px,175px) 52px minmax(80px,1fr) 74px 96px;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.srank.win{border-color:var(--pos);background:#172922}
+.srank-bar{height:10px;background:#140e20;border-radius:999px;overflow:hidden}
+.srank-fill{height:100%;border-radius:999px}
+.srank-val{text-align:right;font-weight:700;font-size:15px}
+.srank-lead{text-align:right;font-size:12.5px;color:var(--mute)}
+.single-desc{margin:0;color:var(--mute);font-size:13.5px}
+
+/* Carry Noob Targets panel */
+.noob-panel{display:none;background:linear-gradient(180deg,#182628 0%,var(--bg2) 100%);border:1px solid #2e5c4a;border-radius:16px;padding:14px 16px;gap:12px}
+.noob-panel.on{display:grid}
+.noob-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.noob-box{background:rgba(19,14,28,.55);border:1px solid #28493d;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.noob-box.warn{border-color:#5a3752}
+.noob-box.danger{border-color:#683144}
+.noob-box-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:700}
+.noob-box-sub{font-size:12px;color:var(--faint);font-weight:400}
+.noob-chips{display:flex;flex-wrap:wrap;gap:6px}
+.nchip{appearance:none;border:1px solid #2e5c4a;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;border-radius:9px;padding:3px 8px 3px 4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;max-width:100%;transition:border-color .12s ease,background .12s ease}
+.nchip:hover{border-color:var(--pos);background:#20352e}
+.nchip.warn{border-color:#6b4562}
+.nchip.warn:hover{border-color:var(--gold)}
+.nchip.danger{border-color:#74374a}
+.nchip.danger:hover{border-color:var(--neg)}
+.nchip .ntag{font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--pos);color:#11261c;white-space:nowrap}
+.nchip.warn .ntag{background:var(--gold);color:#1a1224}
+.nchip.danger .ntag{background:var(--neg);color:#1a1224}
+.nchip .nval{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* View controls */
+.bar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ctl-left,.ctl-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;display:block}
+.chip[aria-pressed=false]{opacity:.4}
+.filter-in{background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;padding:7px 11px;min-height:36px;width:200px}
+.filter-in:focus{outline:1.5px solid var(--lilac);border-color:var(--lilac)}
+
+/* 4-class side-by-side board */
+.board4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.col4{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col4-head{padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.col4-title{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:15.5px}
+.col4-title i{width:10px;height:10px;border-radius:50%;display:block}
+.col4-sub{font-size:12px;color:var(--faint)}
+.trow{display:grid;grid-template-columns:38px minmax(0,1fr);border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.tlab{display:flex;align-items:center;justify-content:center;color:#1a1224;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:16px;padding:4px 2px}
+.ttiles{display:flex;flex-wrap:wrap;gap:5px;padding:6px;align-content:flex-start;min-height:42px}
+.tile{appearance:none;border:0;padding:0;background:none;cursor:pointer;width:36px;height:36px;border-radius:8px;position:relative;transition:transform .1s ease}
+.tile:hover{transform:translateY(-1px)}
+.tile.dim{opacity:.17}
+.tile.best-owner::after{content:"";position:absolute;inset:-1px;border-radius:9px;border:2px solid var(--gold);pointer-events:none}
+.tile .sdot{position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;background:var(--pos);border:1.5px solid var(--bg);pointer-events:none}
+.ico{display:block;border-radius:7px;background-color:#120c1a;image-rendering:pixelated;flex:none}
+.tile .ico{margin:2px}
+.tbadge{display:inline-block;min-width:22px;padding:1px 5px;border-radius:5px;text-align:center;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:12px;color:#1a1224;line-height:1.25;flex:none}
+.tag-pill{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
+.tag-surv{background:#1c3b30;color:var(--pos);border:1px solid #2e5c4a}
+.tag-supp{background:#24244a;color:#a6dcff;border:1px solid #3f4b8c}
+.tag-brk{background:#3d1c28;color:var(--neg);border:1px solid #6b2b40}
+.tag-carry{background:#33264d;color:var(--gold);border:1px solid #5a428a}
+.tag-noob{background:#192e27;color:var(--pos);border:1px solid #2e5c4a}
+
+/* Gems 4-col list */
+.glist{display:grid;gap:4px;padding:7px}
+.grow{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.grow.dim{opacity:.22}
+.grow-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.grow-val{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.gem-ico{display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+/* Matrix table */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+table.tb{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tb th,.tb td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb th{background:var(--card);color:var(--mute);font-size:12.5px;font-weight:700;position:sticky;top:0;z-index:2}
+.tb th button{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px}
+.tb th button:hover,.tb th button[aria-sort]{color:var(--ink)}
+.tb tbody tr{cursor:pointer}
+.tb tbody tr:hover{background:#261d39}
+.tb td.win{background:rgba(126,226,168,.12);font-weight:700}
+.tb td.assigned-cell{background:rgba(126,226,168,.2);box-shadow:inset 0 0 0 1.5px var(--pos);font-weight:700}
+.titem{display:flex;align-items:center;gap:8px;max-width:300px}
+.titem .tn{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--faint);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.leg-swatch{width:12px;height:12px;border-radius:4px;border:2px solid var(--gold);display:inline-block}
+.leg-dot{width:8px;height:8px;border-radius:50%;background:var(--pos);display:inline-block}
+.empty{color:var(--faint);font-style:italic;font-size:13.5px}
+.hide{display:none !important}
+footer{color:var(--faint);font-size:13px;padding-top:10px}
+
+@media(max-width:1080px){
+  .team-grid,.assign-cards,.board4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .noob-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .band{padding:14px 12px}
+  .team-grid,.assign-cards,.board4{grid-template-columns:minmax(0,1fr)}
+  .srank{grid-template-columns:minmax(100px,1fr) 44px 66px 76px;gap:6px}
+  .srank-bar{display:none}
+  .filter-in{width:100%}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="crumb">
+      <a href="../">&larr; Rabbit and Steel Tools</a>
+      <a href="../tier-list/">Single-Class Tier Lists</a>
+    </div>
+    <div class="top-row">
+      <div>
+        <h1>4P Party Draft</h1>
+        <p class="sub" id="lede">Pick 4 classes to compare comp-adjusted item &amp; gem rankings and split chest drops.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div class="seg" id="modeSeg" role="group" aria-label="4P Mode">
+          <button data-mode="normal" aria-pressed="true">4P Normal</button><button data-mode="carry" aria-pressed="false">4P Carry</button>
+        </div>
+        <div class="seg" id="chestSeg" role="group" aria-label="Chest timing">
+          <button data-timing="value" aria-pressed="true">All chests</button><button data-timing="early" aria-pressed="false">Chests 1–3</button><button data-timing="late" aria-pressed="false">Chests 4–6</button>
+        </div>
+      </div>
+    </div>
+    <div class="team-grid" id="teamGrid" aria-label="4-player party composition"></div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:10px">
+  <div class="wrap" style="display:grid;gap:18px">
+
+    <!-- Chest lookup & optimal splitter -->
+    <section class="panel" aria-label="Chest item lookup and loot splitter">
+      <div class="panel-head">
+        <div>
+          <h2>Chest Lookup &amp; Loot Splitter</h2>
+          <div class="panel-sub" id="chestSub">Search 1 item to see who wants it most, or add up to 5 chest drops to compute the optimal party split.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <label class="tog-pill hide" id="noobSurvWrap" title="Gives Noob slots a survival/support tiebreak on uncontested drops in 4P Carry">
+            <input type="checkbox" id="noobSurvChk" checked> Survival priority for Noobs
+          </label>
+          <button type="button" class="btn subtle hide" id="clearChestBtn">Clear chest</button>
+        </div>
+      </div>
+      <div class="chest-controls">
+        <div class="search-wrap">
+          <input type="search" id="chestSearch" placeholder="Search chest item (e.g. Obsidian Rod, Lullaby Harp, Blue Rose)…" autocomplete="off" aria-label="Search chest items">
+          <div class="ac-list" id="acList" role="listbox"></div>
+        </div>
+      </div>
+      <div class="chest-tray" id="chestTray"></div>
+      <div class="assign-wrap" id="assignWrap"></div>
+    </section>
+
+    <!-- Carry mode: Noob targets -->
+    <section class="noob-panel" id="noobPanel" aria-label="Noob item targets in 4P Carry"></section>
+
+    <!-- Relative 4-class tier lists -->
+    <section>
+      <div class="bar-row">
+        <div class="ctl-left">
+          <div class="seg" id="viewSeg" role="group" aria-label="View mode">
+            <button data-view="board" aria-pressed="true">4-Class Board</button><button data-view="table" aria-pressed="false">Comparison Table</button><button data-view="gems" aria-pressed="false">Gems</button>
+          </div>
+          <div class="seg" id="scopeSeg" role="group" aria-label="Item highlight filter">
+            <button data-scope="all" aria-pressed="true">All</button><button data-scope="best" aria-pressed="false">Best-on-team</button><button data-scope="contested" aria-pressed="false">Contested</button><button data-scope="support" aria-pressed="false">Survival / Support</button>
+          </div>
+          <select id="gemShopSel" class="filter-in hide" style="width:auto" aria-label="Shop timing">
+            <option value="adds">Empty slot</option>
+            <option value="s0">Shop 1</option>
+            <option value="s1">Shop 2</option>
+            <option value="s2">Shop 3</option>
+            <option value="s3">Shop 4</option>
+            <option value="replacing">Swapping</option>
+          </select>
+        </div>
+        <div class="ctl-right">
+          <div class="chips" id="colChips" role="group" aria-label="Chest colours"></div>
+          <input type="search" class="filter-in" id="boardFilter" placeholder="Filter list…" autocomplete="off" aria-label="Filter tier list">
+        </div>
+      </div>
+      <div id="mainView"><p class="empty">Loading party tier data…</p></div>
+      <div class="legend" id="legend">
+        <span><i class="leg-swatch"></i> Best owner on this team</span>
+        <span id="legSurv" class="hide"><i class="leg-dot"></i> Carry survival item</span>
+        <span>Click any item to add/inspect in Chest Lookup</span>
+      </div>
+    </section>
+
+    <footer>
+      <span id="srcNote">Values are comp-adjusted 4P party-DPS equivalent gains (each player adjusted for their 3 teammates via <code>byAlly</code>).</span>
+      · Icons &amp; text: rns.miraheze.org
+    </footer>
+  </div>
+</main>
+
+<script>
+{
+const BASE = '../loot/';
+const TIER_BASE = '../tier-list/';
+const TCOL = { 'S+': '#ffe066', S: '#ff9f7a', A: '#ffc78f', B: '#d9ef93', C: '#a6dcff', D: '#bfaeee', F: '#8f84aa' };
+const GEM_TIERS = [['S+', 200], ['S', 120], ['A', 60], ['B', 20], ['C', 0], ['D', -40], ['F', null]];
+const CHEST = { opal: ['Opal', 'var(--opal)'], sapphire: ['Sapphire', 'var(--sapphire)'], ruby: ['Ruby', 'var(--ruby)'], garnet: ['Garnet', 'var(--garnet)'], emerald: ['Emerald', 'var(--emerald)'] };
+const GEMS = ['opal', 'sapphire', 'ruby', 'garnet', 'emerald'];
+const SLOT_NAME = { Primary: 'P', Secondary: 'S', Special: 'Sp', Defensive: 'D' };
+const ZERO_DPS_IDS_4P = new Set([429, 435, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574]);
+const NOOB_UPTIME_RATIO = 0.25 / 0.75; // 25% noob uptime vs 75% carry uptime
+
+const CLS = {
+  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
+  ancient: { name: 'Ancient', col: 'var(--opal)' },
+  defender: { name: 'Defender', col: 'var(--garnet)' },
+  druid: { name: 'Druid', col: 'var(--emerald)' },
+  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  shadow: { name: 'Shadow', col: '#a855f7' },
+  dancer: { name: 'Dancer', col: '#f472b6' },
+  assassin: { name: 'Assassin', col: '#38bdf8' },
+  grenadier: { name: 'Grenadier', col: '#fb923c' },
+  bruiser: { name: 'Bruiser', col: '#facc15' },
+  heavyblade: { name: 'Heavyblade', col: '#e27d60' },
+  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
+  wizard: { name: 'Wizard', col: '#6366f1' },
+  sniper: { name: 'Sniper', col: '#10b981' },
+};
+const CLS_KEYS = Object.keys(CLS);
+
+// Non-breakable party-buff / utility items relevant for Noobs in 4P Carry (verified against loot/item-text.js).
+const PARTY_SUPPORT = {
+  409: { tag: 'Party Def', detail: 'Resets party Defensive CD every 10s', weight: 95 },
+  415: { tag: 'Party Haste', detail: 'Grants Haste to all allies every 12s', weight: 105 },
+  463: { tag: 'Party Invuln', detail: '2s projectile-erasing invuln field for allies', weight: 115 },
+  482: { tag: 'Party Smite', detail: 'Grants Smite to all allies every 15s', weight: 100 },
+  489: { tag: 'Party Luck', detail: 'Grants Rabbitluck to all allies every 20s', weight: 105 },
+  495: { tag: 'Party Heal', detail: 'Heals all allies +1 HP on pickup & every 2 fights', weight: 135 },
+  586: { tag: 'Party Shield', detail: 'Defensive grants party Stoneskin every 30s', weight: 125 },
+  610: { tag: 'Party Buff', detail: 'Random buff to nearby allies (5s CD on Def)', weight: 85 },
+  647: { tag: 'Party Wave', detail: 'Grants nearby allies Wavestrike every 12s', weight: 80 },
+  648: { tag: 'Party Flash', detail: 'Secondary grants nearby allies Flash-Chr every 6s', weight: 85 },
+  649: { tag: 'Party Flash', detail: 'Special grants nearby allies Flash-Chr', weight: 85 },
+  650: { tag: 'Party Wave', detail: 'Defensive grants nearby allies Wavestrike every 14s', weight: 80 },
+  651: { tag: 'Party Flash', detail: 'Proc grants Flash-Chr to allies + move speed', weight: 90 },
+  654: { tag: 'Speed+Flash', detail: 'Move speed + Flash-Chr to allies every 8 leaps', weight: 95 },
+  573: { tag: 'Speed', detail: 'Dramatically increases movement speed', weight: 95 },
+};
+
+const SURV_BONUS = {
+  'SURV Revive': 155,
+  'SURV Shield': 135,
+  'SURV +HP': 130,
+  'SURV Heal': 135,
+  'SURV Vanish': 120,
+  'SURV Invuln': 115,
+  'SURV Def': 95,
+};
+
+const GC = {
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'],
+};
+const SHAPE = {
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12],
+};
+const GLYPH = {
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>',
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const r1 = x => x === null || x === undefined ? null : Math.round(x * 10) / 10;
+const sg = (x, d = 0) => { if (x === null || x === undefined) return '–'; const n = Math.abs(x) < 0.5 * 10 ** -d ? 0 : x; return (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(d); };
+
+let IT = {}, GT = {}, ORDER = [];
+const CACHE = { normal: {}, carry: {} };
+const INFLIGHT = { normal: {}, carry: {} };
+
+// App state
+let mode = 'normal'; // 'normal' | 'carry'
+let team = ['spellsword', 'dancer', 'druid', 'sniper'];
+let roles = ['c', 'c', 'n', 'n']; // used in carry mode: 'c' = carry, 'n' = noob
+let timing = 'value'; // 'value' | 'early' | 'late'
+let view = 'board'; // 'board' | 'table' | 'gems'
+let scope = 'all'; // 'all' | 'best' | 'contested' | 'support'
+let gemShop = 'adds';
+let shownCols = new Set(GEMS);
+let chestIds = []; // up to 5 item IDs
+let noobSurvPriority = true;
+let sortCol = 'bestVal', sortDir = -1;
+let acIdx = 0;
+
+// Computed per-slot adjusted data
+let SLOT_DATA = [null, null, null, null];
+let CATALOG = []; // merged item list across loaded team
+let CATALOG_MAP = new Map();
+
+function restoreState() {
+  try {
+    const lm = localStorage.getItem('pd-mode'); if (lm === 'normal' || lm === 'carry') mode = lm;
+    const lt = localStorage.getItem('pd-team');
+    if (lt) {
+      const parts = lt.split(',').map(s => s.trim().toLowerCase()).filter(k => CLS[k]);
+      if (parts.length === 4) team = parts;
+    }
+    const lr = localStorage.getItem('pd-roles');
+    if (lr) {
+      const parts = lr.split(',').map(s => s.trim().toLowerCase());
+      if (parts.length === 4 && parts.every(x => x === 'c' || x === 'n')) roles = parts;
+    }
+  } catch (e) {}
+  try {
+    const sp = new URLSearchParams(location.search);
+    const qm = sp.get('mode'); if (qm === 'normal' || qm === 'carry') mode = qm;
+    const qt = sp.get('team');
+    if (qt) {
+      const parts = qt.split(',').map(s => s.trim().toLowerCase()).filter(k => CLS[k]);
+      if (parts.length === 4) team = parts;
+    }
+    const qr = sp.get('roles');
+    if (qr) {
+      const parts = qr.split(',').map(s => s.trim().toLowerCase());
+      if (parts.length === 4 && parts.every(x => x === 'c' || x === 'n')) roles = parts;
+    }
+    const qti = sp.get('chests'); if (['value', 'early', 'late'].includes(qti)) timing = qti;
+    const qv = sp.get('view'); if (['board', 'table', 'gems'].includes(qv)) view = qv;
+    const qc = sp.get('chest');
+    if (qc) {
+      chestIds = [...new Set(qc.split(',').map(Number).filter(n => Number.isFinite(n) && n > 0))].slice(0, 5);
+    }
+  } catch (e) {}
+}
+
+function syncUrl() {
+  try {
+    localStorage.setItem('pd-mode', mode);
+    localStorage.setItem('pd-team', team.join(','));
+    localStorage.setItem('pd-roles', roles.join(','));
+  } catch (e) {}
+  try {
+    const u = new URL(location.href);
+    if (mode === 'normal') u.searchParams.delete('mode'); else u.searchParams.set('mode', mode);
+    u.searchParams.set('team', team.join(','));
+    if (mode === 'carry' && roles.join(',') !== 'c,c,n,n') u.searchParams.set('roles', roles.join(',')); else u.searchParams.delete('roles');
+    if (timing === 'value') u.searchParams.delete('chests'); else u.searchParams.set('chests', timing);
+    if (view === 'board') u.searchParams.delete('view'); else u.searchParams.set('view', view);
+    if (chestIds.length) u.searchParams.set('chest', chestIds.join(',')); else u.searchParams.delete('chest');
+    history.replaceState(null, '', u);
+  } catch (e) {}
+}
+
+// Icon helpers
+const ico = (id, px) => {
+  const i = ORDER.indexOf(id), ch = CHEST[(IT[id] || [])[1]];
+  if (i < 0) return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
+  return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px;box-shadow:0 0 0 2px ' + (ch ? ch[1] : '#888') + ';background-image:url(' + BASE + 'icons.png);background-size:' + 20 * px + 'px ' + Math.ceil(ORDER.length / 20) * px + 'px;background-position:-' + (i % 20) * px + 'px -' + Math.floor(i / 20) * px + 'px"></span>';
+};
+const gemIco = (gemKey, px, slot) => {
+  const c = GC[gemKey], sh = SHAPE[gemKey];
+  if (!c || !sh) return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
+  const [rim, body, shade] = c, [d, cx, cy] = sh;
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"><svg viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true">' +
+    '<path d="' + d + '" fill="' + rim + '" stroke="#140d26" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/>' +
+    '<path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot && GLYPH[slot] ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') +
+    '</svg></span>';
+};
+
+// Exact byAlly marginal adjustment (matches tier-list/index.html)
+function solveSliceBaseline(rows, fallback) {
+  const colSum = {}, colN = {};
+  for (const c of GEMS) { colSum[c] = 0; colN[c] = 0; }
+  for (const r of rows) {
+    if (!r.n || r.loo === null || !r.col) continue;
+    colSum[r.col] += r.loo * r.n; colN[r.col] += r.n;
+  }
+  const meanLoo = {}, kCol = fallback ? 200 : 0;
+  for (const c of GEMS) {
+    const prior = fallback && fallback.meanLoo ? (fallback.meanLoo[c] || 0) : 0;
+    meanLoo[c] = (colSum[c] + kCol * prior) / (colN[c] + kCol || 1);
+  }
+  let zSum = 0, zN = 0;
+  for (const r of rows) {
+    if (!ZERO_DPS_IDS_4P.has(r.id) || !r.n || r.loo === null || !r.col) continue;
+    zSum += (-r.loo - (5 / 3) * meanLoo[r.col]) * r.n; zN += r.n;
+  }
+  const kZero = fallback ? 40 : 0;
+  const mu = (zSum + kZero * (fallback ? (fallback.mu || 0) : 0)) / (zN + kZero || 1);
+  const byColour = {};
+  for (const c of GEMS) byColour[c] = mu + (5 / 3) * meanLoo[c];
+  return { mu, meanLoo, byColour };
+}
+
+function sliceAllyPart(base, part) {
+  const LOO = base.looScale || 1.25;
+  const raw = [];
+  for (let i = 0; i < base.items.length; i++) {
+    const a = part.it[i];
+    const n = a ? a[0] : 0, s = a ? a[1] : 0, nE = a ? a[4] : 0, sE = a ? a[5] : 0, nL = n - nE;
+    const id = base.items[i].id, col = (IT[id] || [])[1] || '';
+    raw.push({
+      id, col, n, s, nE, sE, nL,
+      loo: n ? LOO * (s / n) : null,
+      looE: nE ? LOO * (sE / nE) : null,
+      looL: nL ? LOO * ((s - sE) / nL) : null,
+    });
+  }
+  const bl = base.baseline || {};
+  const slAll = solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.n, loo: r.loo })), bl.all);
+  const slEarly = solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nE, loo: r.looE })), bl.early);
+  const slLate = solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nL, loo: r.looL })), bl.late);
+  const itMap = new Map();
+  for (const r of raw) {
+    if (!r.n) continue;
+    const bA = slAll.byColour[r.col] ?? slAll.mu;
+    const bE = slEarly.byColour[r.col] ?? slEarly.mu;
+    const bL = slLate.byColour[r.col] ?? slLate.mu;
+    itMap.set(r.id, {
+      n: r.n,
+      value: r1(LOO * (r.s / r.n) + bA),
+      early: r.nE ? r1(r.looE + bE) : null,
+      late: r.nL ? r1(r.looL + bL) : null,
+    });
+  }
+  const buMap = new Map();
+  for (let j = 0; j < base.buys.length; j++) {
+    const a = part.bu[j]; if (!a) continue;
+    const n1 = a[0], s1 = a[1], n2 = a[2], s2 = a[3], n3 = a[4], s3 = a[5], n4 = a[6], s4 = a[7], nR = a[9], sR = a[10];
+    const n = n1 + n2 + n3 + n4;
+    if (!n && !nR) continue;
+    buMap.set(base.buys[j].id, {
+      n, nReplacing: nR,
+      adds: n ? r1((s1 + s2 + s3 + s4) / n) : null,
+      replacing: nR ? r1(sR / nR) : null,
+      byShop: [n1 ? r1(s1 / n1) : null, n2 ? r1(s2 / n2) : null, n3 ? r1(s3 / n3) : null, n4 ? r1(s4 / n4) : null],
+    });
+  }
+  return { it: itMap, bu: buMap };
+}
+
+function tierOf(v, tiers) {
+  for (const [t, lo] of tiers) if (lo === null || v >= lo) return t;
+  return 'F';
+}
+
+function computeCompAdjusted(base, allies) {
+  const uniqueAllies = [...new Set(allies.filter(a => a !== base.class && base.byAlly && base.byAlly[a]))];
+  const allySlices = uniqueAllies.map(a => {
+    base._allyCache = base._allyCache || {};
+    if (!base._allyCache[a]) base._allyCache[a] = sliceAllyPart(base, base.byAlly[a]);
+    return base._allyCache[a];
+  });
+  const N0_IT = 10, N0_BU = 12;
+  const items = base.items.map(bIt => {
+    let dv = 0, dE = 0, dL = 0;
+    for (const sl of allySlices) {
+      const aIt = sl.it.get(bIt.id);
+      if (!aIt || !aIt.n) continue;
+      const w = aIt.n / (aIt.n + N0_IT);
+      dv += w * (aIt.value - bIt.value);
+      if (bIt.early != null && aIt.early != null) dE += w * (aIt.early - bIt.early);
+      if (bIt.late != null && aIt.late != null) dL += w * (aIt.late - bIt.late);
+    }
+    const v = r1(bIt.value + dv);
+    return {
+      ...bIt,
+      baseValue: bIt.value,
+      value: v,
+      tier: tierOf(v, base.tiers),
+      early: bIt.early != null ? r1(bIt.early + dE) : null,
+      late: bIt.late != null ? r1(bIt.late + dL) : null,
+    };
+  }).sort((a, b) => b.value - a.value);
+  const byId = new Map(items.map(it => [it.id, it]));
+
+  const buys = base.buys.map(bBu => {
+    let dAdd = 0, dRepl = 0;
+    const dSh = [0, 0, 0, 0];
+    for (const sl of allySlices) {
+      const aBu = sl.bu.get(bBu.id);
+      if (!aBu) continue;
+      if (bBu.adds != null && aBu.adds != null && aBu.n > 0) dAdd += (aBu.n / (aBu.n + N0_BU)) * (aBu.adds - bBu.adds);
+      if (bBu.replacing != null && aBu.replacing != null && aBu.nReplacing > 0) dRepl += (aBu.nReplacing / (aBu.nReplacing + N0_BU)) * (aBu.replacing - bBu.replacing);
+      const wSh = aBu.n > 0 ? aBu.n / (aBu.n + N0_BU) : 0;
+      for (let s = 0; s < 4; s++) {
+        if (bBu.byShop[s] != null && aBu.byShop[s] != null) dSh[s] += wSh * (aBu.byShop[s] - bBu.byShop[s]);
+      }
+    }
+    return {
+      ...bBu,
+      adds: bBu.adds != null ? r1(bBu.adds + dAdd) : null,
+      replacing: bBu.replacing != null ? r1(bBu.replacing + dRepl) : null,
+      byShop: bBu.byShop.map((v, s) => v != null ? r1(v + dSh[s]) : null),
+    };
+  });
+  return { class: base.class, tiers: base.tiers, decisions: base.decisions, allies: uniqueAllies, items, byId, buys };
+}
+
+function itemVal(it) {
+  if (!it) return null;
+  if (timing === 'early') return it.early ?? it.value;
+  if (timing === 'late') return it.late ?? it.value;
+  return it.value;
+}
+
+// Effective drafting score for a player slot on an item
+function effectiveScore(slotIdx, itemId) {
+  const sd = SLOT_DATA[slotIdx];
+  const it = sd ? sd.byId.get(itemId) : null;
+  const raw = itemVal(it);
+  if (raw === null) return { raw: null, eff: -1e9, it: null, role: roles[slotIdx], note: '' };
+  if (mode === 'normal') return { raw, eff: raw, it, role: 'n', note: '' };
+  const isNoob = roles[slotIdx] === 'n';
+  if (!isNoob) return { raw, eff: raw, it, role: 'c', note: '' };
+  // In 4P Carry, a Noob has ~25% uptime vs 75% Carry uptime
+  let eff = raw * NOOB_UPTIME_RATIO;
+  let note = '';
+  const brk = !!(it && it.disabledBreakable);
+  if (brk) {
+    eff -= 120;
+    note = 'Breakable — avoid on Noob';
+  } else if (noobSurvPriority) {
+    const surv = it && it.survival ? (SURV_BONUS[it.survival.tag] || 95) : 0;
+    const supp = PARTY_SUPPORT[itemId] ? PARTY_SUPPORT[itemId].weight : 0;
+    const bonus = Math.max(surv, supp);
+    if (bonus > 0) {
+      eff += bonus;
+      note = it.survival ? it.survival.tag : PARTY_SUPPORT[itemId].tag;
+    }
+  }
+  return { raw, eff: r1(eff), it, role: 'n', note };
+}
+
+function bestOwnerFor(itemId) {
+  const scores = [0, 1, 2, 3].map(i => ({ i, ...effectiveScore(i, itemId) }));
+  const sorted = [...scores].sort((a, b) => b.eff - a.eff);
+  const best = sorted[0], second = sorted[1];
+  const lead = (best.eff > -1e8 && second.eff > -1e8) ? r1(best.eff - second.eff) : 0;
+  return { scores, sorted, bestIdx: best.i, bestEff: best.eff, bestRaw: best.raw, lead };
+}
+
+// Exact optimal 1-to-1 assignment of up to 5 chest items to 4 players
+function solveChestAssignment(ids) {
+  const k = ids.length;
+  if (!k) return null;
+  // Build score matrix[player][itemIdx]
+  const mat = [0, 1, 2, 3].map(p => ids.map(id => effectiveScore(p, id)));
+  let bestScore = -1e18, bestAssign = null;
+  const assignCount = Math.min(4, k);
+
+  // Enumerate all injective mappings of `assignCount` players -> `assignCount` distinct items
+  const usedItems = new Array(k).fill(false);
+  const cur = [-1, -1, -1, -1];
+
+  function dfs(p, taken, sum) {
+    if (p === 4) {
+      if (taken === assignCount && sum > bestScore) {
+        bestScore = sum;
+        bestAssign = cur.slice();
+      }
+      return;
+    }
+    const remPlayers = 4 - p;
+    const need = assignCount - taken;
+    if (remPlayers > need) {
+      cur[p] = -1;
+      dfs(p + 1, taken, sum);
+    }
+    if (need > 0) {
+      for (let j = 0; j < k; j++) {
+        if (usedItems[j]) continue;
+        usedItems[j] = true;
+        cur[p] = j;
+        dfs(p + 1, taken + 1, sum + mat[p][j].eff);
+        usedItems[j] = false;
+      }
+    }
+  }
+  dfs(0, 0, 0);
+
+  // Also compute naive greedy (pick globally highest (p, j) pairs) to highlight conflict resolution
+  let greedySum = 0;
+  const gP = new Set(), gI = new Set();
+  const pairs = [];
+  for (let p = 0; p < 4; p++) for (let j = 0; j < k; j++) pairs.push({ p, j, eff: mat[p][j].eff });
+  pairs.sort((a, b) => b.eff - a.eff);
+  for (const pr of pairs) {
+    if (gP.has(pr.p) || gI.has(pr.j)) continue;
+    gP.add(pr.p); gI.add(pr.j); greedySum += pr.eff;
+    if (gP.size === assignCount) break;
+  }
+
+  const usedSet = new Set(bestAssign.filter(j => j >= 0));
+  const leftovers = [];
+  for (let j = 0; j < k; j++) if (!usedSet.has(j)) leftovers.push(ids[j]);
+  return { assign: bestAssign, totalEff: r1(bestScore), vsGreedy: r1(bestScore - greedySum), leftovers, mat };
+}
+
+function buildCatalog() {
+  const byId = new Map();
+  for (let p = 0; p < 4; p++) {
+    const sd = SLOT_DATA[p];
+    if (!sd) continue;
+    for (const it of sd.items) {
+      if (!byId.has(it.id)) {
+        const meta = IT[it.id] || [it.name, '', '', ''];
+        byId.set(it.id, {
+          id: it.id,
+          name: it.name,
+          col: meta[1] || '',
+          set: meta[2] || '',
+          txt: meta[3] || '',
+          survival: it.survival || null,
+          support: PARTY_SUPPORT[it.id] || null,
+          disabledBreakable: !!it.disabledBreakable,
+        });
+      } else {
+        const cur = byId.get(it.id);
+        if (it.survival && !cur.survival) cur.survival = it.survival;
+        if (it.disabledBreakable) cur.disabledBreakable = true;
+      }
+    }
+  }
+  CATALOG = [...byId.values()].map(c => {
+    const bo = bestOwnerFor(c.id);
+    const carryVals = [0, 1, 2, 3].filter(i => roles[i] === 'c').map(i => bo.scores[i].raw ?? -1e9);
+    const maxCarryRaw = carryVals.length ? Math.max(...carryVals) : -1e9;
+    const bestCarryIdx = [0, 1, 2, 3].filter(i => roles[i] === 'c').sort((a, b) => (bo.scores[b].raw ?? -1e9) - (bo.scores[a].raw ?? -1e9))[0] ?? 0;
+    const highCount = [0, 1, 2, 3].filter(i => {
+      const sd = SLOT_DATA[i], it = sd && sd.byId.get(c.id);
+      if (!it) return false;
+      if (mode === 'carry' && roles[i] === 'n') return false;
+      const t = tierOf(itemVal(it), sd.tiers);
+      return t === 'S+' || t === 'S' || t === 'A';
+    }).length;
+    return { ...c, ...bo, maxCarryRaw, bestCarryIdx, contested: highCount >= 2 };
+  });
+  CATALOG_MAP = new Map(CATALOG.map(c => [c.id, c]));
+}
+
+// Rendering
+function renderTeamBar() {
+  $('teamGrid').innerHTML = team.map((k, idx) => {
+    const ck = CLS[k], isCarryMode = mode === 'carry', isC = roles[idx] === 'c';
+    const cardCls = isCarryMode ? (isC ? ' is-carry' : ' is-noob') : '';
+    const roleBtn = isCarryMode
+      ? '<button type="button" class="role-btn ' + (isC ? 'carry' : 'noob') + '" data-role="' + idx + '" title="Toggle Carry (75% uptime) vs Noob (25% uptime)">' + (isC ? 'Carry · 75%' : 'Noob · 25%') + '</button>'
+      : '<span style="font-size:11.5px;color:var(--faint)">82% uptime</span>';
+    const opts = CLS_KEYS.map(ckKey => '<option value="' + ckKey + '"' + (ckKey === k ? ' selected' : '') + '>' + esc(CLS[ckKey].name) + '</option>').join('');
+    const alliesUrl = team.filter((x, j) => j !== idx && x !== k).join(',');
+    const tlUrl = TIER_BASE + '?mode=4p-' + mode + '&class=' + k + (alliesUrl ? '&allies=' + alliesUrl : '');
+    const sd = SLOT_DATA[idx];
+    const decTxt = sd ? sd.decisions.toLocaleString('en') + ' dec' : 'Loading…';
+    return '<div class="slot-card' + cardCls + '">' +
+      '<div class="slot-top"><span class="slot-tag"><i style="background:' + ck.col + '"></i>Player ' + (idx + 1) + '</span>' + roleBtn + '</div>' +
+      '<div class="slot-sel"><select data-slot="' + idx + '" aria-label="Player ' + (idx + 1) + ' class">' + opts + '</select></div>' +
+      '<div class="slot-meta"><span>' + decTxt + '</span><a href="' + tlUrl + '">Full tier list →</a></div>' +
+    '</div>';
+  }).join('');
+}
+
+function itemTagsHtml(c) {
+  const out = [];
+  if (c.survival) out.push('<span class="tag-pill tag-surv">' + esc(c.survival.tag.replace(/^SURV\s+/i, '')) + '</span>');
+  if (c.support && (!c.survival || !c.survival.tag.includes('Heal') && !c.survival.tag.includes('Shield'))) {
+    out.push('<span class="tag-pill tag-supp">' + esc(c.support.tag) + '</span>');
+  }
+  if (mode === 'carry' && c.disabledBreakable) out.push('<span class="tag-pill tag-brk">Breakable</span>');
+  return out.join('');
+}
+
+function renderChestTray() {
+  $('clearChestBtn').classList.toggle('hide', chestIds.length === 0);
+  if (!chestIds.length) {
+    $('chestTray').innerHTML = '';
+    $('assignWrap').innerHTML = '';
+    return;
+  }
+  $('chestTray').innerHTML = chestIds.map(id => {
+    const c = CATALOG_MAP.get(id);
+    const name = c ? c.name : ('#' + id);
+    return '<span class="tray-chip">' + ico(id, 24) + '<span>' + esc(name) + '</span><button type="button" data-rm-chest="' + id + '" aria-label="Remove ' + esc(name) + '">×</button></span>';
+  }).join('') + (chestIds.length < 5 ? '<span class="empty">' + (5 - chestIds.length) + ' more chest slot' + (5 - chestIds.length === 1 ? '' : 's') + ' available</span>' : '');
+
+  if (chestIds.length === 1) {
+    renderSingleLookup(chestIds[0]);
+  } else {
+    renderMultiSplit(chestIds);
+  }
+}
+
+function renderSingleLookup(id) {
+  const c = CATALOG_MAP.get(id);
+  if (!c) { $('assignWrap').innerHTML = ''; return; }
+  const maxAbs = Math.max(100, ...c.scores.map(s => Math.abs(s.eff > -1e8 ? s.eff : 0)));
+  const bestEff = c.sorted[0].eff;
+  const rowsHtml = c.sorted.map((s, rank) => {
+    const k = team[s.i], ck = CLS[k], sd = SLOT_DATA[s.i];
+    const t = s.raw != null && sd ? tierOf(s.raw, sd.tiers) : null;
+    const pct = Math.max(4, Math.min(100, Math.round(Math.max(0, s.eff) / maxAbs * 100)));
+    const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[s.i] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[s.i] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
+    const leadTxt = rank === 0
+      ? (c.lead > 0 ? '<b style="color:var(--pos)">+' + c.lead.toFixed(0) + '</b> vs #2' : 'Tied #1')
+      : '<span style="color:var(--faint)">' + sg(s.eff - bestEff) + '</span>';
+    const rawSub = mode === 'carry' && roles[s.i] === 'n'
+      ? '<span style="font-size:11.5px;color:var(--faint)">(25%·' + sg(s.raw) + (s.note ? ' · ' + esc(s.note) : '') + ')</span>'
+      : '';
+    return '<div class="srank' + (rank === 0 ? ' win' : '') + '">' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><i style="width:9px;height:9px;border-radius:50%;background:' + ck.col + ';display:block;flex:none"></i><b>P' + (s.i + 1) + ' ' + esc(ck.name) + '</b>' + roleTag + '</div>' +
+      '<div>' + (t ? '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' : '') + '</div>' +
+      '<div class="srank-bar"><div class="srank-fill" style="width:' + pct + '%;background:' + (s.eff >= 0 ? ck.col : 'var(--neg)') + '"></div></div>' +
+      '<div class="srank-val" style="color:' + (s.eff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(s.eff) + '</div>' +
+      '<div class="srank-lead">' + leadTxt + (rawSub ? '<br>' + rawSub : '') + '</div>' +
+    '</div>';
+  }).join('');
+
+  const ch = CHEST[c.col];
+  $('assignWrap').innerHTML = '<div class="single-card">' +
+    '<div class="single-head"><div class="single-title">' + ico(c.id, 44) +
+      '<div><div style="font-weight:700;font-size:18px;display:flex;align-items:center;gap:7px;flex-wrap:wrap">' + esc(c.name) + itemTagsHtml(c) + '</div>' +
+      '<div style="font-size:13px;color:var(--faint)">' + (ch ? ch[0] + ' chest' : '') + (c.set ? ' · ' + esc(c.set) + ' set' : '') + '</div></div></div>' +
+      '<div style="font-size:13.5px;color:var(--pos);font-weight:700">Best on: P' + (c.bestIdx + 1) + ' ' + esc(CLS[team[c.bestIdx]].name) + '</div>' +
+    '</div>' +
+    '<div class="single-ranks">' + rowsHtml + '</div>' +
+    (c.txt ? '<p class="single-desc">' + esc(c.txt) + '</p>' : '') +
+  '</div>';
+}
+
+function renderMultiSplit(ids) {
+  const sol = solveChestAssignment(ids);
+  if (!sol) return;
+  const vsNote = sol.vsGreedy > 0.5
+    ? ' · <b style="color:var(--gold)">+' + sol.vsGreedy.toFixed(0) + '</b> better than greedy draft'
+    : '';
+  const cardsHtml = [0, 1, 2, 3].map(p => {
+    const k = team[p], ck = CLS[k], j = sol.assign[p];
+    const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
+    if (j < 0) {
+      return '<div class="acard"><div class="acard-head"><span class="acard-cls"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div><div class="empty">No item assigned (' + ids.length + ' in chest)</div></div>';
+    }
+    const id = ids[j], c = CATALOG_MAP.get(id), sc = sol.mat[p][j], sd = SLOT_DATA[p];
+    const t = sc.raw != null && sd ? tierOf(sc.raw, sd.tiers) : null;
+    const rawDetail = mode === 'carry' && roles[p] === 'n'
+      ? 'Noob score ' + sg(sc.eff) + ' (raw ' + sg(sc.raw) + (sc.note ? ' · ' + sc.note : '') + ')'
+      : (c && c.bestIdx === p ? 'Top owner on team' : 'Optimal split (frees ' + esc(CLS[team[c.bestIdx]].name) + ' for better pick)');
+    return '<div class="acard assigned">' +
+      '<div class="acard-head"><span class="acard-cls"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' +
+      '<div class="acard-item">' + ico(id, 38) + '<div><div class="acard-iname">' + esc(c ? c.name : '#' + id) + '</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">' + (c ? itemTagsHtml(c) : '') + '</div></div></div>' +
+      '<div class="acard-val">' + (t ? '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' : '') + '<span style="color:' + (sc.eff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(sc.eff) + '</span></div>' +
+      '<div class="acard-note">' + esc(rawDetail) + '</div>' +
+    '</div>';
+  }).join('');
+
+  const leftHtml = sol.leftovers.length
+    ? '<div class="leftover-bar"><b>Skip / Leftover:</b>' + sol.leftovers.map(id => {
+        const c = CATALOG_MAP.get(id);
+        return '<span style="display:inline-flex;align-items:center;gap:5px">' + ico(id, 20) + esc(c ? c.name : '#' + id) + '</span>';
+      }).join(' · ') + '</div>'
+    : '';
+
+  // Compact matrix for all items in the chest
+  const mRows = ids.map((id, j) => {
+    const c = CATALOG_MAP.get(id);
+    const cells = [0, 1, 2, 3].map(p => {
+      const sc = sol.mat[p][j], isAssigned = sol.assign[p] === j;
+      return '<td class="' + (isAssigned ? 'assigned-cell' : '') + '" style="color:' + (sc.eff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(sc.eff) + (isAssigned ? ' ✓' : '') + '</td>';
+    }).join('');
+    return '<tr><td><div class="titem">' + ico(id, 22) + '<span class="tn">' + esc(c ? c.name : '#' + id) + '</span>' + (c ? itemTagsHtml(c) : '') + '</div></td>' + cells + '</tr>';
+  }).join('');
+  const mHead = [0, 1, 2, 3].map(p => '<th>P' + (p + 1) + ' ' + esc(CLS[team[p]].name) + '</th>').join('');
+
+  $('assignWrap').innerHTML =
+    '<div class="assign-banner"><span class="assign-total">Optimal Chest Split · Total score: <b>' + sg(sol.totalEff) + '</b>' + vsNote + '</span><span style="font-size:12.5px;color:var(--faint)">Checked all permutations</span></div>' +
+    '<div class="assign-cards">' + cardsHtml + '</div>' +
+    leftHtml +
+    '<div class="scroll"><table class="tb"><thead><tr><th>Chest Item</th>' + mHead + '</tr></thead><tbody>' + mRows + '</tbody></table></div>';
+}
+
+function renderNoobPanel() {
+  const el = $('noobPanel');
+  if (mode !== 'carry' || !CATALOG.length) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  const carryNames = [0, 1, 2, 3].filter(i => roles[i] === 'c').map(i => 'P' + (i + 1) + ' ' + CLS[team[i]].name);
+  const noobNames = [0, 1, 2, 3].filter(i => roles[i] === 'n').map(i => 'P' + (i + 1) + ' ' + CLS[team[i]].name);
+
+  const safeTargets = CATALOG.filter(c => !c.disabledBreakable && (c.survival || c.support) && c.maxCarryRaw < 140)
+    .sort((a, b) => {
+      const sa = Math.max(a.survival ? (SURV_BONUS[a.survival.tag] || 95) : 0, a.support ? a.support.weight : 0);
+      const sb = Math.max(b.survival ? (SURV_BONUS[b.survival.tag] || 95) : 0, b.support ? b.support.weight : 0);
+      return sb - sa || a.maxCarryRaw - b.maxCarryRaw;
+    });
+
+  const contestedUtil = CATALOG.filter(c => !c.disabledBreakable && (c.survival || c.support) && c.maxCarryRaw >= 140)
+    .sort((a, b) => b.maxCarryRaw - a.maxCarryRaw);
+
+  const breakables = CATALOG.filter(c => c.disabledBreakable)
+    .sort((a, b) => b.maxCarryRaw - a.maxCarryRaw);
+
+  const chip = (c, kind) => {
+    const tag = c.survival ? c.survival.tag.replace(/^SURV\s+/i, '') : (c.support ? c.support.tag : 'Breaks');
+    const detail = c.survival ? c.survival.detail : (c.support ? c.support.detail : 'Breaks when hit');
+    const cName = CLS[team[c.bestCarryIdx]].name;
+    const valNote = kind === 'safe'
+      ? (c.maxCarryRaw > -1e8 ? 'Carry ' + sg(c.maxCarryRaw) : '')
+      : (kind === 'warn' ? cName + ' ' + sg(c.maxCarryRaw) : 'Breaks on hit');
+    return '<button type="button" class="nchip' + (kind !== 'safe' ? ' ' + kind : '') + '" data-pick-item="' + c.id + '" title="' + esc(c.name + ' — ' + detail) + '">' +
+      ico(c.id, 20) + '<span>' + esc(c.name) + '</span><span class="ntag">' + esc(tag) + '</span>' +
+      (valNote ? '<span class="nval">' + esc(valNote) + '</span>' : '') + '</button>';
+  };
+
+  el.classList.add('on');
+  el.innerHTML =
+    '<div class="panel-head" style="margin-bottom:0"><div><h2 style="color:var(--pos)">Noob Targets (4P Carry)</h2>' +
+    '<div class="panel-sub">Carries: <b>' + esc(carryNames.join(', ') || 'None') + '</b> · Noobs: <b>' + esc(noobNames.join(', ') || 'None') + '</b> — click any item to check it in Chest Lookup</div></div></div>' +
+    '<div class="noob-cols">' +
+      '<div class="noob-box"><div class="noob-box-h"><span style="color:var(--pos)">Give to Noobs (' + safeTargets.length + ')</span><span class="noob-box-sub">High survival/party utility, low Carry loss (&lt;+140)</span></div><div class="noob-chips">' +
+        (safeTargets.length ? safeTargets.map(c => chip(c, 'safe')).join('') : '<span class="empty">None</span>') +
+      '</div></div>' +
+      '<div class="noob-box warn"><div class="noob-box-h"><span style="color:var(--gold)">Carry Priority Utility (' + contestedUtil.length + ')</span><span class="noob-box-sub">Useful survival/aura, but a Carry wants it (+140+)</span></div><div class="noob-chips">' +
+        (contestedUtil.length ? contestedUtil.map(c => chip(c, 'warn')).join('') : '<span class="empty">None</span>') +
+      '</div></div>' +
+      '<div class="noob-box danger"><div class="noob-box-h"><span style="color:var(--neg)">Avoid on Noobs (' + breakables.length + ')</span><span class="noob-box-sub">Breakable items lost on damage</span></div><div class="noob-chips">' +
+        (breakables.length ? breakables.map(c => chip(c, 'danger')).join('') : '<span class="empty">None</span>') +
+      '</div></div>' +
+    '</div>';
+}
+
+function parseTerms(raw) {
+  return raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+}
+
+function itemMatchesView(c, terms) {
+  if (c.col && !shownCols.has(c.col)) return false;
+  if (scope === 'contested' && !c.contested) return false;
+  if (scope === 'support' && !c.survival && !c.support) return false;
+  if (!terms.length) return true;
+  const hay = (c.name + ' ' + c.set + ' ' + c.txt + ' ' + (c.survival ? c.survival.tag + ' ' + c.survival.detail : '') + ' ' + (c.support ? c.support.tag + ' ' + c.support.detail : '')).toLowerCase();
+  return terms.some(t => hay.includes(t));
+}
+
+function renderBoard4(terms) {
+  $('mainView').innerHTML = '<div class="board4">' + [0, 1, 2, 3].map(p => {
+    const sd = SLOT_DATA[p], k = team[p], ck = CLS[k];
+    if (!sd) return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</span></div><p class="empty" style="padding:12px">Loading…</p></div>';
+    const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
+    const byTier = {};
+    for (const it of sd.items) {
+      const v = itemVal(it); if (v === null) continue;
+      const t = tierOf(v, sd.tiers);
+      (byTier[t] = byTier[t] || []).push(it);
+    }
+    const rowsHtml = sd.tiers.map(([t]) => {
+      const list = (byTier[t] || []).sort((a, b) => itemVal(b) - itemVal(a));
+      const tiles = list.map(it => {
+        const c = CATALOG_MAP.get(it.id);
+        const isBest = c && c.bestIdx === p;
+        let dim = c ? !itemMatchesView(c, terms) : false;
+        if (scope === 'best' && !isBest) dim = true;
+        const v = itemVal(it);
+        const sDot = mode === 'carry' && it.survival ? '<span class="sdot" aria-hidden="true"></span>' : '';
+        const tip = it.name + ' ' + sg(v) + (isBest ? ' ★ Best on team' : (c ? ' (Best: P' + (c.bestIdx + 1) + ' ' + CLS[team[c.bestIdx]].name + ' ' + sg(c.bestEff) + ')' : ''));
+        return '<button type="button" class="tile' + (isBest ? ' best-owner' : '') + (dim ? ' dim' : '') + '" data-pick-item="' + it.id + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + ico(it.id, 32) + sDot + '</button>';
+      }).join('');
+      return '<div class="trow"><div class="tlab" style="background:' + TCOL[t] + '">' + t + '</div><div class="ttiles">' + (tiles || '<span class="empty">–</span>') + '</div></div>';
+    }).join('');
+    return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' + rowsHtml + '</div>';
+  }).join('') + '</div>';
+}
+
+function renderTable(terms) {
+  let rows = CATALOG.filter(c => itemMatchesView(c, terms));
+  const keyOf = (c, col) => {
+    if (col === 'name') return c.name.toLowerCase();
+    if (col === 'bestVal') return c.bestEff;
+    if (col === 'lead') return c.lead;
+    if (col === 'owner') return c.bestIdx;
+    if (col.startsWith('p')) return c.scores[+col[1]].eff;
+    return c.bestEff;
+  };
+  rows.sort((a, b) => {
+    const ka = keyOf(a, sortCol), kb = keyOf(b, sortCol);
+    if (sortCol === 'name') return sortDir * ka.localeCompare(kb);
+    return sortDir * (ka - kb) || (b.bestEff - a.bestEff);
+  });
+  const cols = [
+    ['name', 'Item'],
+    ...team.map((k, i) => ['p' + i, 'P' + (i + 1) + ' ' + CLS[k].name + (mode === 'carry' ? (roles[i] === 'c' ? ' (C)' : ' (N)') : '')]),
+    ['owner', 'Best Owner'],
+    ['lead', 'Lead vs #2'],
+  ];
+  const th = ([c, lab]) => {
+    const act = sortCol === c;
+    return '<th><button type="button" data-sort="' + c + '"' + (act ? ' aria-sort="' + (sortDir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(lab) + (act ? (sortDir > 0 ? ' ▴' : ' ▾') : '') + '</button></th>';
+  };
+  const body = rows.map(c => {
+    const cells = [0, 1, 2, 3].map(p => {
+      const sc = c.scores[p], sd = SLOT_DATA[p];
+      const t = sc.raw != null && sd ? tierOf(sc.raw, sd.tiers) : null;
+      const isWin = c.bestIdx === p;
+      return '<td class="' + (isWin ? 'win' : '') + '" style="color:' + (sc.eff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' +
+        (t ? '<span class="tbadge" style="background:' + TCOL[t] + ';margin-right:4px">' + t + '</span>' : '') + sg(sc.eff) + '</td>';
+    }).join('');
+    const bk = team[c.bestIdx];
+    return '<tr data-pick-item="' + c.id + '"><td><div class="titem">' + ico(c.id, 24) + '<span class="tn">' + esc(c.name) + '</span>' + itemTagsHtml(c) + '</div></td>' +
+      cells +
+      '<td><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700"><i style="width:8px;height:8px;border-radius:50%;background:' + CLS[bk].col + ';display:block"></i>P' + (c.bestIdx + 1) + ' ' + esc(CLS[bk].name) + '</span></td>' +
+      '<td style="color:var(--pos);font-weight:700">' + sg(c.lead) + '</td></tr>';
+  }).join('');
+  $('mainView').innerHTML = rows.length
+    ? '<div class="scroll"><table class="tb"><thead><tr>' + cols.map(th).join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+    : '<p class="empty">No items match the current filters.</p>';
+}
+
+function parseGemBuy(b) {
+  const m = /^(Opal|Sapphire|Ruby|Garnet|Emerald) (Primary|Secondary|Special|Defensive) Upgrade$/.exec(b.name);
+  if (!m) return null;
+  return { id: b.id, name: m[1] + ' ' + m[2], gem: m[1].toLowerCase(), slot: SLOT_NAME[m[2]], adds: b.adds, byShop: b.byShop, replacing: b.replacing };
+}
+function gVal(g) {
+  if (gemShop === 'adds') return g.adds ?? g.replacing;
+  if (gemShop === 'replacing') return g.replacing;
+  return g.byShop[+gemShop[1]];
+}
+
+function renderGems4(terms) {
+  $('mainView').innerHTML = '<div class="board4">' + [0, 1, 2, 3].map(p => {
+    const sd = SLOT_DATA[p], k = team[p], ck = CLS[k];
+    if (!sd) return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</span></div><p class="empty" style="padding:12px">Loading…</p></div>';
+    const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
+    const gs = sd.buys.map(parseGemBuy).filter(g => g && gVal(g) != null).sort((a, b) => gVal(b) - gVal(a));
+    const listHtml = gs.map(g => {
+      const v = gVal(g), t = tierOf(v, GEM_TIERS);
+      const ab = ((GT[k] || {})[g.slot] || {}).ability || '';
+      const hay = (g.name + ' ' + ab).toLowerCase();
+      const dim = !shownCols.has(g.gem) || (terms.length && !terms.some(q => hay.includes(q)));
+      return '<div class="grow' + (dim ? ' dim' : '') + '" title="' + esc(g.name + (ab ? ' (' + ab + ')' : '') + ' ' + sg(v)) + '">' +
+        gemIco(g.gem, 20, g.slot) +
+        '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' +
+        '<span class="grow-name">' + esc(g.name) + (ab ? ' <span style="color:var(--faint);font-weight:400">· ' + esc(ab) + '</span>' : '') + '</span>' +
+        '<span class="grow-val" style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span></div>';
+    }).join('');
+    return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div><div class="glist">' + (listHtml || '<span class="empty">No gem data</span>') + '</div></div>';
+  }).join('') + '</div>';
+}
+
+function renderColChips() {
+  $('colChips').innerHTML = Object.entries(CHEST).map(([k, [n, c]]) =>
+    '<button type="button" class="chip" data-col="' + k + '" aria-pressed="' + shownCols.has(k) + '"><i style="background:' + c + '"></i>' + n + '</button>'
+  ).join('');
+}
+
+function renderAutocomplete() {
+  const q = $('chestSearch').value.trim().toLowerCase();
+  const el = $('acList');
+  if (!q || !CATALOG.length) { el.classList.remove('open'); el.innerHTML = ''; return; }
+  const hits = CATALOG.filter(c => {
+    const hay = (c.name + ' ' + c.col + ' ' + c.set + ' ' + (c.survival ? c.survival.tag : '') + ' ' + (c.support ? c.support.tag : '')).toLowerCase();
+    return hay.includes(q);
+  }).sort((a, b) => {
+    const aStarts = a.name.toLowerCase().startsWith(q) ? 1 : 0;
+    const bStarts = b.name.toLowerCase().startsWith(q) ? 1 : 0;
+    return bStarts - aStarts || b.bestEff - a.bestEff;
+  }).slice(0, 10);
+  if (!hits.length) {
+    el.innerHTML = '<div style="padding:10px;color:var(--faint);font-size:13.5px">No matching items</div>';
+    el.classList.add('open');
+    return;
+  }
+  if (acIdx >= hits.length) acIdx = 0;
+  el.innerHTML = hits.map((c, i) => {
+    const pills = c.sorted.map((s, rk) => '<span class="ac-pill' + (rk === 0 ? ' best' : '') + '"><i style="background:' + CLS[team[s.i]].col + '"></i>' + esc(CLS[team[s.i]].name.slice(0, 4)) + ' <b>' + sg(s.eff) + '</b></span>').join('');
+    const inTray = chestIds.includes(c.id) ? '<span style="font-size:11px;color:var(--lilac)">in chest</span>' : '';
+    return '<button type="button" class="ac-item' + (i === acIdx ? ' act' : '') + '" data-ac-id="' + c.id + '">' +
+      ico(c.id, 30) +
+      '<div class="ac-main"><div class="ac-name">' + esc(c.name) + itemTagsHtml(c) + inTray + '</div><div class="ac-sub">' + esc(c.txt || (c.set ? c.set + ' set' : '')) + '</div></div>' +
+      '<div class="ac-scores">' + pills + '</div></button>';
+  }).join('');
+  el.classList.add('open');
+}
+
+function addChestItem(id) {
+  if (!CATALOG_MAP.has(id)) return;
+  if (chestIds.includes(id)) {
+    // Move to front / focus if single-click
+    chestIds = [id, ...chestIds.filter(x => x !== id)];
+  } else if (chestIds.length >= 5) {
+    chestIds = [...chestIds.slice(1), id];
+  } else {
+    chestIds = [...chestIds, id];
+  }
+  $('chestSearch').value = '';
+  $('acList').classList.remove('open');
+  syncUrl();
+  renderChestTray();
+}
+
+function renderAll() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  for (const b of document.querySelectorAll('[data-timing]')) b.setAttribute('aria-pressed', b.dataset.timing === timing);
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
+  for (const b of document.querySelectorAll('[data-scope]')) b.setAttribute('aria-pressed', b.dataset.scope === scope);
+  $('chestSeg').classList.toggle('hide', view === 'gems');
+  $('scopeSeg').classList.toggle('hide', view === 'gems');
+  $('gemShopSel').classList.toggle('hide', view !== 'gems');
+  $('gemShopSel').value = gemShop;
+  $('noobSurvWrap').classList.toggle('hide', mode !== 'carry');
+  $('noobSurvChk').checked = noobSurvPriority;
+  $('legSurv').classList.toggle('hide', mode !== 'carry');
+  $('legend').classList.toggle('hide', view === 'gems');
+
+  const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
+  $('lede').textContent = modeLabel + ' · ' + team.map(k => CLS[k].name).join(', ') + ' · Comp-adjusted party DPS';
+  document.title = team.map(k => CLS[k].name.slice(0, 4)).join('/') + ' — ' + modeLabel + ' Party Draft';
+
+  renderTeamBar();
+  renderColChips();
+
+  if (SLOT_DATA.some(x => !x)) {
+    $('mainView').innerHTML = '<p class="empty" style="padding:14px">Loading party tier data…</p>';
+    return;
+  }
+  buildCatalog();
+  renderChestTray();
+  renderNoobPanel();
+  const terms = parseTerms($('boardFilter').value);
+  if (view === 'board') renderBoard4(terms);
+  else if (view === 'table') renderTable(terms);
+  else renderGems4(terms);
+}
+
+// Data fetching
+const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
+const loadClass = (k, m) => {
+  if (CACHE[m][k]) return Promise.resolve(CACHE[m][k]);
+  return INFLIGHT[m][k] = INFLIGHT[m][k] || getJson(TIER_BASE + 'tiers-4p-' + m + '-' + k + '.json')
+    .then(d => (CACHE[m][k] = d))
+    .catch(err => { delete INFLIGHT[m][k]; throw err; });
+};
+
+let loadGen = 0;
+function refreshTeam() {
+  const gen = ++loadGen, m = mode, tSnap = team.slice();
+  syncUrl();
+  SLOT_DATA = [null, null, null, null];
+  renderTeamBar();
+  Promise.all(tSnap.map(k => loadClass(k, m))).then(bases => {
+    if (gen !== loadGen) return;
+    SLOT_DATA = bases.map((b, i) => computeCompAdjusted(b, tSnap.filter((_, j) => j !== i)));
+    renderAll();
+  }).catch(() => {
+    if (gen !== loadGen) return;
+    $('mainView').innerHTML = '<p class="empty" style="padding:14px">Could not load 4P tier data for this team.</p>';
+  });
+}
+
+// Events
+$('modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === mode) return;
+  mode = b.dataset.mode;
+  refreshTeam();
+});
+$('chestSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-timing]'); if (!b || b.dataset.timing === timing) return;
+  timing = b.dataset.timing;
+  syncUrl();
+  renderAll();
+});
+$('viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === view) return;
+  view = b.dataset.view;
+  syncUrl();
+  renderAll();
+});
+$('scopeSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-scope]'); if (!b || b.dataset.scope === scope) return;
+  scope = b.dataset.scope;
+  renderAll();
+});
+$('gemShopSel').addEventListener('change', () => { gemShop = $('gemShopSel').value; renderAll(); });
+$('noobSurvChk').addEventListener('change', () => { noobSurvPriority = $('noobSurvChk').checked; renderAll(); });
+$('colChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-col]'); if (!b) return;
+  const k = b.dataset.col;
+  shownCols.has(k) ? shownCols.delete(k) : shownCols.add(k);
+  renderAll();
+});
+$('boardFilter').addEventListener('input', () => renderAll());
+
+$('teamGrid').addEventListener('change', e => {
+  const sel = e.target.closest('select[data-slot]'); if (!sel) return;
+  const idx = +sel.dataset.slot, val = sel.value;
+  if (!CLS[val] || team[idx] === val) return;
+  // If another slot already has this class, swap them cleanly so 4-class comps stay distinct
+  const dup = team.indexOf(val);
+  if (dup >= 0) team[dup] = team[idx];
+  team[idx] = val;
+  refreshTeam();
+});
+$('teamGrid').addEventListener('click', e => {
+  const rb = e.target.closest('button[data-role]'); if (!rb) return;
+  const idx = +rb.dataset.role;
+  roles[idx] = roles[idx] === 'c' ? 'n' : 'c';
+  syncUrl();
+  renderAll();
+});
+
+$('chestSearch').addEventListener('input', () => { acIdx = 0; renderAutocomplete(); });
+$('chestSearch').addEventListener('focus', () => { if ($('chestSearch').value.trim()) renderAutocomplete(); });
+$('chestSearch').addEventListener('keydown', e => {
+  const items = [...$('acList').querySelectorAll('.ac-item')];
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); acIdx = (acIdx + 1) % items.length; renderAutocomplete(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); acIdx = (acIdx - 1 + items.length) % items.length; renderAutocomplete(); }
+  else if (e.key === 'Enter') { e.preventDefault(); addChestItem(+items[acIdx].dataset.acId); }
+  else if (e.key === 'Escape') { $('acList').classList.remove('open'); }
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) $('acList').classList.remove('open');
+});
+$('acList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ac-id]'); if (!b) return;
+  addChestItem(+b.dataset.acId);
+});
+$('chestTray').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm-chest]'); if (!b) return;
+  const id = +b.dataset.rmChest;
+  chestIds = chestIds.filter(x => x !== id);
+  syncUrl();
+  renderChestTray();
+});
+$('clearChestBtn').addEventListener('click', () => {
+  chestIds = [];
+  syncUrl();
+  renderChestTray();
+});
+
+document.addEventListener('click', e => {
+  const sb = e.target.closest('#mainView button[data-sort]');
+  if (sb) {
+    const col = sb.dataset.sort;
+    if (sortCol === col) sortDir = -sortDir; else { sortCol = col; sortDir = col === 'name' ? 1 : -1; }
+    renderAll();
+    return;
+  }
+  const pick = e.target.closest('[data-pick-item]');
+  if (pick) {
+    addChestItem(+pick.dataset.pickItem);
+    $('chestSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+});
+
+// Boot
+const loadScript = (src, getGlobal) => new Promise(res => {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = () => res(getGlobal() || {});
+  s.onerror = () => res({});
+  document.head.appendChild(s);
+});
+
+restoreState();
+Promise.all([
+  loadScript(BASE + 'item-text.js', () => window.RNS_ITEM_TEXT),
+  loadScript(TIER_BASE + 'gem-text.js', () => window.RNS_GEM_TEXT),
+]).then(([it, gt]) => {
+  IT = it; GT = gt; ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b);
+  refreshTeam();
+});
+}
+</script>
+</body>
+</html>
