@@ -63,6 +63,15 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .chip{appearance:none;font:inherit;font-size:14px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 12px 0 8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .chip i{width:13px;height:13px;border-radius:50%;display:block}
 .chip[aria-pressed=false]{opacity:.45}
+.ally-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.ally-bar.hide{display:none}
+.ally-lab{font-size:12.5px;font-weight:700;color:var(--mute);margin-right:4px;white-space:nowrap}
+.ally-chip{appearance:none;font:inherit;font-size:12.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:border-color .12s ease,background .12s ease}
+.ally-chip i{width:9px;height:9px;border-radius:50%;display:block}
+.ally-chip:hover{border-color:var(--lilac)}
+.ally-chip[aria-pressed=true]{background:#33264d;border-color:var(--lilac);color:#fff;font-weight:700}
+.ally-chip:disabled{opacity:.35;cursor:not-allowed}
+.ally-clr{appearance:none;border:1px solid var(--line);background:transparent;color:var(--lilac);font:inherit;font-size:12px;border-radius:999px;padding:3px 9px;cursor:pointer;margin-left:auto}
 .fmeta{display:none;align-items:center;gap:8px;color:var(--mute);font-size:14px}
 .fmeta.on{display:inline-flex}
 .freset{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--lilac);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;cursor:pointer}
@@ -235,7 +244,7 @@ footer{color:var(--faint);font-size:13px}
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="listModeSeg" role="group" aria-label="Game mode">
-    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
+    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-normal" aria-pressed="false">4P Normal</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
   </div>
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
     <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button><button data-cls="sniper" aria-pressed="false">Sniper</button>
@@ -279,6 +288,7 @@ footer{color:var(--faint);font-size:13px}
     <div class="chips" id="chips" role="group" aria-label="Chest colours"></div>
   </div>
 </div>
+<div class="ally-bar hide" id="allyBar" role="group" aria-label="Teammates (up to 3)"></div>
 </div></header>
 
 <section class="band" style="padding-top:12px"><div class="wrap main">
@@ -404,21 +414,21 @@ const LIST_MODES = {
     short: '4P Carry',
     fileFor: k => 'tiers-4p-carry-' + k + '.json',
     itemMetric: '4P Carry DPS-eq',
-    ledeItems: (name, dec) => '4P Carry preview · ' + dec + ' labels · breakables off',
-    ledeGems: (name, dec) => '4P Carry preview · ' + dec + ' labels',
-    srcFor: k => '4P Carry preview · 2,000 ' + CLS[k].name + ' labels',
+    ledeItems: (name, dec) => '4P Carry · ' + dec + ' labels · 75/75/25/25 · breakables off',
+    ledeGems: (name, dec) => '4P Carry · ' + dec + ' labels · 75/75/25/25',
+    srcFor: k => '4P Carry · 2,000 ' + CLS[k].name + ' labels',
   },
   '4p-normal': {
     label: '4P Normal',
     short: '4P Normal',
     fileFor: k => 'tiers-4p-normal-' + k + '.json',
     itemMetric: '4P Normal DPS-eq',
-    ledeItems: (name, dec) => '4P Normal · ' + dec + ' decisions',
-    ledeGems: (name, dec) => '4P Normal · ' + dec + ' decisions',
-    srcFor: k => '4P Normal · ' + CLS[k].name + ' labels',
+    ledeItems: (name, dec) => '4P Normal · ' + dec + ' labels · 82% uptime',
+    ledeGems: (name, dec) => '4P Normal · ' + dec + ' labels · 82% uptime',
+    srcFor: k => '4P Normal · 2,000 ' + CLS[k].name + ' labels',
   },
 };
-const AVAILABLE_LIST_MODES = new Set(['solo', '4p-carry']);
+const AVAILABLE_LIST_MODES = new Set(['solo', '4p-normal', '4p-carry']);
 
 const parseBuild = s => {
   const m = /^(primary|secondary|special|defensive)-(is|not)-(opal|sapphire|ruby|garnet|emerald)$/.exec(s || '');
@@ -430,8 +440,21 @@ const V_CACHE = { solo: {}, '4p-carry': {}, '4p-normal': {} };
 const LOADING_CACHE = { solo: {}, '4p-carry': {}, '4p-normal': {} };
 let listMode = 'solo';
 let D = null, V = V_CACHE[listMode], loading = LOADING_CACHE[listMode], cls = 'spellsword', tab = 'items', bm = 'all', fSlot = 'Sp', fGem = 'ruby', fPicked = false;
+let allies = [];
 let disp = 'board', sortCol = 'val', sortDir = -1, gSortCol = 'val', gSortDir = -1, mOpen = false, mSrc = 'board';
 let IT = {}, GT = {}, ORDER = [], mode = 'value', gSlot = 'all', gMode = 'adds', sel = null, gSel = null, shown = new Set(Object.keys(CHEST));
+const parseAllies = raw => {
+  if (!raw) return [];
+  const out = [];
+  for (const part of String(raw).split(',')) {
+    const k = part.trim().toLowerCase();
+    if (k && CLS[k] && !out.includes(k)) out.push(k);
+    if (out.length >= 3) break;
+  }
+  return out;
+};
+const activeAllies = () => (listMode === 'solo' || !V[cls]?.byAlly) ? [] : allies.filter(k => k !== cls && V[cls].byAlly[k]);
+const isSliced = () => bm !== 'all' || activeAllies().length > 0;
 try {
   const lm = localStorage.getItem('tl-lmode'); if (lm && AVAILABLE_LIST_MODES.has(lm)) listMode = lm;
   const tb = localStorage.getItem('tl-tab'); if (tb === 'items' || tb === 'gems') tab = tb;
@@ -440,6 +463,7 @@ try {
   const d = localStorage.getItem('tl-disp'); if (d === 'board' || d === 'table') disp = d;
   const b = parseBuild(localStorage.getItem('tl-build'));
   if (b) { bm = b.bm; fSlot = b.slot; fGem = b.gem; fPicked = true; }
+  allies = parseAllies(localStorage.getItem('tl-allies'));
 } catch (e) {}
 try {
   const sp = new URLSearchParams(location.search);
@@ -448,6 +472,7 @@ try {
   const qc = sp.get('class') || location.hash.slice(1); if (qc && CLS[qc]) cls = qc;
   const qb = parseBuild(sp.get('build'));
   if (qb) { bm = qb.bm; fSlot = qb.slot; fGem = qb.gem; fPicked = true; }
+  if (sp.has('allies')) allies = parseAllies(sp.get('allies'));
   const qm = sp.get('chests'); if (['value', 'early', 'late'].includes(qm)) mode = qm;
   const qs = sp.get('slot'); if (qs && SLOT_URL[qs]) gSlot = SLOT_URL[qs];
   const qsh = sp.get('shop'); if (['adds', 's0', 's1', 's2', 's3', 'replacing'].includes(qsh)) gMode = qsh;
@@ -462,6 +487,8 @@ const syncUrl = () => {
     if (tab === 'items') u.searchParams.delete('tab'); else u.searchParams.set('tab', tab);
     if (cls === 'spellsword') u.searchParams.delete('class'); else u.searchParams.set('class', cls);
     if (bm === 'all') u.searchParams.delete('build'); else u.searchParams.set('build', buildKey());
+    const aa = activeAllies();
+    if (!aa.length) u.searchParams.delete('allies'); else u.searchParams.set('allies', aa.join(','));
     if (tab === 'items') {
       if (mode === 'value') u.searchParams.delete('chests'); else u.searchParams.set('chests', mode);
       u.searchParams.delete('slot'); u.searchParams.delete('shop');
@@ -477,9 +504,11 @@ const syncUrl = () => {
   } catch (e) {}
 };
 
-const ZERO_DPS_IDS = new Set([429, 435, 436, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574, 654]);
+// Pure zero-DPS anchor items: 18 items in Solo (matches seeds/tier-list.js); 17 items in 4P (excludes 654 Beach Sandals, matches seeds/tier-list-4p.js).
+const ZERO_DPS_IDS = new Set([429, 435, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574, 654]);
+const ZERO_DPS_IDS_4P = new Set([429, 435, 449, 459, 467, 495, 500, 501, 502, 540, 567, 568, 569, 570, 572, 573, 574]);
 
-function solveSliceBaseline(rows, fallback) {
+function solveSliceBaseline(rows, fallback, zeroIds = ZERO_DPS_IDS) {
   const colSum = {}, colN = {};
   for (const c of GEMS) { colSum[c] = 0; colN[c] = 0; }
   for (const r of rows) {
@@ -493,7 +522,7 @@ function solveSliceBaseline(rows, fallback) {
   }
   let zSum = 0, zN = 0;
   for (const r of rows) {
-    if (!ZERO_DPS_IDS.has(r.id) || !r.n || r.loo === null || !r.col) continue;
+    if (!zeroIds.has(r.id) || !r.n || r.loo === null || !r.col) continue;
     zSum += (-r.loo - (5 / 3) * meanLoo[r.col]) * r.n; zN += r.n;
   }
   const kZero = fallback ? 40 : 0;
@@ -503,10 +532,7 @@ function solveSliceBaseline(rows, fallback) {
   return { mu, meanLoo, byColour };
 }
 
-function sliceData(base, slot, bmode, gem) {
-  if (bmode === 'all' || !base.byGem) return base;
-  const gs = bmode === 'is' ? [gem] : GEMS.filter(g => g !== gem);
-  const parts = gs.map(g => base.byGem[slot][g]);
+function sliceFromParts(base, parts, minN = MIN_N, hasShop1 = false) {
   const chest = parts.reduce((a, p) => a + p.d[0], 0), shopN = parts.reduce((a, p) => a + p.d[1], 0);
   const tierOfB = v => { for (const [t, lo] of base.tiers) if (lo === null || v >= lo) return t; return 'F'; };
   const isGain = base.metric === 'dps_increase' || base.metric === '4p_dps_eq', LOO = base.looScale || 1.25;
@@ -525,12 +551,13 @@ function sliceData(base, slot, bmode, gem) {
     });
   }
   const bl = base.baseline || {};
-  const slAll = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.n, loo: r.loo })), bl.all) : null;
-  const slEarly = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nE, loo: r.looE })), bl.early) : null;
-  const slLate = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nL, loo: r.looL })), bl.late) : null;
+  const zeroIds = (base.metric === '4p_dps_eq' || base.players === 4) ? ZERO_DPS_IDS_4P : ZERO_DPS_IDS;
+  const slAll = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.n, loo: r.loo })), bl.all, zeroIds) : null;
+  const slEarly = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nE, loo: r.looE })), bl.early, zeroIds) : null;
+  const slLate = isGain ? solveSliceBaseline(raw.map(r => ({ id: r.id, col: r.col, n: r.nL, loo: r.looL })), bl.late, zeroIds) : null;
   const items = [];
   for (const r of raw) {
-    if (r.n < MIN_N) continue;
+    if (r.n < minN) continue;
     const mAdv = r.s / r.n, seAdv = r.n > 1 ? Math.sqrt(Math.max(0, r.sq - r.n * mAdv * mAdv) / (r.n - 1) / r.n) : null;
     const extra = { ...(r.disabledBreakable ? { disabledBreakable: true } : {}), ...(r.survival ? { survival: r.survival } : {}) };
     if (isGain) {
@@ -549,17 +576,96 @@ function sliceData(base, slot, bmode, gem) {
   items.sort((a, b) => b.value - a.value);
   const buys = [];
   for (let j = 0; j < base.buys.length; j++) {
-    let n2 = 0, s2 = 0, n3 = 0, s3 = 0, n4 = 0, s4 = 0, sq = 0, nR = 0, sR = 0, off = 0, inB = 0;
-    for (const p of parts) { const a = p.bu[j]; if (!a) continue; n2 += a[0]; s2 += a[1]; n3 += a[2]; s3 += a[3]; n4 += a[4]; s4 += a[5]; sq += a[6]; nR += a[7]; sR += a[8]; off += a[9]; inB += a[10]; }
-    const n = n2 + n3 + n4;
+    let n1 = 0, s1 = 0, n2 = 0, s2 = 0, n3 = 0, s3 = 0, n4 = 0, s4 = 0, sq = 0, nR = 0, sR = 0, off = 0, inB = 0;
+    for (const p of parts) {
+      const a = p.bu[j]; if (!a) continue;
+      if (hasShop1) {
+        n1 += a[0]; s1 += a[1]; n2 += a[2]; s2 += a[3]; n3 += a[4]; s3 += a[5]; n4 += a[6]; s4 += a[7];
+        sq += a[8]; nR += a[9]; sR += a[10]; off += a[11]; inB += a[12];
+      } else {
+        n2 += a[0]; s2 += a[1]; n3 += a[2]; s3 += a[3]; n4 += a[4]; s4 += a[5];
+        sq += a[6]; nR += a[7]; sR += a[8]; off += a[9]; inB += a[10];
+      }
+    }
+    const n = n1 + n2 + n3 + n4;
     if (!n && !nR) continue;
-    const sA = s2 + s3 + s4, add = n ? sA / n : null, se = n > 1 ? Math.sqrt(Math.max(0, sq - n * add * add) / (n - 1) / n) : null;
+    const sA = s1 + s2 + s3 + s4, add = n ? sA / n : null, se = n > 1 ? Math.sqrt(Math.max(0, sq - n * add * add) / (n - 1) / n) : null;
     buys.push({ id: base.buys[j].id, name: base.buys[j].name, adds: r1(add), se: r1(se),
-      byShop: [null, n2 ? r1(s2 / n2) : null, n3 ? r1(s3 / n3) : null, n4 ? r1(s4 / n4) : null],
+      byShop: [n1 ? r1(s1 / n1) : null, n2 ? r1(s2 / n2) : null, n3 ? r1(s3 / n3) : null, n4 ? r1(s4 / n4) : null],
       n, replacing: nR ? r1(sR / nR) : null, nReplacing: nR, best: off ? r1(100 * inB / off) : 0 });
   }
   buys.sort((a, b) => (b.adds ?? b.replacing) - (a.adds ?? a.replacing));
-  return { class: base.class, view: buildKey(), metric: base.metric, minN: MIN_N, decisions: chest + shopN, chest, shop: shopN, tiers: base.tiers, items, buys };
+  return { class: base.class, view: buildKey(), metric: base.metric, minN, decisions: chest + shopN, chest, shop: shopN, tiers: base.tiers, items, buys };
+}
+
+function applyAllies(base, current, allyList) {
+  if (!allyList.length || !base.byAlly) return current;
+  const tierOfB = v => { for (const [t, lo] of base.tiers) if (lo === null || v >= lo) return t; return 'F'; };
+  const baseItMap = new Map(base.items.map(x => [x.id, x]));
+  const baseBuMap = new Map(base.buys.map(x => [x.id, x]));
+  const allySlices = allyList.map(a => {
+    const sl = sliceFromParts(base, [base.byAlly[a]], 1, true);
+    return { it: new Map(sl.items.map(x => [x.id, x])), bu: new Map(sl.buys.map(x => [x.id, x])), d: sl.decisions };
+  });
+  const N0_IT = 10, N0_BU = 12;
+  const items = current.items.map(it => {
+    const bIt = baseItMap.get(it.id);
+    if (!bIt) return it;
+    let dv = 0, dE = 0, dL = 0, hasE = it.early != null, hasL = it.late != null;
+    for (const sl of allySlices) {
+      const aIt = sl.it.get(it.id);
+      if (!aIt || !aIt.n) continue;
+      const w = aIt.n / (aIt.n + N0_IT);
+      dv += w * (aIt.value - bIt.value);
+      if (hasE && aIt.early != null && bIt.early != null) dE += w * (aIt.early - bIt.early);
+      if (hasL && aIt.late != null && bIt.late != null) dL += w * (aIt.late - bIt.late);
+    }
+    const v = r1(it.value + dv);
+    return {
+      ...it, value: v, tier: tierOfB(v),
+      early: hasE ? r1(it.early + dE) : it.early,
+      late: hasL ? r1(it.late + dL) : it.late,
+    };
+  }).sort((a, b) => b.value - a.value);
+  const buys = current.buys.map(bu => {
+    const bBu = baseBuMap.get(bu.id);
+    if (!bBu) return bu;
+    let dAdd = 0, dRepl = 0;
+    const dSh = [0, 0, 0, 0];
+    for (const sl of allySlices) {
+      const aBu = sl.bu.get(bu.id);
+      if (!aBu) continue;
+      if (bu.adds != null && aBu.adds != null && bBu.adds != null && aBu.n > 0) {
+        dAdd += (aBu.n / (aBu.n + N0_BU)) * (aBu.adds - bBu.adds);
+      }
+      if (bu.replacing != null && aBu.replacing != null && bBu.replacing != null && aBu.nReplacing > 0) {
+        dRepl += (aBu.nReplacing / (aBu.nReplacing + N0_BU)) * (aBu.replacing - bBu.replacing);
+      }
+      const wSh = aBu.n > 0 ? aBu.n / (aBu.n + N0_BU) : 0;
+      for (let s = 0; s < 4; s++) {
+        if (bu.byShop[s] != null && aBu.byShop[s] != null && bBu.byShop[s] != null) {
+          dSh[s] += wSh * (aBu.byShop[s] - bBu.byShop[s]);
+        }
+      }
+    }
+    return {
+      ...bu,
+      adds: bu.adds != null ? r1(bu.adds + dAdd) : null,
+      replacing: bu.replacing != null ? r1(bu.replacing + dRepl) : null,
+      byShop: bu.byShop.map((v, s) => v != null ? r1(v + dSh[s]) : null),
+    };
+  }).sort((a, b) => (b.adds ?? b.replacing) - (a.adds ?? a.replacing));
+  return { ...current, items, buys };
+}
+
+function sliceData(base, slot, bmode, gem) {
+  let out = base;
+  if (bmode !== 'all' && base.byGem) {
+    const gs = bmode === 'is' ? [gem] : GEMS.filter(g => g !== gem);
+    out = sliceFromParts(base, gs.map(g => base.byGem[slot][g]), MIN_N, false);
+  }
+  const aa = activeAllies();
+  return aa.length ? applyAllies(base, out, aa) : out;
 }
 
 function defaultGemFor(base) {
@@ -704,7 +810,8 @@ const gMatches = (g, terms) => {
 function cardHtml(it) {
   if (!it) return '<p class="empty">No items meet the ' + MIN_N + '-offer minimum in this slice.</p>';
   const t = IT[it.id] || [it.name, '', '', ''], ch = CHEST[t[1]], v = val(it), hasV = v !== null && v !== undefined, tier = hasV ? tierOf(v) : null;
-  const allIt = bm !== 'all' && V[cls] ? allMap().get(it.id) : null;
+  const allIt = isSliced() && V[cls] ? allMap().get(it.id) : null;
+  const allLab = activeAllies().length && bm === 'all' ? 'All comps' : 'All builds';
   const diff = allIt && hasV && mode === 'value' ? v - allIt.value : null;
   const subTxt = mode === 'value'
     ? (it.se === null ? '' : ', ± ' + it.se.toFixed(0))
@@ -729,7 +836,7 @@ function cardHtml(it) {
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" style="color:' + (!hasV ? 'var(--faint)' : v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>' + (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') + '</div>' +
     '<div style="color:var(--faint);font-size:13px">' + esc(LIST_MODES[listMode].itemMetric) + subTxt + '</div>' +
     survBadge + brkNote + splitDps +
-    (diff !== null ? '<div class="delta">All builds: ' + sg(allIt.value) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
+    (diff !== null ? '<div class="delta">' + allLab + ': ' + sg(allIt.value) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
     spread +
     '<div class="stats"><div' + (mode === 'early' ? ' class="act"' : '') + '><b>' + sg(it.early) + '</b><span>' + earlyLab() + '</span></div><div' + (mode === 'late' ? ' class="act"' : '') + '><b>' + sg(it.late) + '</b><span>Chests 4–6</span></div><div><b>' + it.best.toFixed(0) + '%</b><span>Best pick</span></div><div><b>' + it.n + '</b><span>Offered</span></div></div>' +
     (t[3] ? '<p class="txt">' + esc(t[3]) + '</p>' : '') + xBlock;
@@ -739,7 +846,8 @@ function gemCardHtml(g) {
   if (!g) return '<p class="empty">No gem upgrade pairs in this slice.</p>';
   const v = gVal(g), hasV = v !== null && v !== undefined, tier = hasV ? gTierOf(v) : null;
   const info = gInfo(g), spec = info.spec;
-  const allG = bm !== 'all' && V[cls] ? allGemMap().get(g.id) : null;
+  const allG = isSliced() && V[cls] ? allGemMap().get(g.id) : null;
+  const allLab = activeAllies().length && bm === 'all' ? 'All comps' : 'All builds';
   const diff = allG ? gDiffOf(g) : null;
   const isSwap = gMode === 'replacing' || (gMode === 'adds' && g.swapOnly);
   const subTxt = isSwap
@@ -775,7 +883,7 @@ function gemCardHtml(g) {
       (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') +
       (isSwap ? '<em class="tag">swap</em>' : '') + '</div>' +
     '<div style="color:var(--faint);font-size:13px">' + esc(subTxt) + '</div>' +
-    (diff !== null ? '<div class="delta">All builds: ' + sg(isSwap ? allG.replacing : gVal(allG)) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
+    (diff !== null ? '<div class="delta">' + allLab + ': ' + sg(isSwap ? allG.replacing : gVal(allG)) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
     '<div class="stats">' +
       '<div' + (gMode === 's0' ? ' class="act"' : '') + '><b>' + sg(g.byShop[0]) + '</b><span>Shop 1</span></div>' +
       '<div' + (gMode === 's1' ? ' class="act"' : '') + '><b>' + sg(g.byShop[1]) + '</b><span>Shop 2</span></div>' +
@@ -791,7 +899,7 @@ function gemCardHtml(g) {
 
 function renderMovers() {
   const el = $('movers');
-  if (!D || bm === 'all' || !V[cls]) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  if (!D || !isSliced() || !V[cls]) { el.classList.remove('on'); el.innerHTML = ''; return; }
   if (tab === 'gems') {
     const gs = gemsOf(D).filter(g => !(gMode === 'adds' && g.swapOnly));
     const scored = gs.map(g => ({ it: g, d: gDiffOf(g) })).filter(x => x.d !== null);
@@ -851,14 +959,15 @@ function boardGems() {
   }
   const selG = mOpen && mSrc === 'board' ? active.find(x => x.id === gSel) : null;
   if (disp === 'table') {
-    if (bm === 'all' && gSortCol === 'diff') { gSortCol = 'val'; gSortDir = -1; }
+    const sliced = isSliced();
+    if (!sliced && gSortCol === 'diff') { gSortCol = 'val'; gSortDir = -1; }
     const narrow = matchMedia('(max-width:640px)').matches;
     const valLab = gMode === 'adds' ? 'DPS gain' : GSHOP_LAB[gMode];
     const allCols = [
       ['name', 'Gem'],
       ['val', valLab],
-      bm !== 'all' ? ['diff', 'Δ vs All'] : ['best', 'Best %'],
-      ...(bm !== 'all' ? [['best', 'Best %']] : []),
+      sliced ? ['diff', 'Δ vs All'] : ['best', 'Best %'],
+      ...(sliced ? [['best', 'Best %']] : []),
       ['s0', 'Shop 1'],
       ['s1', 'Shop 2'],
       ['s2', 'Shop 3'],
@@ -882,11 +991,11 @@ function boardGems() {
     const tr = g => {
       const v = gVal(g), t = gTierOf(v), d = gDiffOf(g), isSel = g.id === gSel, info = gInfo(g);
       const isSwap = gMode === 'replacing' || (gMode === 'adds' && g.swapOnly);
-      const c3 = bm !== 'all'
+      const c3 = sliced
         ? '<td style="color:' + (d === null ? 'var(--faint)' : d >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(d) + '</td>'
         : '<td>' + g.best.toFixed(0) + '%</td>';
       const rest = narrow ? '' : (
-        (bm !== 'all' ? '<td>' + g.best.toFixed(0) + '%</td>' : '') +
+        (sliced ? '<td>' + g.best.toFixed(0) + '%</td>' : '') +
         '<td>' + sg(g.byShop[0]) + '</td><td>' + sg(g.byShop[1]) + '</td><td>' + sg(g.byShop[2]) + '</td><td>' + sg(g.byShop[3]) + '</td>' +
         '<td style="color:' + (g.replacing == null ? 'var(--faint)' : g.replacing >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(g.replacing) + '</td>');
       return '<tr data-id="' + g.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + gemIco(g.gem, 24, g.slot) +
@@ -967,15 +1076,16 @@ function board() {
   }
   const selIt = mOpen && mSrc === 'board' ? active.find(x => x.id === sel) : null;
   if (disp === 'table') {
-    if (bm === 'all' && sortCol === 'diff') { sortCol = 'val'; sortDir = -1; }
-    if (bm !== 'all' && sortCol === 'spread') { sortCol = 'val'; sortDir = -1; }
+    const sliced = isSliced();
+    if (!sliced && sortCol === 'diff') { sortCol = 'val'; sortDir = -1; }
+    if (sliced && sortCol === 'spread') { sortCol = 'val'; sortDir = -1; }
     const narrow = matchMedia('(max-width:640px)').matches;
     const valLab = mode === 'value' ? 'DPS gain' : mode === 'early' ? earlyLab() : 'Chests 4–6';
     const allCols = [
       ['name', 'Item'],
       ['val', valLab],
-      bm !== 'all' ? ['diff', 'Δ vs All'] : ['best', 'Best %'],
-      bm === 'all' ? ['spread', '10th–90th'] : ['best', 'Best %'],
+      sliced ? ['diff', 'Δ vs All'] : ['best', 'Best %'],
+      !sliced ? ['spread', '10th–90th'] : ['best', 'Best %'],
       ['early', earlyLab()],
       ['late', 'Chests 4–6'],
       ['el', 'Early−Late'],
@@ -996,11 +1106,11 @@ function board() {
     };
     const tr = it => {
       const v = val(it), t = tierOf(v), d = diffOf(it), el = elOf(it), isSel = it.id === sel;
-      const c3 = bm !== 'all'
+      const c3 = sliced
         ? '<td style="color:' + (d === null ? 'var(--faint)' : d >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(d) + '</td>'
         : '<td>' + it.best.toFixed(0) + '%</td>';
       const rest = narrow ? '' : (
-        (bm === 'all'
+        (!sliced
           ? '<td style="color:var(--mute)">' + (it.p10 != null && it.p90 != null ? sg(it.p10) + ' .. ' + sg(it.p90) : '–') + '</td>'
           : '<td>' + it.best.toFixed(0) + '%</td>') +
         '<td>' + sg(it.early) + '</td><td>' + sg(it.late) + '</td>' +
@@ -1078,12 +1188,28 @@ function updateMethodText() {
   }
 }
 
+function renderAllyBar() {
+  const el = $('allyBar'), base = V[cls];
+  if (listMode === 'solo' || !base || !base.byAlly) {
+    el.classList.add('hide'); el.innerHTML = ''; return;
+  }
+  const aa = activeAllies(), atMax = aa.length >= 3;
+  const chipsHtml = Object.keys(CLS).filter(k => k !== cls && base.byAlly[k]).map(k => {
+    const on = aa.includes(k), ck = CLS[k];
+    return '<button type="button" class="ally-chip" data-ally="' + k + '" aria-pressed="' + on + '"' + (!on && atMax ? ' disabled' : '') + '><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</button>';
+  }).join('');
+  if (!chipsHtml) { el.classList.add('hide'); el.innerHTML = ''; return; }
+  el.classList.remove('hide');
+  el.innerHTML = '<span class="ally-lab">Teammates' + (aa.length ? ' (' + aa.length + '/3)' : '') + ':</span>' + chipsHtml +
+    (aa.length ? '<button type="button" class="ally-clr" data-ally-clear>Clear</button>' : '');
+}
+
 function render() {
   if (!V[cls]) return;
   const c = CLS[cls], base = V[cls], lm = LIST_MODES[listMode];
   if (!fPicked) { const d = defaultGemFor(base); fSlot = d.slot; fGem = d.gem; }
   D = sliceData(base, fSlot, bm, fGem);
-  try { localStorage.setItem('tl-lmode', listMode); localStorage.setItem('tl-tab', tab); localStorage.setItem('tl-class', cls); localStorage.setItem('tl-build', buildKey()); localStorage.setItem('tl-disp', disp); } catch (e) {}
+  try { localStorage.setItem('tl-lmode', listMode); localStorage.setItem('tl-tab', tab); localStorage.setItem('tl-class', cls); localStorage.setItem('tl-build', buildKey()); localStorage.setItem('tl-allies', allies.join(',')); localStorage.setItem('tl-disp', disp); } catch (e) {}
   syncUrl();
   for (const b of document.querySelectorAll('[data-lmode]')) b.setAttribute('aria-pressed', b.dataset.lmode === listMode);
   for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
@@ -1107,12 +1233,14 @@ function render() {
   $('title').textContent = c.name + modeSuffix + tabSuffix;
   document.title = c.name + modeSuffix + tabSuffix + ' — Tier List';
   const dec = D.decisions.toLocaleString('en');
+  const aa = activeAllies();
+  const allyNote = aa.length ? ' · with ' + aa.map(k => CLS[k].name).join(', ') : '';
   if (bm === 'all') {
-    $('lede').textContent = tab === 'gems' ? lm.ledeGems(c.name, dec) : lm.ledeItems(c.name, dec);
+    $('lede').textContent = (tab === 'gems' ? lm.ledeGems(c.name, dec) : lm.ledeItems(c.name, dec)) + allyNote;
   } else if (bm === 'is') {
-    $('lede').textContent = lm.short + ' · With ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ' · ' + dec + ' decisions';
+    $('lede').textContent = lm.short + ' · With ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + allyNote + ' · ' + dec + ' decisions';
   } else {
-    $('lede').textContent = lm.short + ' · Without ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + ' · ' + dec + ' decisions';
+    $('lede').textContent = lm.short + ' · Without ' + CHEST[fGem][0] + ' ' + SLOTS[fSlot] + allyNote + ' · ' + dec + ' decisions';
   }
   $('mEarly').textContent = earlyLab();
   $('src').textContent = lm.srcFor(cls);
@@ -1122,6 +1250,7 @@ function render() {
   if (!gs.some(g => g.id === gSel)) { gSel = gs.length ? gs[0].id : null; if (tab === 'gems') mOpen = false; }
   chips();
   renderRunDps();
+  renderAllyBar();
   board(); side(); shop();
 }
 
@@ -1164,6 +1293,7 @@ function setListMode(lm) {
   mOpen = false;
   for (const b of document.querySelectorAll('[data-lmode]')) b.setAttribute('aria-pressed', b.dataset.lmode === listMode);
   renderRunDps();
+  renderAllyBar();
   const targetCls = cls;
   if (V[targetCls]) {
     render();
@@ -1183,6 +1313,7 @@ function setClass(k, keepSel = false) {
   const lm = listMode;
   for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
   renderRunDps();
+  renderAllyBar();
   if (V[k]) { render(); return; }
   $('board').innerHTML = '<p class="empty" style="padding:16px">Loading ' + esc(CLS[k].name) + ' tier data…</p>';
   loadClass(k, lm).then(() => { if (listMode === lm && cls === k) render(); }).catch(() => {
@@ -1280,6 +1411,19 @@ $('survPanel').addEventListener('click', e => {
 });
 $('side').addEventListener('click', e => { handleCardClick(e); });
 $('runDps').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b && b.dataset.jump !== cls) setClass(b.dataset.jump); });
+$('allyBar').addEventListener('click', e => {
+  if (e.target.closest('[data-ally-clear]')) { allies = []; render(); return; }
+  const b = e.target.closest('[data-ally]'); if (!b) return;
+  const k = b.dataset.ally;
+  if (allies.includes(k)) {
+    allies = allies.filter(x => x !== k);
+  } else {
+    const cur = activeAllies();
+    if (cur.length >= 3) return;
+    allies = [...cur, k];
+  }
+  render();
+});
 $('ftog').addEventListener('click', () => {
   const open = $('fdrawer').classList.toggle('open');
   $('ftog').setAttribute('aria-expanded', String(open));
