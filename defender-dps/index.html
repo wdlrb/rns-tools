@@ -22,6 +22,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Karla",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big,.pix{font-family:"Fraunces",Georgia,serif;font-weight:700}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.title-row{display:flex;align-items:center;gap:14px}
+.cico{display:inline-block;flex:none;width:50px;height:50px;background-image:var(--cls-sheet,url(../loot/class-icons.png));background-repeat:no-repeat;background-size:1400% 100%;background-position:calc(var(--ci,0) * 100% / 13) 0;border-radius:50%}
 h2{font-size:26px;line-height:1.1;margin:0 0 6px}
 p{margin:0 0 10px}
 a{color:var(--moon)}
@@ -94,10 +96,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media(prefers-reduced-motion:no-preference){.big{transition:color .3s}.prog i{transition:width .2s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>document.documentElement.style.setProperty('--cls-sheet','url('+(/\/classes\/[^/]+\/[^/]+-dps\//.test(location.pathname)?'../../../loot/':/-dps\//.test(location.pathname)?'../loot/':'')+'class-icons.png)');</script>
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Defender gem DPS calculator</h1>
+  <h1 class="title-row"><span class="cico" style="--ci:2" aria-hidden="true"></span><span>Defender gem DPS calculator</span></h1>
   <p class="sub">Pick a gem per ability: the page simulates a single-target fight from the game's own numbers (the <a href="https://rns.miraheze.org/wiki/Defender">wiki</a> lists them) and ranks all 1,296 gem builds.</p>
 </div></header>
 

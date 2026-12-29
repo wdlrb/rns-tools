@@ -51,9 +51,10 @@ h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:20px;margin:0}
 .tlab{display:grid;place-items:center;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:21px;color:#1a1224;padding:12px 6px}
 .tcut{display:block;font-family:"Karla",system-ui,sans-serif;font-size:10.5px;font-weight:700;opacity:.75;margin-top:2px}
 .tcells{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:center}
-.cpill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px;transition:border-color .12s ease,transform .1s ease,background .12s ease}
+.cpill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px;transition:border-color .12s ease,transform .1s ease,background .12s ease}
 .cpill:hover{border-color:var(--lilac);background:#31254a;text-decoration:none;transform:translateY(-1px)}
 .cpill i{width:10px;height:10px;border-radius:50%;display:block;flex:none}
+.cico{display:inline-block;flex:none;vertical-align:middle;background-image:url(../loot/class-icons.png);background-repeat:no-repeat;background-size:1400% 100%;background-position:calc(var(--ci,0) * 100% / 13) 0;border-radius:50%}
 .cpill .crk{font-size:12px;color:var(--faint);font-weight:700}
 .cpill .cdel{font-size:12.5px;font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:999px;background:var(--bg2)}
 .cpill .cdel.pos{color:var(--pos)}
@@ -201,6 +202,8 @@ const CLS = {
   sniper: { name: 'Sniper', col: '#10b981' },
 };
 const CLS_KEYS = Object.keys(CLS);
+const CLS_IDX = { spellsword: 0, ancient: 1, defender: 2, druid: 3, pyromancer: 4, shadow: 5, dancer: 6, assassin: 7, grenadier: 8, bruiser: 9, heavyblade: 10, hammermaid: 11, wizard: 12, sniper: 13 };
+const clsIco = (k, px = 22) => '<span class="cico" style="width:' + px + 'px;height:' + px + 'px;--ci:' + (CLS_IDX[k] ?? 0) + '" aria-hidden="true"></span>';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -444,7 +447,7 @@ function renderTierBoard(an) {
     if (!members.length) return '';
     const pills = members.map(r =>
       '<a class="cpill" href="#cls-' + r.c + '" data-jump-card="' + r.c + '">' +
-        '<i style="background:' + r.col + '"></i>' +
+        clsIco(r.c, 26) +
         '<span class="crk">#' + r.rank + '</span>' +
         '<span>' + esc(r.name) + '</span>' +
         '<span class="cdel ' + (r.teamDelta >= 0 ? 'pos' : 'neg') + '">' + sg(r.teamDelta) + '</span>' +
@@ -477,8 +480,8 @@ function renderCards(an, otherAn) {
         return '<a class="team-chip" href="' + url + '" title="Open #' + t.rank + ' (' + t.members.map(x => CLS[x].name).join(' + ') + ') in Party Draft"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
       }).join('');
 
-      const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
-      const wp = '<span class="syn-pill neg">' + esc(CLS[r.worstPair.o].name) + ' <b>' + sg(r.worstPair.coef) + '</b></span>';
+      const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.o, 18) + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
+      const wp = '<span class="syn-pill neg">' + clsIco(r.worstPair.o, 18) + esc(CLS[r.worstPair.o].name) + ' <b>' + sg(r.worstPair.coef) + '</b></span>';
       const delCls = r.teamDelta >= 0 ? 'pos' : 'neg';
       const liftCls = r.supportLift >= 0 ? 'pos' : 'neg';
 
@@ -491,7 +494,7 @@ function renderCards(an, otherAn) {
           '<div class="ccard-id">' +
             '<span class="crank-num">#' + r.rank + '</span>' +
             '<span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span>' +
-            '<span class="cname"><i style="background:' + r.col + '"></i>' + esc(r.name) + '</span>' +
+            '<span class="cname">' + clsIco(r.c, 36) + esc(r.name) + '</span>' +
             '<span class="arch-pill ' + archCls + '">' + esc(archTxt) + '</span>' +
           '</div>' +
           '<div class="ccard-links">' +
@@ -575,7 +578,7 @@ function renderTable(an, otherAn) {
     return '<tr>' +
       '<td><b>#' + r.rank + '</b></td>' +
       '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
-      '<td><a class="tcls" href="#cls-' + r.c + '" data-jump-card="' + r.c + '"><i style="background:' + r.col + '"></i>' + esc(r.name) + '</a></td>' +
+      '<td><a class="tcls" href="#cls-' + r.c + '" data-jump-card="' + r.c + '">' + clsIco(r.c, 22) + esc(r.name) + '</a></td>' +
       '<td style="font-weight:700">' + fmtNum(r.meanWith) + '</td>' +
       '<td class="' + delCls + '" style="font-weight:700">' + sg(r.teamDelta) + ' <span style="font-size:11.5px;opacity:.8">(' + sg(r.teamDeltaPct, 1) + '%)</span></td>' +
       '<td>' + fmtNum(r.selfMean) + ' <span style="font-size:11.5px;color:var(--faint)">(#' + r.selfRank + ')</span></td>' +

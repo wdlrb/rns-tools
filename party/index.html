@@ -158,6 +158,7 @@ header.band{padding-bottom:16px;background:radial-gradient(1200px 260px at 82% -
 .tile.best-owner::after{content:"";position:absolute;inset:-1px;border-radius:9px;border:2px solid var(--gold);pointer-events:none}
 .tile .sdot{position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;background:var(--pos);border:1.5px solid var(--bg);pointer-events:none}
 .ico{display:block;border-radius:7px;background-color:#120c1a;image-rendering:pixelated;flex:none}
+.cico{display:inline-block;flex:none;vertical-align:middle;background-image:url(../loot/class-icons.png);background-repeat:no-repeat;background-size:1400% 100%;background-position:calc(var(--ci,0) * 100% / 13) 0;border-radius:50%}
 .tile .ico{margin:2px}
 .tbadge{display:inline-block;min-width:22px;padding:1px 5px;border-radius:5px;text-align:center;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:12px;color:#1a1224;line-height:1.25;flex:none}
 .tag-pill{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
@@ -499,6 +500,8 @@ function syncUrl() {
 }
 
 // Icon helpers
+const CLS_IDX = { spellsword: 0, ancient: 1, defender: 2, druid: 3, pyromancer: 4, shadow: 5, dancer: 6, assassin: 7, grenadier: 8, bruiser: 9, heavyblade: 10, hammermaid: 11, wizard: 12, sniper: 13 };
+const clsIco = (k, px = 22) => '<span class="cico" style="width:' + px + 'px;height:' + px + 'px;--ci:' + (CLS_IDX[k] ?? 0) + '" aria-hidden="true"></span>';
 const ico = (id, px) => {
   const i = ORDER.indexOf(id), ch = CHEST[(IT[id] || [])[1]];
   if (i < 0) return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
@@ -837,7 +840,7 @@ function renderTeamBar() {
       : (sd ? sd.decisions.toLocaleString('en') + ' dec' : 'Loading…');
     return '<div class="slot-card' + cardCls + '">' +
       '<div class="slot-top"><span class="slot-tag"><i style="background:' + ck.col + '"></i>Player ' + (idx + 1) + '</span>' + roleBtn + '</div>' +
-      '<div class="slot-sel"><select data-slot="' + idx + '" aria-label="Player ' + (idx + 1) + ' class">' + opts + '</select></div>' +
+      '<div class="slot-sel">' + clsIco(k, 38) + '<select data-slot="' + idx + '" aria-label="Player ' + (idx + 1) + ' class">' + opts + '</select></div>' +
       '<div class="slot-meta"><span>' + metaTxt + '</span><a href="' + tlUrl + '">Full tier list →</a></div>' +
     '</div>';
   }).join('');
@@ -887,13 +890,13 @@ function renderTeamRating() {
 
   const pairsHtml = topPairs.length
     ? '<span class="tr-lab">Pair synergies:</span>' + topPairs.map(p =>
-        '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + esc(CLS[p.a].name) + ' + ' + esc(CLS[p.b].name) + ' <b>' + sg(p.coef) + '</b></span>'
+        '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.a, 16) + esc(CLS[p.a].name) + ' + ' + clsIco(p.b, 16) + esc(CLS[p.b].name) + ' <b>' + sg(p.coef) + '</b></span>'
       ).join('')
     : '';
   const swapsHtml = bestSwaps.length
     ? '<span class="tr-lab">Best 1-swap:</span>' + bestSwaps.map(sw =>
         '<button type="button" class="swap-btn" data-swap="' + sw.slot + ':' + sw.to + '" title="Swap ' + esc(CLS[sw.from].name) + ' → ' + esc(CLS[sw.to].name) + ' (#' + sw.rank + ', ' + fmtNum(sw.score) + ' DPS)">' +
-        esc(CLS[sw.from].name) + ' → ' + esc(CLS[sw.to].name) + ' <b>+' + fmtNum(sw.gain) + '</b> (#' + sw.rank + ')</button>'
+        clsIco(sw.from, 16) + esc(CLS[sw.from].name) + ' → ' + clsIco(sw.to, 16) + esc(CLS[sw.to].name) + ' <b>+' + fmtNum(sw.gain) + '</b> (#' + sw.rank + ')</button>'
       ).join('')
     : '<span class="syn-pill pos">★ #1 team in ' + modeLabel + '</span>';
   const rankerBtn = view !== 'ranker'
@@ -968,7 +971,7 @@ function renderSingleLookup(id) {
       ? '<span style="font-size:11.5px;color:var(--faint)">(25%·' + sg(s.raw) + (s.note ? ' · ' + esc(s.note) : '') + ')</span>'
       : (mode === 'carry' && s.note ? '<span style="font-size:11.5px;color:var(--pos)">(DPS ' + sg(s.raw) + ' · ' + esc(s.note) + ')</span>' : '');
     return '<div class="srank' + (rank === 0 ? ' win' : '') + '">' +
-      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><i style="width:9px;height:9px;border-radius:50%;background:' + ck.col + ';display:block;flex:none"></i><b>P' + (s.i + 1) + ' ' + esc(ck.name) + '</b>' + roleTag + '</div>' +
+      '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">' + clsIco(k, 24) + '<b>P' + (s.i + 1) + ' ' + esc(ck.name) + '</b>' + roleTag + '</div>' +
       '<div>' + (t ? '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' : '') + '</div>' +
       '<div class="srank-bar"><div class="srank-fill" style="width:' + pct + '%;background:' + (s.eff >= 0 ? ck.col : 'var(--neg)') + '"></div></div>' +
       '<div class="srank-val" style="color:' + (s.eff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(s.eff) + '</div>' +
@@ -981,7 +984,7 @@ function renderSingleLookup(id) {
     '<div class="single-head"><div class="single-title">' + ico(c.id, 44) +
       '<div><div style="font-weight:700;font-size:18px;display:flex;align-items:center;gap:7px;flex-wrap:wrap">' + esc(c.name) + itemTagsHtml(c) + '</div>' +
       '<div style="font-size:13px;color:var(--faint)">' + (ch ? ch[0] + ' chest' : '') + (c.set ? ' · ' + esc(c.set) + ' set' : '') + '</div></div></div>' +
-      '<div style="font-size:13.5px;color:var(--pos);font-weight:700">Best on: P' + (c.bestIdx + 1) + ' ' + esc(CLS[team[c.bestIdx]].name) + '</div>' +
+      '<div style="font-size:13.5px;color:var(--pos);font-weight:700;display:inline-flex;align-items:center;gap:6px">Best on: ' + clsIco(team[c.bestIdx], 22) + 'P' + (c.bestIdx + 1) + ' ' + esc(CLS[team[c.bestIdx]].name) + '</div>' +
     '</div>' +
     '<div class="single-ranks">' + rowsHtml + '</div>' +
     (c.txt ? '<p class="single-desc">' + esc(c.txt) + '</p>' : '') +
@@ -998,7 +1001,7 @@ function renderMultiSplit(ids) {
     const k = team[p], ck = CLS[k], j = sol.assign[p];
     const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
     if (j < 0) {
-      return '<div class="acard"><div class="acard-head"><span class="acard-cls"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div><div class="empty">No item assigned (' + ids.length + ' in chest)</div></div>';
+      return '<div class="acard"><div class="acard-head"><span class="acard-cls">' + clsIco(k, 24) + 'P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div><div class="empty">No item assigned (' + ids.length + ' in chest)</div></div>';
     }
     const id = ids[j], c = CATALOG_MAP.get(id), sc = sol.mat[p][j], sd = SLOT_DATA[p];
     const t = sc.raw != null && sd ? tierOf(sc.raw, sd.tiers) : null;
@@ -1008,7 +1011,7 @@ function renderMultiSplit(ids) {
         ? 'Carry DPS ' + sg(sc.raw) + ' · ' + sc.note
         : (c && c.bestIdx === p ? 'Top owner on team' : 'Optimal split (frees ' + esc(CLS[team[c.bestIdx]].name) + ' for better pick)'));
     return '<div class="acard assigned">' +
-      '<div class="acard-head"><span class="acard-cls"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' +
+      '<div class="acard-head"><span class="acard-cls">' + clsIco(k, 24) + 'P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' +
       '<div class="acard-item">' + ico(id, 38) + '<div><div class="acard-iname">' + esc(c ? c.name : '#' + id) + '</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">' + (c ? itemTagsHtml(c) : '') + '</div></div></div>' +
       '<div class="acard-val">' + (t ? '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' : '') + '<span style="color:' + (sc.eff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(sc.eff) + '</span></div>' +
       '<div class="acard-note">' + esc(rawDetail) + '</div>' +
@@ -1031,7 +1034,7 @@ function renderMultiSplit(ids) {
     }).join('');
     return '<tr><td><div class="titem">' + ico(id, 22) + '<span class="tn">' + esc(c ? c.name : '#' + id) + '</span>' + (c ? itemTagsHtml(c) : '') + '</div></td>' + cells + '</tr>';
   }).join('');
-  const mHead = [0, 1, 2, 3].map(p => '<th>P' + (p + 1) + ' ' + esc(CLS[team[p]].name) + '</th>').join('');
+  const mHead = [0, 1, 2, 3].map(p => '<th><span style="display:inline-flex;align-items:center;gap:5px;justify-content:flex-end">' + clsIco(team[p], 18) + 'P' + (p + 1) + ' ' + esc(CLS[team[p]].name) + '</span></th>').join('');
 
   $('assignWrap').innerHTML =
     '<div class="assign-banner"><span class="assign-total">Optimal Chest Split · Total score: <b>' + sg(sol.totalEff) + '</b>' + vsNote + '</span><span style="font-size:12.5px;color:var(--faint)">Checked all permutations</span></div>' +
@@ -1117,7 +1120,7 @@ function itemMatchesView(c, terms) {
 function renderBoard4(terms) {
   $('mainView').innerHTML = '<div class="board4">' + [0, 1, 2, 3].map(p => {
     const sd = SLOT_DATA[p], k = team[p], ck = CLS[k];
-    if (!sd) return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</span></div><p class="empty" style="padding:12px">Loading…</p></div>';
+    if (!sd) return '<div class="col4"><div class="col4-head"><span class="col4-title">' + clsIco(k, 26) + esc(ck.name) + '</span></div><p class="empty" style="padding:12px">Loading…</p></div>';
     const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
     const byTier = {};
     for (const it of sd.items) {
@@ -1139,7 +1142,7 @@ function renderBoard4(terms) {
       }).join('');
       return '<div class="trow"><div class="tlab" style="background:' + TCOL[t] + '">' + t + '</div><div class="ttiles">' + (tiles || '<span class="empty">–</span>') + '</div></div>';
     }).join('');
-    return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' + rowsHtml + '</div>';
+    return '<div class="col4"><div class="col4-head"><span class="col4-title">' + clsIco(k, 26) + 'P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' + rowsHtml + '</div>';
   }).join('') + '</div>';
 }
 
@@ -1159,14 +1162,14 @@ function renderTable(terms) {
     return sortDir * (ka - kb) || (b.bestEff - a.bestEff);
   });
   const cols = [
-    ['name', 'Item'],
-    ...team.map((k, i) => ['p' + i, 'P' + (i + 1) + ' ' + CLS[k].name + (mode === 'carry' ? (roles[i] === 'c' ? ' (C)' : ' (N)') : '')]),
-    ['owner', 'Best Owner'],
-    ['lead', 'Lead vs #2'],
+    ['name', 'Item', null],
+    ...team.map((k, i) => ['p' + i, 'P' + (i + 1) + ' ' + CLS[k].name + (mode === 'carry' ? (roles[i] === 'c' ? ' (C)' : ' (N)') : ''), k]),
+    ['owner', 'Best Owner', null],
+    ['lead', 'Lead vs #2', null],
   ];
-  const th = ([c, lab]) => {
+  const th = ([c, lab, ck]) => {
     const act = sortCol === c;
-    return '<th><button type="button" data-sort="' + c + '"' + (act ? ' aria-sort="' + (sortDir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(lab) + (act ? (sortDir > 0 ? ' ▴' : ' ▾') : '') + '</button></th>';
+    return '<th><button type="button" data-sort="' + c + '"' + (act ? ' aria-sort="' + (sortDir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + (ck ? clsIco(ck, 18) : '') + esc(lab) + (act ? (sortDir > 0 ? ' ▴' : ' ▾') : '') + '</button></th>';
   };
   const body = rows.map(c => {
     const cells = [0, 1, 2, 3].map(p => {
@@ -1179,7 +1182,7 @@ function renderTable(terms) {
     const bk = team[c.bestIdx];
     return '<tr data-pick-item="' + c.id + '"><td><div class="titem">' + ico(c.id, 24) + '<span class="tn">' + esc(c.name) + '</span>' + itemTagsHtml(c) + '</div></td>' +
       cells +
-      '<td><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700"><i style="width:8px;height:8px;border-radius:50%;background:' + CLS[bk].col + ';display:block"></i>P' + (c.bestIdx + 1) + ' ' + esc(CLS[bk].name) + '</span></td>' +
+      '<td><span style="display:inline-flex;align-items:center;gap:6px;font-weight:700">' + clsIco(bk, 20) + 'P' + (c.bestIdx + 1) + ' ' + esc(CLS[bk].name) + '</span></td>' +
       '<td style="color:var(--pos);font-weight:700">' + sg(c.lead) + '</td></tr>';
   }).join('');
   $('mainView').innerHTML = rows.length
@@ -1201,7 +1204,7 @@ function gVal(g) {
 function renderGems4(terms) {
   $('mainView').innerHTML = '<div class="board4">' + [0, 1, 2, 3].map(p => {
     const sd = SLOT_DATA[p], k = team[p], ck = CLS[k];
-    if (!sd) return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</span></div><p class="empty" style="padding:12px">Loading…</p></div>';
+    if (!sd) return '<div class="col4"><div class="col4-head"><span class="col4-title">' + clsIco(k, 26) + esc(ck.name) + '</span></div><p class="empty" style="padding:12px">Loading…</p></div>';
     const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
     const gs = sd.buys.map(parseGemBuy).filter(g => g && gVal(g) != null).sort((a, b) => gVal(b) - gVal(a));
     const listHtml = gs.map(g => {
@@ -1215,7 +1218,7 @@ function renderGems4(terms) {
         '<span class="grow-name">' + esc(g.name) + (ab ? ' <span style="color:var(--faint);font-weight:400">· ' + esc(ab) + '</span>' : '') + '</span>' +
         '<span class="grow-val" style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span></div>';
     }).join('');
-    return '<div class="col4"><div class="col4-head"><span class="col4-title"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div><div class="glist">' + (listHtml || '<span class="empty">No gem data</span>') + '</div></div>';
+    return '<div class="col4"><div class="col4-head"><span class="col4-title">' + clsIco(k, 26) + 'P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div><div class="glist">' + (listHtml || '<span class="empty">No gem data</span>') + '</div></div>';
   }).join('') + '</div>';
 }
 
@@ -1247,13 +1250,13 @@ function renderTeamRanker() {
     const on = rankerInc.includes(k);
     const dis = !on && rankerInc.length >= 3;
     const tip = ck.name + (st ? ' · Avg party ' + fmtNum(st.partyMean) + ' · Self ' + fmtNum(st.selfMean) : '');
-    return '<button type="button" class="rchip" data-r-inc="' + k + '" aria-pressed="' + on + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '"><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</button>';
+    return '<button type="button" class="rchip" data-r-inc="' + k + '" aria-pressed="' + on + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
   }).join('');
 
   const excRowHtml = (showRankerExc || rankerExc.length)
     ? '<div class="rfilter-row"><span class="tr-lab">Exclude:</span>' + clsByParty.map(k => {
         const ck = CLS[k], on = rankerExc.includes(k);
-        return '<button type="button" class="rchip exc" data-r-exc="' + k + '" aria-pressed="' + on + '"><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</button>';
+        return '<button type="button" class="rchip exc" data-r-exc="' + k + '" aria-pressed="' + on + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
       }).join('') + '</div>'
     : '';
 
@@ -1267,7 +1270,7 @@ function renderTeamRanker() {
   const hasFilter = rankerInc.length > 0 || rankerExc.length > 0;
   const tbody = shown.map((r, i) => {
     const isCur = r.key === curKey;
-    const pills = r.members.map(k => '<span class="tpill"><i style="background:' + CLS[k].col + '"></i>' + esc(CLS[k].name) + '</span>').join('');
+    const pills = r.members.map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
     const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
     const rankCell = rankerSort === 'score' && !hasFilter
       ? '<b>#' + r.rank + '</b>'
@@ -1335,7 +1338,7 @@ function renderAutocomplete() {
   }
   if (acIdx >= hits.length) acIdx = 0;
   el.innerHTML = hits.map((c, i) => {
-    const pills = c.sorted.map((s, rk) => '<span class="ac-pill' + (rk === 0 ? ' best' : '') + '"><i style="background:' + CLS[team[s.i]].col + '"></i>' + esc(CLS[team[s.i]].name.slice(0, 4)) + ' <b>' + sg(s.eff) + '</b></span>').join('');
+    const pills = c.sorted.map((s, rk) => '<span class="ac-pill' + (rk === 0 ? ' best' : '') + '">' + clsIco(team[s.i], 16) + esc(CLS[team[s.i]].name.slice(0, 4)) + ' <b>' + sg(s.eff) + '</b></span>').join('');
     const inTray = chestIds.includes(c.id) ? '<span style="font-size:11px;color:var(--lilac)">in chest</span>' : '';
     return '<button type="button" class="ac-item' + (i === acIdx ? ' act' : '') + '" data-ac-id="' + c.id + '">' +
       ico(c.id, 30) +

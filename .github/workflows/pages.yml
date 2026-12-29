@@ -25,7 +25,7 @@ jobs:
           mkdir -p _site/tier-list _site/loot
           cp index.html .nojekyll _site/
           cp tier-list/* _site/tier-list/
-          cp loot/item-text.js loot/loot-ui.js loot/icons.png _site/loot/
+          cp loot/item-text.js loot/loot-ui.js loot/icons.png loot/class-icons.png _site/loot/
           if [ -d party ]; then
             mkdir -p _site/party
             cp -r party/* _site/party/

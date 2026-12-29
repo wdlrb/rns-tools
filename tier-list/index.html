@@ -21,6 +21,8 @@ html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.55 "Karla",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.pix{font-family:"Fraunces",Georgia,serif;font-weight:700}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+.title-row{display:flex;align-items:center;gap:12px}
+.cico{display:inline-block;flex:none;vertical-align:middle;background-image:var(--cls-sheet,url(../loot/class-icons.png));background-repeat:no-repeat;background-size:1400% 100%;background-position:calc(var(--ci,0) * 100% / 13) 0;border-radius:50%}
 h2{font-size:26px;line-height:1.1;margin:0 0 6px}
 p{margin:0 0 10px}
 a{color:var(--lilac)}
@@ -41,7 +43,7 @@ header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -
 .rd-m span{font-size:12px;color:var(--faint)}
 .rd-m b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rd-all{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
-.rd-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;flex:none;transition:border-color .12s ease,background .12s ease,color .12s ease}
+.rd-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:13px;border-radius:999px;padding:3px 10px 3px 5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;flex:none;transition:border-color .12s ease,background .12s ease,color .12s ease}
 .rd-pill:hover{border-color:var(--lilac);color:var(--ink)}
 .rd-pill[aria-current=true]{border-color:var(--lilac);background:#33264d;color:var(--ink)}
 .rd-pill i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -50,6 +52,8 @@ header.band{padding-bottom:10px;background:radial-gradient(1200px 300px at 85% -
 .ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{appearance:none;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;padding:0 14px;min-height:40px;border-radius:9px;cursor:pointer;white-space:nowrap}
+#clsSeg button{display:inline-flex;align-items:center;gap:6px;padding:0 11px 0 8px}
+#clsSeg button .cico{width:22px;height:22px}
 .seg button[aria-pressed=true]{background:#33264d;color:var(--ink);box-shadow:inset 0 0 0 1px var(--lilac)}
 .seg button:focus-visible,.tile:focus-visible,.gtile:focus-visible,input:focus-visible,.chip:focus-visible,.freset:focus-visible,select:focus-visible,.mv:focus-visible,.xc:focus-visible,.tb th button:focus-visible,.ftog:focus-visible,.rd-pill:focus-visible,.gcta:focus-visible,.shop-link:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
 .hide{display:none !important}
@@ -66,7 +70,7 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .ally-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:8px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
 .ally-bar.hide{display:none}
 .ally-lab{font-size:12.5px;font-weight:700;color:var(--mute);margin-right:4px;white-space:nowrap}
-.ally-chip{appearance:none;font:inherit;font-size:12.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:border-color .12s ease,background .12s ease}
+.ally-chip{appearance:none;font:inherit;font-size:12.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .12s ease,background .12s ease}
 .ally-chip i{width:9px;height:9px;border-radius:50%;display:block}
 .ally-chip:hover{border-color:var(--lilac)}
 .ally-chip[aria-pressed=true]{background:#33264d;border-color:var(--lilac);color:#fff;font-weight:700}
@@ -240,7 +244,7 @@ footer{color:var(--faint);font-size:13px}
 <body>
 <header class="band"><div class="wrap">
 <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;margin-bottom:6px"><a href="../" style="color:var(--mute);text-decoration:none">&larr; Rabbit and Steel Tools</a><a href="../party/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Party Draft &amp; Team Ranker &rarr;</a><a href="../class-tier-list/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Class Tier List &rarr;</a></div>
-<h1 id="title">Spellsword</h1>
+<h1 id="title" class="title-row"><span class="cico" id="titleIco" style="width:44px;height:44px;--ci:0" aria-hidden="true"></span><span id="titleText">Spellsword</span></h1>
 <p class="sub" id="lede">Solo · 25,000 decisions</p>
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
@@ -248,7 +252,7 @@ footer{color:var(--faint);font-size:13px}
     <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-normal" aria-pressed="false">4P Normal</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
   </div>
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
-    <button data-cls="spellsword" aria-pressed="true">Spellsword</button><button data-cls="ancient" aria-pressed="false">Ancient</button><button data-cls="defender" aria-pressed="false">Defender</button><button data-cls="druid" aria-pressed="false">Druid</button><button data-cls="pyromancer" aria-pressed="false">Pyromancer</button><button data-cls="shadow" aria-pressed="false">Shadow</button><button data-cls="dancer" aria-pressed="false">Dancer</button><button data-cls="assassin" aria-pressed="false">Assassin</button><button data-cls="grenadier" aria-pressed="false">Grenadier</button><button data-cls="bruiser" aria-pressed="false">Bruiser</button><button data-cls="heavyblade" aria-pressed="false">Heavyblade</button><button data-cls="hammermaid" aria-pressed="false">Hammermaid</button><button data-cls="wizard" aria-pressed="false">Wizard</button><button data-cls="sniper" aria-pressed="false">Sniper</button>
+    <button data-cls="spellsword" aria-pressed="true"><span class="cico" style="--ci:0" aria-hidden="true"></span>Spellsword</button><button data-cls="ancient" aria-pressed="false"><span class="cico" style="--ci:1" aria-hidden="true"></span>Ancient</button><button data-cls="defender" aria-pressed="false"><span class="cico" style="--ci:2" aria-hidden="true"></span>Defender</button><button data-cls="druid" aria-pressed="false"><span class="cico" style="--ci:3" aria-hidden="true"></span>Druid</button><button data-cls="pyromancer" aria-pressed="false"><span class="cico" style="--ci:4" aria-hidden="true"></span>Pyromancer</button><button data-cls="shadow" aria-pressed="false"><span class="cico" style="--ci:5" aria-hidden="true"></span>Shadow</button><button data-cls="dancer" aria-pressed="false"><span class="cico" style="--ci:6" aria-hidden="true"></span>Dancer</button><button data-cls="assassin" aria-pressed="false"><span class="cico" style="--ci:7" aria-hidden="true"></span>Assassin</button><button data-cls="grenadier" aria-pressed="false"><span class="cico" style="--ci:8" aria-hidden="true"></span>Grenadier</button><button data-cls="bruiser" aria-pressed="false"><span class="cico" style="--ci:9" aria-hidden="true"></span>Bruiser</button><button data-cls="heavyblade" aria-pressed="false"><span class="cico" style="--ci:10" aria-hidden="true"></span>Heavyblade</button><button data-cls="hammermaid" aria-pressed="false"><span class="cico" style="--ci:11" aria-hidden="true"></span>Hammermaid</button><button data-cls="wizard" aria-pressed="false"><span class="cico" style="--ci:12" aria-hidden="true"></span>Wizard</button><button data-cls="sniper" aria-pressed="false"><span class="cico" style="--ci:13" aria-hidden="true"></span>Sniper</button>
   </div>
   <div class="seg" id="tabSeg" role="group" aria-label="Tier list type">
     <button data-tab="items" aria-pressed="true">Items</button><button data-tab="gems" aria-pressed="false">Gems</button>
@@ -326,6 +330,9 @@ footer{color:var(--faint);font-size:13px}
 <script>
 {
 const BASE = /\/tier-list\//.test(location.pathname) ? '../loot/' : '';
+document.documentElement.style.setProperty('--cls-sheet', 'url(' + BASE + 'class-icons.png)');
+const CLS_IDX = { spellsword: 0, ancient: 1, defender: 2, druid: 3, pyromancer: 4, shadow: 5, dancer: 6, assassin: 7, grenadier: 8, bruiser: 9, heavyblade: 10, hammermaid: 11, wizard: 12, sniper: 13 };
+const clsIco = (k, px = 20) => '<span class="cico" style="width:' + px + 'px;height:' + px + 'px;--ci:' + (CLS_IDX[k] ?? 0) + '" aria-hidden="true"></span>';
 const TCOL = { 'S+': '#ffe066', S: '#ff9f7a', A: '#ffc78f', B: '#d9ef93', C: '#a6dcff', D: '#bfaeee', F: '#8f84aa' };
 const GEM_TIERS = [['S+', 200], ['S', 120], ['A', 60], ['B', 20], ['C', 0], ['D', -40], ['F', null]];
 const CHEST = { opal: ['Opal', 'var(--opal)'], sapphire: ['Sapphire', 'var(--sapphire)'], ruby: ['Ruby', 'var(--ruby)'], garnet: ['Garnet', 'var(--garnet)'], emerald: ['Emerald', 'var(--emerald)'] };
@@ -814,7 +821,7 @@ function cardHtml(it) {
     if (!base._byId) base._byId = new Map(base.items.map(x => [x.id, x]));
     const ci = base._byId.get(it.id); if (!ci) return '';
     const ct = tierOf(ci.value, base.tiers);
-    return '<button type="button" class="xc" data-xcls="' + k + '"' + (k === cls ? ' aria-current="true"' : '') + '><span>' + esc(CLS[k].name) + '</span><span class="tbadge" style="background:' + TCOL[ct] + '">' + ct + '</span><span style="color:' + (ci.value >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(ci.value) + '</span></button>';
+    return '<button type="button" class="xc" data-xcls="' + k + '"' + (k === cls ? ' aria-current="true"' : '') + '>' + clsIco(k, 18) + '<span>' + esc(CLS[k].name) + '</span><span class="tbadge" style="background:' + TCOL[ct] + '">' + ct + '</span><span style="color:' + (ci.value >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(ci.value) + '</span></button>';
   }).filter(Boolean);
   const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
   const survBadge = it.survival
@@ -1190,7 +1197,7 @@ function renderAllyBar() {
   const aa = activeAllies(), atMax = aa.length >= 3;
   const chipsHtml = Object.keys(CLS).filter(k => k !== cls && base.byAlly[k]).map(k => {
     const on = aa.includes(k), ck = CLS[k];
-    return '<button type="button" class="ally-chip" data-ally="' + k + '" aria-pressed="' + on + '"' + (!on && atMax ? ' disabled' : '') + '><i style="background:' + ck.col + '"></i>' + esc(ck.name) + '</button>';
+    return '<button type="button" class="ally-chip" data-ally="' + k + '" aria-pressed="' + on + '"' + (!on && atMax ? ' disabled' : '') + '>' + clsIco(k, 20) + esc(ck.name) + '</button>';
   }).join('');
   if (!chipsHtml) { el.classList.add('hide'); el.innerHTML = ''; return; }
   el.classList.remove('hide');
@@ -1223,7 +1230,8 @@ function render() {
   if (bm !== 'all') updateGemOptions();
   const modeSuffix = listMode === 'solo' ? '' : ' · ' + lm.short;
   const tabSuffix = tab === 'gems' ? ' · Gems' : '';
-  $('title').textContent = c.name + modeSuffix + tabSuffix;
+  $('titleIco').style.setProperty('--ci', CLS_IDX[cls] ?? 0);
+  $('titleText').textContent = c.name + modeSuffix + tabSuffix;
   document.title = c.name + modeSuffix + tabSuffix + ' — Tier List';
   const dec = D.decisions.toLocaleString('en');
   const aa = activeAllies();
@@ -1262,7 +1270,7 @@ function renderRunDps() {
     const pills = DPS_ORDER.map(k => {
       const ck = CLS[k];
       return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
-        '<i style="background:' + ck.col + '"></i>' + esc(ck.name) + ' <b>' + fmtDps(ck.audit.mean) + '</b></button>';
+        clsIco(k, 20) + esc(ck.name) + ' <b>' + fmtDps(ck.audit.mean) + '</b></button>';
     }).join('');
     $('runDps').innerHTML =
       '<div class="rd-top">' +
@@ -1293,7 +1301,7 @@ function renderRunDps() {
   const pills = order4p.map(k => {
     const ck = CLS[k];
     return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
-      '<i style="background:' + ck.col + '"></i>' + esc(ck.name) + ' <b>' + fmtDps(mData.classes[k].partyMean) + '</b></button>';
+      clsIco(k, 20) + esc(ck.name) + ' <b>' + fmtDps(mData.classes[k].partyMean) + '</b></button>';
   }).join('');
   $('runDps').innerHTML =
     '<div class="rd-top">' +
@@ -1337,6 +1345,8 @@ function setClass(k, keepSel = false) {
   if (k !== cls) { if (!keepSel) { sel = null; gSel = null; mOpen = false; } fPicked = false; }
   cls = k;
   const lm = listMode;
+  $('titleIco').style.setProperty('--ci', CLS_IDX[cls] ?? 0);
+  $('titleText').textContent = CLS[cls].name + (listMode === 'solo' ? '' : ' · ' + LIST_MODES[listMode].short) + (tab === 'gems' ? ' · Gems' : '');
   for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
   renderRunDps();
   renderAllyBar();
@@ -1502,6 +1512,8 @@ const prefetchMode = lm => {
 };
 
 chips();
+$('titleIco').style.setProperty('--ci', CLS_IDX[cls] ?? 0);
+$('titleText').textContent = CLS[cls].name + (listMode === 'solo' ? '' : ' · ' + LIST_MODES[listMode].short) + (tab === 'gems' ? ' · Gems' : '');
 renderRunDps();
 for (const b of document.querySelectorAll('[data-lmode]')) b.setAttribute('aria-pressed', b.dataset.lmode === listMode);
 for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
