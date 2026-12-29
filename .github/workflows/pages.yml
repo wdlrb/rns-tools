@@ -30,6 +30,10 @@ jobs:
             mkdir -p _site/party
             cp -r party/* _site/party/
           fi
+          if [ -d class-tier-list ]; then
+            mkdir -p _site/class-tier-list
+            cp -r class-tier-list/* _site/class-tier-list/
+          fi
           if [ -d mods ]; then
             mkdir -p _site/mods
             cp -r mods/* _site/mods/

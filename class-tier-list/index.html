@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4P Class Tier List — Rabbit and Steel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161121;--bg2:#1e172c;--card:#271e38;--line:#3b2f54;
+  --ink:#f2ecfb;--mute:#c0b4d8;--faint:#8c7fa8;--lilac:#d2b4ff;--gold:#ffe066;
+  --pos:#7ee2a8;--neg:#ff86a4;
+  --opal:#8e7dff;--sapphire:#5aa6ff;--ruby:#ff6b91;--garnet:#ffab6b;--emerald:#4ee0b0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Karla",system-ui,sans-serif;
+  background-image:radial-gradient(ellipse 90% 45% at 50% -12%,#312154 0%,transparent 70%)}
+a{color:var(--lilac);text-decoration:none}
+a:hover{text-decoration:underline}
+.band{padding:18px 20px}
+.wrap{max-width:1280px;margin:0 auto}
+header.band{border-bottom:1px solid var(--line);padding-bottom:16px}
+.crumb{font-size:13px;color:var(--faint);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.crumb a{color:var(--mute)}
+.crumb a:hover{color:var(--lilac)}
+.top-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 18px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(24px,3.2vw,34px);margin:0;line-height:1.15;letter-spacing:-.01em}
+h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:20px;margin:0}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14.5px}
+
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13.5px;padding:5px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px #594680}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+
+/* Summary takeaways */
+.takeaways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tk-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 15px}
+.tk-k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--lilac);margin-bottom:4px}
+.tk-v{font-size:13.5px;color:var(--mute);line-height:1.45}
+.tk-v b{color:var(--ink)}
+
+/* Visual tier board */
+.tboard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tboard-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tboard-sub{font-size:12.5px;color:var(--faint)}
+.trow{display:grid;grid-template-columns:64px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.tlab{display:grid;place-items:center;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:21px;color:#1a1224;padding:12px 6px}
+.tcut{display:block;font-family:"Karla",system-ui,sans-serif;font-size:10.5px;font-weight:700;opacity:.75;margin-top:2px}
+.tcells{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:center}
+.cpill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px;transition:border-color .12s ease,transform .1s ease,background .12s ease}
+.cpill:hover{border-color:var(--lilac);background:#31254a;text-decoration:none;transform:translateY(-1px)}
+.cpill i{width:10px;height:10px;border-radius:50%;display:block;flex:none}
+.cpill .crk{font-size:12px;color:var(--faint);font-weight:700}
+.cpill .cdel{font-size:12.5px;font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:999px;background:var(--bg2)}
+.cpill .cdel.pos{color:var(--pos)}
+.cpill .cdel.neg{color:var(--neg)}
+
+/* Per-class detailed cards */
+.tier-group{display:grid;gap:12px}
+.tg-head{display:flex;align-items:center;gap:10px;margin-top:6px}
+.tbadge{display:inline-grid;place-items:center;min-width:34px;height:24px;padding:0 7px;border-radius:7px;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:13.5px;color:#1a1224;line-height:1}
+.tg-title{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:18px;color:var(--ink)}
+.tg-desc{font-size:13px;color:var(--faint)}
+
+.ccard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:13px;scroll-margin-top:16px}
+.ccard.is-splus{border-color:#7d6928;background:linear-gradient(135deg,#251d3a 0%,#1d172c 100%)}
+.ccard-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.ccard-id{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crank-num{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:22px;color:var(--faint);min-width:34px;font-variant-numeric:tabular-nums}
+.cname{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:22px;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.cname i{width:12px;height:12px;border-radius:50%;display:block;flex:none}
+.arch-pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--lilac)}
+.arch-pill.pos{background:#1b332c;border-color:#2e5c4a;color:var(--pos)}
+.arch-pill.warn{background:#342919;border-color:#685124;color:var(--gold)}
+.arch-pill.neg{background:#371c29;border-color:#693047;color:var(--neg)}
+.ccard-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-link{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--lilac);font-size:12.5px;font-weight:700}
+.btn-link:hover{border-color:var(--lilac);background:#33264d;color:#fff;text-decoration:none}
+
+/* Metric strip */
+.mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.mbox-k{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--faint);font-weight:700}
+.mbox-v{font-size:16px;font-weight:700;color:var(--ink);margin-top:2px;line-height:1.2}
+.mbox-s{font-size:11.5px;color:var(--mute);margin-top:2px}
+.pos{color:var(--pos) !important}
+.neg{color:var(--neg) !important}
+.gold{color:var(--gold) !important}
+
+/* Reasons list */
+.reasons{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.reasons li{position:relative;padding-left:16px;font-size:14px;color:var(--mute);line-height:1.5}
+.reasons li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--lilac)}
+.reasons b{color:var(--ink)}
+
+/* Bottom bar: synergies + top 3 teams */
+.ccard-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:10px;border-top:1px solid rgba(210,180,255,.12);font-size:12.5px}
+.flab{color:var(--faint);font-weight:700;white-space:nowrap}
+.syn-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.syn-pill.pos{border-color:#2e5c4a;color:var(--pos)}
+.syn-pill.neg{border-color:#683144;color:var(--neg)}
+.team-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid #523e7a;color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+.team-chip:hover{border-color:var(--gold);background:#332550;text-decoration:none}
+.team-chip b{color:var(--gold)}
+
+/* Comparison table */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+table.tb{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tb th,.tb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tb th:nth-child(1),.tb td:nth-child(1),.tb th:nth-child(2),.tb td:nth-child(2),.tb th:nth-child(3),.tb td:nth-child(3){text-align:left}
+.tb th{background:var(--card);color:var(--mute);font-size:12px;font-weight:700;position:sticky;top:0;z-index:2}
+.tb th button{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px}
+.tb th button:hover,.tb th button[aria-sort]{color:var(--ink)}
+.tb tbody tr:hover{background:#261d39}
+.tb tbody tr:last-child td{border-bottom:0}
+.tcls{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--ink)}
+.tcls i{width:9px;height:9px;border-radius:50%;display:block}
+.tcls:hover{color:var(--lilac)}
+
+.empty{color:var(--faint);font-style:italic;font-size:14px}
+.hide{display:none !important}
+footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid var(--line)}
+
+@media(max-width:1020px){
+  .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .takeaways{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .band{padding:14px 12px}
+  .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trow{grid-template-columns:52px minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="crumb">
+      <a href="../">&larr; Rabbit and Steel Tools</a>
+      <a href="../party/?view=ranker">4P Team Ranker (1,001 Teams)</a>
+      <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
+      <a href="../tier-list/">Item &amp; Gem Tier Lists</a>
+    </div>
+    <div class="top-row">
+      <div>
+        <h1>4P Class Tier List</h1>
+        <p class="sub" id="lede">All 14 classes ranked from the 1,001-team final-DPS dataset, with concrete numbers for every placement.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div class="seg" id="modeSeg" role="group" aria-label="4P Mode">
+          <button type="button" data-mode="normal" aria-pressed="true">4P Normal</button><button type="button" data-mode="carry" aria-pressed="false">4P Carry</button>
+        </div>
+        <div class="seg" id="viewSeg" role="group" aria-label="View mode">
+          <button type="button" data-view="cards" aria-pressed="true">Tier Breakdown</button><button type="button" data-view="table" aria-pressed="false">Metrics Table</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:14px">
+  <div class="wrap" style="display:grid;gap:18px">
+    <section id="boardWrap"><p class="empty">Loading 4P team sheet…</p></section>
+    <section class="takeaways hide" id="takeaways" aria-label="Key findings"></section>
+    <section id="mainWrap"></section>
+    <footer id="footNote">
+      Ranked from <a href="../party/?view=ranker"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps from 15,000-decision 4P solver rollouts). Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.
+    </footer>
+  </div>
+</main>
+
+<script>
+{
+const TCOL = { 'S+': '#ffe066', S: '#ff9f7a', A: '#ffc78f', B: '#d9ef93', C: '#a6dcff', D: '#bfaeee' };
+const TIER_DEFS = [
+  { t: 'S+', minPct: 8.0, label: '≥ +8%', desc: 'Meta-defining outlier — dominates virtually every S+ team' },
+  { t: 'S',  minPct: 4.0, label: '≥ +4%', desc: 'Core party multipliers & elite team anchors' },
+  { t: 'A',  minPct: 0.8, label: '≥ +0.8%', desc: 'Strong above-average picks with high top-comp presence' },
+  { t: 'B',  minPct: -2.0, label: '≥ −2%', desc: 'Near-average team impact — strong personal DPS, limited party amplification' },
+  { t: 'C',  minPct: -5.0, label: '≥ −5%', desc: 'Below-average 4P party DPS — needs heavy buff support to reach S+' },
+  { t: 'D',  minPct: -1e9, label: '< −5%', desc: 'Zero S+ teams — heavy drag on 4P final party DPS' },
+];
+const CLS = {
+  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
+  ancient: { name: 'Ancient', col: 'var(--opal)' },
+  defender: { name: 'Defender', col: 'var(--garnet)' },
+  druid: { name: 'Druid', col: 'var(--emerald)' },
+  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  shadow: { name: 'Shadow', col: '#a855f7' },
+  dancer: { name: 'Dancer', col: '#f472b6' },
+  assassin: { name: 'Assassin', col: '#38bdf8' },
+  grenadier: { name: 'Grenadier', col: '#fb923c' },
+  bruiser: { name: 'Bruiser', col: '#facc15' },
+  heavyblade: { name: 'Heavyblade', col: '#e27d60' },
+  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
+  wizard: { name: 'Wizard', col: '#6366f1' },
+  sniper: { name: 'Sniper', col: '#10b981' },
+};
+const CLS_KEYS = Object.keys(CLS);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtNum = x => x === null || x === undefined ? '–' : Math.round(x).toLocaleString('en-US');
+const sg = (x, d = 0) => {
+  if (x === null || x === undefined) return '–';
+  const n = Math.abs(x) < 0.5 * 10 ** -d ? 0 : x;
+  return (n >= 0 ? '+' : '−') + (d ? Math.abs(n).toFixed(d) : Math.round(Math.abs(n)).toLocaleString('en-US'));
+};
+const tierForPct = pct => {
+  for (const td of TIER_DEFS) if (pct >= td.minPct) return td.t;
+  return 'D';
+};
+
+let RAW = null;
+const ANALYZED = {};
+let mode = 'normal'; // 'normal' | 'carry'
+let view = 'cards';  // 'cards' | 'table'
+let sortCol = 'teamDelta';
+let sortDir = -1;
+
+function restoreState() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const m = sp.get('mode'); if (m === 'normal' || m === 'carry') mode = m;
+    const v = sp.get('view'); if (v === 'cards' || v === 'table') view = v;
+  } catch (e) {}
+}
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    if (mode === 'normal') u.searchParams.delete('mode'); else u.searchParams.set('mode', mode);
+    if (view === 'cards') u.searchParams.delete('view'); else u.searchParams.set('view', view);
+    history.replaceState(null, '', u);
+  } catch (e) {}
+}
+
+function analyzeMode(data, m) {
+  const md = data[m];
+  const teams = md.teams.map((t, i) => ({
+    rank: i + 1,
+    key: t[0],
+    members: t[0].split(','),
+    score: t[1],
+    med: t[2],
+    p10: t[3],
+    p90: t[4],
+    syn: t[5],
+    n: t[6],
+  }));
+  const sPlusCut = md.tiers[0][1];
+  const sCut = md.tiers[1][1];
+  const nSPlus = teams.filter(t => t.score >= sPlusCut).length;
+  const nSAndUp = teams.filter(t => t.score >= sCut).length;
+  const avgSelf = CLS_KEYS.reduce((a, c) => a + md.classes[c].selfMean, 0) / CLS_KEYS.length;
+
+  const rows = CLS_KEYS.map(c => {
+    const withC = teams.filter(t => t.members.includes(c));
+    const withoutC = teams.filter(t => !t.members.includes(c));
+    const meanWith = withC.reduce((a, t) => a + t.score, 0) / withC.length;
+    const meanWithout = withoutC.reduce((a, t) => a + t.score, 0) / withoutC.length;
+    const teamDelta = meanWith - meanWithout;
+    const teamDeltaPct = (teamDelta / md.grandMean) * 100;
+    const avgRank = withC.reduce((a, t) => a + t.rank, 0) / withC.length;
+    const sPlus = withC.filter(t => t.score >= sPlusCut).length;
+    const sAndUp = withC.filter(t => t.score >= sCut).length;
+    const top50 = withC.filter(t => t.rank <= 50).length;
+    const top100 = withC.filter(t => t.rank <= 100).length;
+    const bot100 = withC.filter(t => t.rank > teams.length - 100).length;
+    const st = md.classes[c];
+    const selfDelta = st.selfMean - avgSelf;
+    const supportLift = teamDelta - selfDelta;
+
+    const pairs = [];
+    for (const o of CLS_KEYS) {
+      if (o === c) continue;
+      const pk = [c, o].sort().join(',');
+      if (md.pairs && md.pairs[pk]) pairs.push({ o, coef: md.pairs[pk][0], mean: md.pairs[pk][1], n: md.pairs[pk][2] });
+    }
+    pairs.sort((a, b) => b.coef - a.coef);
+
+    return {
+      c,
+      name: CLS[c].name,
+      col: CLS[c].col,
+      tier: tierForPct(teamDeltaPct),
+      meanWith,
+      meanWithout,
+      teamDelta,
+      teamDeltaPct,
+      partyMed: st.partyMed,
+      partyP10: st.partyP10,
+      partyP90: st.partyP90,
+      selfMean: st.selfMean,
+      selfMed: st.selfMed,
+      selfDelta,
+      supportLift,
+      avgRank,
+      sPlus,
+      sAndUp,
+      top50,
+      top100,
+      bot100,
+      best: withC[0],
+      worst: withC[withC.length - 1],
+      topTeams: withC.slice(0, 3),
+      pairs,
+      bestPairs: pairs.slice(0, 2),
+      worstPair: pairs[pairs.length - 1],
+      posPairCount: pairs.filter(p => p.coef > 0).length,
+    };
+  }).sort((a, b) => b.teamDelta - a.teamDelta);
+
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  const bySelf = [...rows].sort((a, b) => b.selfMean - a.selfMean);
+  bySelf.forEach((r, i) => { r.selfRank = i + 1; });
+  const byLift = [...rows].sort((a, b) => b.supportLift - a.supportLift);
+  byLift.forEach((r, i) => { r.liftRank = i + 1; });
+
+  return {
+    mode: m,
+    grandMean: md.grandMean,
+    uniqueRuns: md.uniqueRuns,
+    avgSelf,
+    nSPlus,
+    nSAndUp,
+    totalTeams: teams.length,
+    rows,
+    byClass: new Map(rows.map(r => [r.c, r])),
+  };
+}
+
+function archetypeOf(r, m) {
+  if (m === 'normal') {
+    if (r.teamDelta >= 800 && r.selfDelta >= 300) return ['Apex Carry + Multiplier', 'pos'];
+    if (r.supportLift >= 600 && r.selfDelta < 0) return ['Party Force Multiplier', 'pos'];
+    if (r.teamDelta > 0 && r.selfDelta >= 0) return ['Balanced DPS + Utility', 'pos'];
+    if (r.selfDelta >= 200 && r.supportLift <= -400) return ['Selfish High-DPS Carry', 'warn'];
+    if (r.selfDelta >= 0 && r.supportLift <= -500) return ['Selfish DPS', 'warn'];
+    return ['Low-Impact Carry', 'neg'];
+  }
+  if (r.teamDelta >= 700 && r.selfDelta >= 300) return ['Apex Carry + Multiplier', 'pos'];
+  if (r.teamDelta >= 180 && r.selfDelta < 0) return ['High-Lift Support / Utility', 'pos'];
+  if (r.teamDelta > 0 && r.selfDelta >= 0) return ['Strong Carry Hybrid', 'pos'];
+  if (r.selfDelta >= 200 && r.teamDelta <= 50) return ['Selfish Carry', 'warn'];
+  if (r.teamDelta < -450) return ['Low-Impact Pick', 'neg'];
+  return ['Below-Avg Carry', 'warn'];
+}
+
+function buildReasons(r, an, otherAn) {
+  const isNormal = an.mode === 'normal';
+  const next = an.rows[r.rank];
+  const prev = r.rank > 1 ? an.rows[r.rank - 2] : null;
+  const sPlusPct = Math.round((r.sPlus / an.nSPlus) * 100);
+  const modeName = isNormal ? '4P Normal' : '4P Carry';
+  const otherModeName = isNormal ? '4P Carry' : '4P Normal';
+  const other = otherAn && otherAn.byClass.get(r.c);
+
+  // Bullet 1: Team DPS impact & top-comp representation
+  let leadNote = '';
+  if (r.rank === 1 && next) {
+    leadNote = ' — beating #2 ' + next.name + ' by <b>+' + fmtNum(r.teamDelta - next.teamDelta) + ' DPS</b>';
+  } else if (r.rank === 14 && prev) {
+    leadNote = ' — trailing #13 ' + prev.name + ' by <b>−' + fmtNum(prev.teamDelta - r.teamDelta) + ' DPS</b>';
+  }
+  const verb = r.teamDelta >= 0 ? 'Adds' : 'Costs';
+  const b1 = verb + ' <b>' + sg(r.teamDelta) + ' Party DPS (' + sg(r.teamDeltaPct, 1) + '%)</b> vs teams without ' + r.name +
+    ' (avg <b>' + fmtNum(r.meanWith) + '</b> DPS, avg comp rank <b>#' + Math.round(r.avgRank) + '</b> vs #501 field average)' + leadNote + '. ' +
+    'Appears in <b>' + r.sPlus + '/' + an.nSPlus + ' S+ teams (' + sPlusPct + '%)</b>, <b>' + r.top50 + '/50</b> Top-50, <b>' + r.top100 + '/100</b> Top-100, and <b>' + r.bot100 + '/100</b> Bottom-100 comps ' +
+    '(random baseline is 28.6%), with a <b>#' + r.best.rank + '</b> ceiling (<b>' + fmtNum(r.best.score) + '</b>) and <b>#' + r.worst.rank + '</b> floor (<b>' + fmtNum(r.worst.score) + '</b>).';
+
+  // Bullet 2: Personal DPS vs Party Amplification + cross-mode shift
+  let b2 = '';
+  if (isNormal) {
+    const liftWord = r.supportLift >= 600
+      ? 'massive party amplification'
+      : (r.supportLift >= 150 ? 'positive party-wide utility'
+        : (r.supportLift <= -600 ? 'heavy selfish-DPS drag (little ally amplification despite personal output)'
+          : 'limited ally amplification'));
+    b2 = 'Ranks <b>#' + r.selfRank + '/14</b> in personal DPS at <b>' + fmtNum(r.selfMean) + '</b> (' + sg(r.selfDelta) + ' vs ' + fmtNum(an.avgSelf) + ' avg), ' +
+      'yielding a <b>' + sg(r.supportLift) + ' team-lift</b> (<b>#' + r.liftRank + '/14</b>) — ' + liftWord + '.';
+  } else {
+    const selfWord = r.selfDelta >= 200
+      ? 'strong 75%-uptime carry damage'
+      : (r.selfDelta <= -200 ? 'lower personal output compensated by party-wide buffs/debuffs' : 'mid-pack personal carry output');
+    b2 = 'Averages <b>' + fmtNum(r.selfMean) + ' Carry Self DPS</b> at 75% uptime (<b>#' + r.selfRank + '/14</b>, ' + sg(r.selfDelta) + ' vs ' + fmtNum(an.avgSelf) + ' avg) — ' + selfWord + '.';
+  }
+  if (other) {
+    const rDiff = other.rank - r.rank;
+    if (Math.abs(rDiff) >= 1) {
+      b2 += ' Shifts from <b>#' + other.rank + ' (' + other.tier + ')</b> in ' + otherModeName + ' to <b>#' + r.rank + ' (' + r.tier + ')</b> in ' + modeName + '.';
+    } else {
+      b2 += ' Holds the exact same <b>#' + r.rank + '</b> slot in ' + otherModeName + ' (<b>' + sg(other.teamDelta) + '</b> DPS, ' + other.tier + ').';
+    }
+  }
+
+  // Bullet 3: Pairwise synergies
+  const bp1 = r.bestPairs[0], bp2 = r.bestPairs[1], wp = r.worstPair;
+  const synPhrase = r.posPairCount === 0
+    ? 'Has <b>0/13</b> positive pairwise synergies (every partner pair scores below additive expectations)'
+    : 'Posts <b>' + r.posPairCount + '/13</b> positive pairwise synergies';
+  const b3 = synPhrase + ': best with <b>' + CLS[bp1.o].name + ' (' + sg(bp1.coef) + ')</b> and <b>' + CLS[bp2.o].name + ' (' + sg(bp2.coef) + ')</b>; ' +
+    'weakest pairing is <b>' + CLS[wp.o].name + ' (' + sg(wp.coef) + ')</b>.';
+
+  return [b1, b2, b3];
+}
+
+function renderTakeaways(an, otherAn) {
+  const el = $('takeaways');
+  const isNormal = an.mode === 'normal';
+  const top = an.rows[0], runner = an.rows[1];
+  const topSelf = [...an.rows].sort((a, b) => b.selfMean - a.selfMean)[0];
+  const topLift = [...an.rows].sort((a, b) => b.supportLift - a.supportLift)[0];
+  const zeroSPlus = an.rows.filter(r => r.sPlus === 0);
+
+  let card2 = '';
+  if (isNormal) {
+    card2 = '<div class="tk-card"><div class="tk-k">Party Multipliers Beat Selfish DPS</div><div class="tk-v">' +
+      '<b>' + topSelf.name + '</b> leads personal DPS at <b>' + fmtNum(topSelf.selfMean) + '</b> (#1/14) yet ranks <b>#' + topSelf.rank + '</b> overall (<b>' + sg(topSelf.teamDelta) + '</b> team Δ, <b>' + sg(topSelf.supportLift) + '</b> lift). ' +
+      'Meanwhile <b>' + topLift.name + '</b> (' + sg(topLift.supportLift) + ' lift) and <b>Dancer</b> (+1,109 lift despite #14 personal DPS) sit in S/A.</div></div>';
+  } else {
+    const gren = an.byClass.get('grenadier');
+    const grenNorm = otherAn.byClass.get('grenadier');
+    card2 = '<div class="tk-card"><div class="tk-k">Carry Mode Shifts</div><div class="tk-v">' +
+      'With 75/75/25/25 uptimes, <b>Grenadier</b> climbs from <b>#' + grenNorm.rank + '</b> in Normal to <b>#' + gren.rank + '</b> in Carry (<b>' + sg(gren.teamDelta) + '</b> team Δ, <b>' + fmtNum(gren.selfMean) + '</b> Carry Self DPS) and powers the <b>#1 Carry team</b> (11,487).</div></div>';
+  }
+
+  el.classList.remove('hide');
+  el.innerHTML =
+    '<div class="tk-card"><div class="tk-k">1. Tier of Its Own: ' + top.name + '</div><div class="tk-v">' +
+      '<b>' + top.name + '</b> adds <b>' + sg(top.teamDelta) + ' Party DPS</b> (' + sg(top.teamDeltaPct, 1) + '%) — nearly <b>' + (top.teamDelta / runner.teamDelta).toFixed(1) + '×</b> #2 ' + runner.name + ' (' + sg(runner.teamDelta) + ') — appearing in <b>' + top.sPlus + '/' + an.nSPlus + ' S+ teams</b> and <b>' + top.bot100 + '/100</b> Bottom-100 teams.</div></div>' +
+    card2 +
+    '<div class="tk-card"><div class="tk-k">Bottom Tier Cutoff (0 S+ Teams)</div><div class="tk-v">' +
+      '<b>' + zeroSPlus.map(r => r.name).join(', ') + '</b> each record <b>0/' + an.nSPlus + ' S+ teams</b> and cost <b>' + sg(zeroSPlus[0].teamDelta) + '</b> to <b>' + sg(zeroSPlus[zeroSPlus.length - 1].teamDelta) + '</b> Party DPS, accounting for <b>' + zeroSPlus[zeroSPlus.length - 1].bot100 + '/100</b> Bottom-100 comps on ' + zeroSPlus[zeroSPlus.length - 1].name + '.</div></div>';
+}
+
+function renderTierBoard(an) {
+  const modeLabel = an.mode === 'normal' ? '4P Normal' : '4P Carry';
+  const rowsHtml = TIER_DEFS.map(td => {
+    const members = an.rows.filter(r => r.tier === td.t);
+    if (!members.length) return '';
+    const pills = members.map(r =>
+      '<a class="cpill" href="#cls-' + r.c + '" data-jump-card="' + r.c + '">' +
+        '<i style="background:' + r.col + '"></i>' +
+        '<span class="crk">#' + r.rank + '</span>' +
+        '<span>' + esc(r.name) + '</span>' +
+        '<span class="cdel ' + (r.teamDelta >= 0 ? 'pos' : 'neg') + '">' + sg(r.teamDelta) + '</span>' +
+      '</a>'
+    ).join('');
+    return '<div class="trow"><div class="tlab" style="background:' + TCOL[td.t] + '"><span>' + td.t + '<span class="tcut">' + td.label + '</span></span></div><div class="tcells">' + pills + '</div></div>';
+  }).join('');
+
+  $('boardWrap').innerHTML =
+    '<div class="tboard">' +
+      '<div class="tboard-head">' +
+        '<h2>' + modeLabel + ' Class Tier Board</h2>' +
+        '<span class="tboard-sub">Click any class to jump to its numbers · Badge = Party DPS Δ vs teams without that class · Mode avg: ' + fmtNum(an.grandMean) + ' DPS (' + fmtNum(an.uniqueRuns) + ' unique runs)</span>' +
+      '</div>' +
+      rowsHtml +
+    '</div>';
+}
+
+function renderCards(an, otherAn) {
+  const isNormal = an.mode === 'normal';
+  const html = TIER_DEFS.map(td => {
+    const members = an.rows.filter(r => r.tier === td.t);
+    if (!members.length) return '';
+    const cards = members.map(r => {
+      const [archTxt, archCls] = archetypeOf(r, an.mode);
+      const reasons = buildReasons(r, an, otherAn);
+      const topTeamsHtml = r.topTeams.map(t => {
+        const mates = t.members.filter(x => x !== r.c).map(x => CLS[x].name.slice(0, 4)).join('·');
+        const url = '../party/?mode=' + an.mode + '&team=' + t.key;
+        return '<a class="team-chip" href="' + url + '" title="Open #' + t.rank + ' (' + t.members.map(x => CLS[x].name).join(' + ') + ') in Party Draft"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
+      }).join('');
+
+      const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
+      const wp = '<span class="syn-pill neg">' + esc(CLS[r.worstPair.o].name) + ' <b>' + sg(r.worstPair.coef) + '</b></span>';
+      const delCls = r.teamDelta >= 0 ? 'pos' : 'neg';
+      const liftCls = r.supportLift >= 0 ? 'pos' : 'neg';
+
+      const m2 = isNormal
+        ? '<div class="mbox"><div class="mbox-k">Personal / Lift</div><div class="mbox-v">' + fmtNum(r.selfMean) + ' <span class="' + liftCls + '" style="font-size:13.5px">(' + sg(r.supportLift) + ')</span></div><div class="mbox-s">Self #' + r.selfRank + '/14 · Lift #' + r.liftRank + '/14</div></div>'
+        : '<div class="mbox"><div class="mbox-k">Carry Self DPS</div><div class="mbox-v">' + fmtNum(r.selfMean) + '</div><div class="mbox-s">#' + r.selfRank + '/14 at 75% uptime</div></div>';
+
+      return '<article class="ccard' + (r.tier === 'S+' ? ' is-splus' : '') + '" id="cls-' + r.c + '">' +
+        '<div class="ccard-top">' +
+          '<div class="ccard-id">' +
+            '<span class="crank-num">#' + r.rank + '</span>' +
+            '<span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span>' +
+            '<span class="cname"><i style="background:' + r.col + '"></i>' + esc(r.name) + '</span>' +
+            '<span class="arch-pill ' + archCls + '">' + esc(archTxt) + '</span>' +
+          '</div>' +
+          '<div class="ccard-links">' +
+            '<a class="btn-link" href="../tier-list/?mode=4p-' + an.mode + '&class=' + r.c + '">Item Tier List →</a>' +
+            '<a class="btn-link" href="../party/?mode=' + an.mode + '&team=' + r.best.key + '">Best Team (#' + r.best.rank + ') →</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mgrid">' +
+          '<div class="mbox"><div class="mbox-k">Avg Team DPS</div><div class="mbox-v">' + fmtNum(r.meanWith) + '</div><div class="mbox-s ' + delCls + '">' + sg(r.teamDelta) + ' (' + sg(r.teamDeltaPct, 1) + '%) vs without</div></div>' +
+          m2 +
+          '<div class="mbox"><div class="mbox-k">Avg Comp Rank</div><div class="mbox-v">#' + Math.round(r.avgRank) + '</div><div class="mbox-s">of 1,001 (avg #501)</div></div>' +
+          '<div class="mbox"><div class="mbox-k">S+ &amp; Top 50</div><div class="mbox-v">' + r.sPlus + '/' + an.nSPlus + ' S+</div><div class="mbox-s">' + r.top50 + '/50 Top 50 · ' + r.top100 + '/100 Top 100</div></div>' +
+          '<div class="mbox"><div class="mbox-k">Ceiling / Floor</div><div class="mbox-v">#' + r.best.rank + ' / #' + r.worst.rank + '</div><div class="mbox-s">' + fmtNum(r.best.score) + ' – ' + fmtNum(r.worst.score) + '</div></div>' +
+          '<div class="mbox"><div class="mbox-k">Bottom 100</div><div class="mbox-v ' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '/100</div><div class="mbox-s">Median party ' + fmtNum(r.partyMed) + '</div></div>' +
+        '</div>' +
+        '<ul class="reasons">' + reasons.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+        '<div class="ccard-foot">' +
+          '<span class="flab">Best partners:</span>' + bp +
+          '<span class="flab">Worst:</span>' + wp +
+          '<span class="flab" style="margin-left:auto">Top 3 teams:</span>' + topTeamsHtml +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    return '<div class="tier-group">' +
+      '<div class="tg-head"><span class="tbadge" style="background:' + TCOL[td.t] + '">' + td.t + '</span><span class="tg-title">' + td.t + ' Tier (' + members.length + ')</span><span class="tg-desc">' + esc(td.desc) + '</span></div>' +
+      cards +
+    '</div>';
+  }).join('');
+
+  $('mainWrap').innerHTML = '<div style="display:grid;gap:18px">' + html + '</div>';
+}
+
+function renderTable(an, otherAn) {
+  const isNormal = an.mode === 'normal';
+  const rows = [...an.rows];
+  const keyOf = (r, c) => {
+    if (c === 'name') return r.name;
+    if (c === 'bestRank') return -r.best.rank;
+    if (c === 'avgRank') return -r.avgRank;
+    if (c === 'bot100') return -r.bot100;
+    if (c === 'otherRank') return -(otherAn.byClass.get(r.c).rank);
+    return r[c];
+  };
+  rows.sort((a, b) => {
+    const ka = keyOf(a, sortCol), kb = keyOf(b, sortCol);
+    if (sortCol === 'name') return sortDir * String(ka).localeCompare(String(kb));
+    return sortDir * (ka - kb) || (b.teamDelta - a.teamDelta);
+  });
+
+  const cols = [
+    ['teamDelta', 'Rank'],
+    ['tier', 'Tier'],
+    ['name', 'Class'],
+    ['meanWith', 'Avg Team DPS'],
+    ['teamDelta', 'Δ vs Without'],
+    ['selfMean', isNormal ? 'Self DPS' : 'Carry Self DPS'],
+    isNormal ? ['supportLift', 'Team-Lift'] : ['otherRank', 'Normal Rank'],
+    ['avgRank', 'Avg Comp Rank'],
+    ['sPlus', 'S+ (/' + an.nSPlus + ')'],
+    ['top50', 'Top 50'],
+    ['top100', 'Top 100'],
+    ['bot100', 'Bot 100'],
+    ['bestRank', 'Best Comp'],
+  ];
+
+  const th = ([k, lab], idx) => {
+    if (idx === 1) return '<th>Tier</th>';
+    const act = sortCol === k && !(idx === 0 && sortCol === 'teamDelta');
+    const isAct = (idx === 0 && sortCol === 'teamDelta') || act;
+    return '<th><button type="button" data-sort="' + k + '"' + (isAct ? ' aria-sort="' + (sortDir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(lab) + (isAct ? (sortDir > 0 ? ' ▴' : ' ▾') : '') + '</button></th>';
+  };
+
+  const body = rows.map(r => {
+    const oth = otherAn.byClass.get(r.c);
+    const delCls = r.teamDelta >= 0 ? 'pos' : 'neg';
+    const liftCls = r.supportLift >= 0 ? 'pos' : 'neg';
+    const extraCell = isNormal
+      ? '<td class="' + liftCls + '" style="font-weight:700">' + sg(r.supportLift) + '</td>'
+      : '<td>#' + oth.rank + ' <span style="color:var(--faint)">(' + oth.tier + ')</span></td>';
+    return '<tr>' +
+      '<td><b>#' + r.rank + '</b></td>' +
+      '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
+      '<td><a class="tcls" href="#cls-' + r.c + '" data-jump-card="' + r.c + '"><i style="background:' + r.col + '"></i>' + esc(r.name) + '</a></td>' +
+      '<td style="font-weight:700">' + fmtNum(r.meanWith) + '</td>' +
+      '<td class="' + delCls + '" style="font-weight:700">' + sg(r.teamDelta) + ' <span style="font-size:11.5px;opacity:.8">(' + sg(r.teamDeltaPct, 1) + '%)</span></td>' +
+      '<td>' + fmtNum(r.selfMean) + ' <span style="font-size:11.5px;color:var(--faint)">(#' + r.selfRank + ')</span></td>' +
+      extraCell +
+      '<td>#' + Math.round(r.avgRank) + '</td>' +
+      '<td style="font-weight:700">' + r.sPlus + '</td>' +
+      '<td>' + r.top50 + '</td>' +
+      '<td>' + r.top100 + '</td>' +
+      '<td class="' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '</td>' +
+      '<td><a href="../party/?mode=' + an.mode + '&team=' + r.best.key + '">#' + r.best.rank + ' · ' + fmtNum(r.best.score) + '</a></td>' +
+    '</tr>';
+  }).join('');
+
+  $('mainWrap').innerHTML = '<div class="scroll"><table class="tb"><thead><tr>' + cols.map(th).join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+}
+
+function renderAll() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
+  const modeLabel = mode === 'normal' ? '4P Normal' : '4P Carry';
+  document.title = modeLabel + ' Class Tier List — Rabbit and Steel';
+  $('lede').textContent = modeLabel + ' · All 14 classes ranked from the 1,001-team final-DPS sheet, with concrete numbers for every placement.';
+
+  if (!RAW) return;
+  const an = ANALYZED[mode];
+  const otherAn = ANALYZED[mode === 'normal' ? 'carry' : 'normal'];
+  renderTierBoard(an);
+  renderTakeaways(an, otherAn);
+  if (view === 'cards') renderCards(an, otherAn);
+  else renderTable(an, otherAn);
+}
+
+// Events
+$('modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === mode) return;
+  mode = b.dataset.mode;
+  syncUrl();
+  renderAll();
+});
+$('viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === view) return;
+  view = b.dataset.view;
+  syncUrl();
+  renderAll();
+});
+document.addEventListener('click', e => {
+  const sb = e.target.closest('#mainWrap button[data-sort]');
+  if (sb) {
+    const col = sb.dataset.sort;
+    if (sortCol === col) sortDir = -sortDir; else { sortCol = col; sortDir = col === 'name' ? 1 : -1; }
+    renderAll();
+    return;
+  }
+  const jc = e.target.closest('[data-jump-card]');
+  if (jc) {
+    e.preventDefault();
+    const cls = jc.dataset.jumpCard;
+    view = 'cards';
+    syncUrl();
+    renderAll();
+    const target = $('cls-' + cls);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
+
+// Boot
+restoreState();
+fetch('../party/teams-4p.json')
+  .then(r => { if (!r.ok) throw new Error('teams-4p.json'); return r.json(); })
+  .then(data => {
+    RAW = data;
+    ANALYZED.normal = analyzeMode(data, 'normal');
+    ANALYZED.carry = analyzeMode(data, 'carry');
+    renderAll();
+  })
+  .catch(() => {
+    $('boardWrap').innerHTML = '<p class="empty">Could not load 4P team sheet data (<code>../party/teams-4p.json</code>).</p>';
+  });
+}
+</script>
+</body>
+</html>
