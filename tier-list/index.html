@@ -1249,33 +1249,66 @@ function render() {
 
 const fmtDps = (x, d = 0) => Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const DPS_ORDER = Object.keys(CLS).sort((a, b) => CLS[b].audit.mean - CLS[a].audit.mean);
+let TEAMS_4P = null;
+const loadTeams4p = () => fetch('../party/teams-4p.json').then(r => r.ok ? r.json() : null).catch(() => null);
 
 function renderRunDps() {
   const isSolo = listMode === 'solo';
-  $('runDps').classList.toggle('hide', !isSolo);
-  if (!isSolo) return;
-  const c = CLS[cls], a = c.audit;
-  if (!a) return;
-  const rank = DPS_ORDER.indexOf(cls) + 1;
-  const pills = DPS_ORDER.map(k => {
+  if (isSolo) {
+    $('runDps').classList.remove('hide');
+    const c = CLS[cls], a = c.audit;
+    if (!a) return;
+    const rank = DPS_ORDER.indexOf(cls) + 1;
+    const pills = DPS_ORDER.map(k => {
+      const ck = CLS[k];
+      return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
+        '<i style="background:' + ck.col + '"></i>' + esc(ck.name) + ' <b>' + fmtDps(ck.audit.mean) + '</b></button>';
+    }).join('');
+    $('runDps').innerHTML =
+      '<div class="rd-top">' +
+        '<div class="rd-main">' +
+          '<span class="rd-kicker">' + esc(c.name) + ' · Solo DPS</span>' +
+          '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + '/' + DPS_ORDER.length + '</span></div>' +
+        '</div>' +
+        '<div class="rd-metrics">' +
+          '<div class="rd-m"><span>P10</span><b>' + fmtDps(a.p10) + '</b></div>' +
+          '<div class="rd-m"><span>Median</span><b>' + fmtDps(a.median) + '</b></div>' +
+          '<div class="rd-m"><span>P90</span><b>' + fmtDps(a.p90) + '</b></div>' +
+          '<div class="rd-m"><span>Random</span><b>' + fmtDps(a.rand) + '</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rd-all" role="group" aria-label="Solo DPS by class">' + pills + '</div>';
+    return;
+  }
+  const mKey = listMode === '4p-carry' ? 'carry' : 'normal';
+  const mData = TEAMS_4P && TEAMS_4P[mKey];
+  if (!mData || !mData.classes || !mData.classes[cls]) {
+    $('runDps').classList.add('hide');
+    return;
+  }
+  $('runDps').classList.remove('hide');
+  const order4p = Object.keys(CLS).filter(k => mData.classes[k]).sort((a, b) => mData.classes[b].partyMean - mData.classes[a].partyMean);
+  const st = mData.classes[cls], rank = order4p.indexOf(cls) + 1;
+  const label = listMode === '4p-carry' ? '4P Carry' : '4P Normal';
+  const pills = order4p.map(k => {
     const ck = CLS[k];
     return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
-      '<i style="background:' + ck.col + '"></i>' + esc(ck.name) + ' <b>' + fmtDps(ck.audit.mean) + '</b></button>';
+      '<i style="background:' + ck.col + '"></i>' + esc(ck.name) + ' <b>' + fmtDps(mData.classes[k].partyMean) + '</b></button>';
   }).join('');
   $('runDps').innerHTML =
     '<div class="rd-top">' +
       '<div class="rd-main">' +
-        '<span class="rd-kicker">' + esc(c.name) + ' · Solo DPS</span>' +
-        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(a.mean, 1) + '</span><span class="rd-unit">DPS</span><span class="rd-rank">#' + rank + '/' + DPS_ORDER.length + '</span></div>' +
+        '<span class="rd-kicker">' + esc(CLS[cls].name) + ' · ' + label + ' Party DPS · <a href="../party/?mode=' + mKey + '&view=ranker" style="color:var(--lilac);text-decoration:none">Team Ranker →</a></span>' +
+        '<div class="rd-val-row"><span class="rd-val">' + fmtDps(st.partyMean) + '</span><span class="rd-unit">Party DPS</span><span class="rd-rank">#' + rank + '/' + order4p.length + '</span></div>' +
       '</div>' +
       '<div class="rd-metrics">' +
-        '<div class="rd-m"><span>P10</span><b>' + fmtDps(a.p10) + '</b></div>' +
-        '<div class="rd-m"><span>Median</span><b>' + fmtDps(a.median) + '</b></div>' +
-        '<div class="rd-m"><span>P90</span><b>' + fmtDps(a.p90) + '</b></div>' +
-        '<div class="rd-m"><span>Random</span><b>' + fmtDps(a.rand) + '</b></div>' +
+        '<div class="rd-m"><span>Self DPS</span><b>' + fmtDps(st.selfMean) + '</b></div>' +
+        '<div class="rd-m"><span>P10</span><b>' + fmtDps(st.partyP10) + '</b></div>' +
+        '<div class="rd-m"><span>Median</span><b>' + fmtDps(st.partyMed) + '</b></div>' +
+        '<div class="rd-m"><span>P90</span><b>' + fmtDps(st.partyP90) + '</b></div>' +
       '</div>' +
     '</div>' +
-    '<div class="rd-all" role="group" aria-label="Solo DPS by class">' + pills + '</div>';
+    '<div class="rd-all" role="group" aria-label="' + label + ' Party DPS by class">' + pills + '</div>';
 }
 
 function setListMode(lm) {
@@ -1479,6 +1512,7 @@ Promise.all([loadClass(cls, listMode), loadText(), loadGemText()]).then(([, t, g
   IT = t; GT = gt; ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b);
   render();
 }).catch(() => { $('board').innerHTML = '<p class="empty" style="padding:16px">The tier data could not be loaded.</p>'; });
+loadTeams4p().then(d => { TEAMS_4P = d; renderRunDps(); });
 prefetchMode(listMode);
 }
 </script>
