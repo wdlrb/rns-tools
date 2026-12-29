@@ -412,19 +412,6 @@ let CATALOG_MAP = new Map();
 
 function restoreState() {
   try {
-    const lm = localStorage.getItem('pd-mode'); if (lm === 'normal' || lm === 'carry') mode = lm;
-    const lt = localStorage.getItem('pd-team');
-    if (lt) {
-      const parts = lt.split(',').map(s => s.trim().toLowerCase()).filter(k => CLS[k]);
-      if (parts.length === 4) team = parts;
-    }
-    const lr = localStorage.getItem('pd-roles');
-    if (lr) {
-      const parts = lr.split(',').map(s => s.trim().toLowerCase());
-      if (parts.length === 4 && parts.every(x => x === 'c' || x === 'n')) roles = parts;
-    }
-  } catch (e) {}
-  try {
     const sp = new URLSearchParams(location.search);
     const qm = sp.get('mode'); if (qm === 'normal' || qm === 'carry') mode = qm;
     const qt = sp.get('team');
@@ -447,11 +434,6 @@ function restoreState() {
 }
 
 function syncUrl() {
-  try {
-    localStorage.setItem('pd-mode', mode);
-    localStorage.setItem('pd-team', team.join(','));
-    localStorage.setItem('pd-roles', roles.join(','));
-  } catch (e) {}
   try {
     const u = new URL(location.href);
     if (mode === 'normal') u.searchParams.delete('mode'); else u.searchParams.set('mode', mode);

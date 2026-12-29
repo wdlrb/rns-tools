@@ -457,16 +457,6 @@ const parseAllies = raw => {
 const activeAllies = () => (listMode === 'solo' || !V[cls]?.byAlly) ? [] : allies.filter(k => k !== cls && V[cls].byAlly[k]);
 const isSliced = () => bm !== 'all' || activeAllies().length > 0;
 try {
-  const lm = localStorage.getItem('tl-lmode'); if (lm && AVAILABLE_LIST_MODES.has(lm)) listMode = lm;
-  const tb = localStorage.getItem('tl-tab'); if (tb === 'items' || tb === 'gems') tab = tb;
-  const m = localStorage.getItem('tl-mode'); if (['value', 'early', 'late'].includes(m)) mode = m;
-  const c = localStorage.getItem('tl-class'); if (c && CLS[c]) cls = c;
-  const d = localStorage.getItem('tl-disp'); if (d === 'board' || d === 'table') disp = d;
-  const b = parseBuild(localStorage.getItem('tl-build'));
-  if (b) { bm = b.bm; fSlot = b.slot; fGem = b.gem; fPicked = true; }
-  allies = parseAllies(localStorage.getItem('tl-allies'));
-} catch (e) {}
-try {
   const sp = new URLSearchParams(location.search);
   const qlm = sp.get('mode'); if (qlm && AVAILABLE_LIST_MODES.has(qlm)) listMode = qlm;
   const qt = sp.get('tab'); if (qt === 'items' || qt === 'gems') tab = qt;
@@ -1213,7 +1203,6 @@ function render() {
   const c = CLS[cls], base = V[cls], lm = LIST_MODES[listMode];
   if (!fPicked) { const d = defaultGemFor(base); fSlot = d.slot; fGem = d.gem; }
   D = sliceData(base, fSlot, bm, fGem);
-  try { localStorage.setItem('tl-lmode', listMode); localStorage.setItem('tl-tab', tab); localStorage.setItem('tl-class', cls); localStorage.setItem('tl-build', buildKey()); localStorage.setItem('tl-allies', allies.join(',')); localStorage.setItem('tl-disp', disp); } catch (e) {}
   syncUrl();
   for (const b of document.querySelectorAll('[data-lmode]')) b.setAttribute('aria-pressed', b.dataset.lmode === listMode);
   for (const b of document.querySelectorAll('[data-cls]')) b.setAttribute('aria-pressed', b.dataset.cls === cls);
@@ -1331,13 +1320,13 @@ function setTab(t) {
 }
 function setBuildMode(m) { bm = m; render(); }
 function setDisp(d) {
-  disp = d; try { localStorage.setItem('tl-disp', d); } catch (e) {}
+  disp = d;
   syncUrl();
   for (const b of document.querySelectorAll('[data-disp]')) b.setAttribute('aria-pressed', b.dataset.disp === d);
   board();
 }
 function setMode(m) {
-  mode = m; try { localStorage.setItem('tl-mode', m); } catch (e) {}
+  mode = m;
   syncUrl();
   for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
   board(); side();
