@@ -361,20 +361,20 @@ const ZERO_DPS_IDS_4P = new Set([429, 435, 449, 459, 467, 495, 500, 501, 502, 54
 const NOOB_UPTIME_RATIO = 0.25 / 0.75; // 25% noob uptime vs 75% carry uptime
 
 const CLS = {
-  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
   ancient: { name: 'Ancient', col: 'var(--opal)' },
-  defender: { name: 'Defender', col: 'var(--garnet)' },
-  druid: { name: 'Druid', col: 'var(--emerald)' },
-  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
   shadow: { name: 'Shadow', col: '#a855f7' },
+  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
   dancer: { name: 'Dancer', col: '#f472b6' },
-  assassin: { name: 'Assassin', col: '#38bdf8' },
   grenadier: { name: 'Grenadier', col: '#fb923c' },
+  druid: { name: 'Druid', col: 'var(--emerald)' },
+  wizard: { name: 'Wizard', col: '#6366f1' },
+  defender: { name: 'Defender', col: 'var(--garnet)' },
+  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  sniper: { name: 'Sniper', col: '#10b981' },
+  assassin: { name: 'Assassin', col: '#38bdf8' },
   bruiser: { name: 'Bruiser', col: '#facc15' },
   heavyblade: { name: 'Heavyblade', col: '#e27d60' },
-  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
-  wizard: { name: 'Wizard', col: '#6366f1' },
-  sniper: { name: 'Sniper', col: '#10b981' },
 };
 const CLS_KEYS = Object.keys(CLS);
 
@@ -796,6 +796,14 @@ function buildCatalog() {
   CATALOG_MAP = new Map(CATALOG.map(c => [c.id, c]));
 }
 
+const CLASS_RANK_ORDER = { normal: [...CLS_KEYS], carry: [...CLS_KEYS] };
+const clsOrder = (m = mode) => CLASS_RANK_ORDER[m] || CLS_KEYS;
+const clsRankMap = (m = mode) => {
+  const ord = clsOrder(m), mp = {};
+  ord.forEach((k, i) => { mp[k] = i; });
+  return mp;
+};
+
 function indexTeamsData(data) {
   TEAMS_DATA = data || null;
   for (const m of ['normal', 'carry']) {
@@ -803,12 +811,20 @@ function indexTeamsData(data) {
     const md = data && data[m];
     if (!md || !Array.isArray(md.teams)) continue;
     const tiers = md.tiers || [];
+    const sumIn = {}, cntIn = {}, sumOut = {}, cntOut = {};
+    for (const k of CLS_KEYS) { sumIn[k] = 0; cntIn[k] = 0; sumOut[k] = 0; cntOut[k] = 0; }
     md.teams.forEach((row, i) => {
       const [key, score, med, p10, p90, syn, n] = row;
+      const members = key.split(',');
+      const mSet = new Set(members);
+      for (const k of CLS_KEYS) {
+        if (mSet.has(k)) { sumIn[k] += score; cntIn[k]++; }
+        else { sumOut[k] += score; cntOut[k]++; }
+      }
       TEAM_INDEX[m].set(key, {
         rank: i + 1,
         key,
-        members: key.split(','),
+        members,
         score,
         med,
         p10,
@@ -818,21 +834,27 @@ function indexTeamsData(data) {
         tier: tierOf(score, tiers),
       });
     });
+    CLASS_RANK_ORDER[m] = [...CLS_KEYS].sort((a, b) => {
+      const da = (cntIn[a] ? sumIn[a] / cntIn[a] : 0) - (cntOut[a] ? sumOut[a] / cntOut[a] : 0);
+      const db = (cntIn[b] ? sumIn[b] / cntIn[b] : 0) - (cntOut[b] ? sumOut[b] / cntOut[b] : 0);
+      return db - da;
+    });
   }
 }
 
 // Rendering
 function renderTeamBar() {
   const mCls = TEAMS_DATA && TEAMS_DATA[mode] && TEAMS_DATA[mode].classes ? TEAMS_DATA[mode].classes : null;
+  const orderedKeys = clsOrder(mode);
   $('teamGrid').innerHTML = team.map((k, idx) => {
     const ck = CLS[k], isCarryMode = mode === 'carry', isC = roles[idx] === 'c';
     const cardCls = isCarryMode ? (isC ? ' is-carry' : ' is-noob') : '';
     const roleBtn = isCarryMode
       ? '<button type="button" class="role-btn ' + (isC ? 'carry' : 'noob') + '" data-role="' + idx + '" title="Toggle Carry (75% uptime) vs Noob (25% uptime)">' + (isC ? 'Carry · 75%' : 'Noob · 25%') + '</button>'
       : '<span style="font-size:11.5px;color:var(--faint)">82% uptime</span>';
-    const opts = CLS_KEYS.map(ckKey => '<option value="' + ckKey + '"' + (ckKey === k ? ' selected' : '') + '>' + esc(CLS[ckKey].name) + '</option>').join('');
+    const opts = orderedKeys.map(ckKey => '<option value="' + ckKey + '"' + (ckKey === k ? ' selected' : '') + '>' + esc(CLS[ckKey].name) + '</option>').join('');
     const alliesUrl = team.filter((x, j) => j !== idx && x !== k).join(',');
-    const tlUrl = TIER_BASE + '?mode=4p-' + mode + '&class=' + k + (alliesUrl ? '&allies=' + alliesUrl : '');
+    const tlUrl = TIER_BASE + '?mode=4p-normal&class=' + k + (alliesUrl ? '&allies=' + alliesUrl : '');
     const sd = SLOT_DATA[idx];
     const cStat = mCls && mCls[k];
     const metaTxt = cStat
@@ -860,13 +882,19 @@ function renderTeamRating() {
   const topTxt = topPct < 10 ? topPct.toFixed(1) : Math.round(topPct);
   const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
   const synCol = rec.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
+  const rMap = clsRankMap(mode);
 
   const pairList = [];
   for (let i = 0; i < 4; i++) {
     for (let j = i + 1; j < 4; j++) {
       const pk = rec.members[i] + ',' + rec.members[j];
       const pv = mData.pairs && mData.pairs[pk];
-      if (pv) pairList.push({ a: rec.members[i], b: rec.members[j], coef: pv[0] });
+      if (pv) {
+        const [pa, pb] = rMap[rec.members[i]] <= rMap[rec.members[j]]
+          ? [rec.members[i], rec.members[j]]
+          : [rec.members[j], rec.members[i]];
+        pairList.push({ a: pa, b: pb, coef: pv[0] });
+      }
     }
   }
   pairList.sort((x, y) => Math.abs(y.coef) - Math.abs(x.coef));
@@ -1231,7 +1259,8 @@ function renderTeamRanker() {
   }
   const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
   const curKey = [...team].sort().join(',');
-  const clsByParty = [...CLS_KEYS].sort((a, b) => ((mData.classes[b] && mData.classes[b].partyMean) || 0) - ((mData.classes[a] && mData.classes[a].partyMean) || 0));
+  const clsByParty = clsOrder(mode);
+  const rMap = clsRankMap(mode);
 
   let rows = [...idx.values()];
   if (rankerInc.length) rows = rows.filter(r => rankerInc.every(c => r.members.includes(c)));
@@ -1270,7 +1299,7 @@ function renderTeamRanker() {
   const hasFilter = rankerInc.length > 0 || rankerExc.length > 0;
   const tbody = shown.map((r, i) => {
     const isCur = r.key === curKey;
-    const pills = r.members.map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
+    const pills = [...r.members].sort((a, b) => rMap[a] - rMap[b]).map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
     const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
     const rankCell = rankerSort === 'score' && !hasFilter
       ? '<b>#' + r.rank + '</b>'
@@ -1580,7 +1609,8 @@ document.addEventListener('click', e => {
   }
   const rLoad = e.target.closest('#mainView [data-r-load]');
   if (rLoad) {
-    const parts = rLoad.dataset.rLoad.split(',').filter(k => CLS[k]);
+    const rMap = clsRankMap(mode);
+    const parts = rLoad.dataset.rLoad.split(',').filter(k => CLS[k]).sort((a, b) => rMap[a] - rMap[b]);
     if (parts.length === 4) {
       team = parts;
       view = 'board';
@@ -1591,7 +1621,8 @@ document.addEventListener('click', e => {
   }
   const rPrev = e.target.closest('#mainView tr[data-r-preview]');
   if (rPrev) {
-    const parts = rPrev.dataset.rPreview.split(',').filter(k => CLS[k]);
+    const rMap = clsRankMap(mode);
+    const parts = rPrev.dataset.rPreview.split(',').filter(k => CLS[k]).sort((a, b) => rMap[a] - rMap[b]);
     if (parts.length === 4) {
       team = parts;
       refreshTeam();

@@ -186,20 +186,20 @@ const TIER_DEFS = [
   { t: 'D',  minPct: -1e9, label: '< −5%', desc: 'Zero S+ teams — heavy drag on 4P final party DPS' },
 ];
 const CLS = {
-  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
   ancient: { name: 'Ancient', col: 'var(--opal)' },
-  defender: { name: 'Defender', col: 'var(--garnet)' },
-  druid: { name: 'Druid', col: 'var(--emerald)' },
-  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
   shadow: { name: 'Shadow', col: '#a855f7' },
+  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
   dancer: { name: 'Dancer', col: '#f472b6' },
-  assassin: { name: 'Assassin', col: '#38bdf8' },
   grenadier: { name: 'Grenadier', col: '#fb923c' },
+  druid: { name: 'Druid', col: 'var(--emerald)' },
+  wizard: { name: 'Wizard', col: '#6366f1' },
+  defender: { name: 'Defender', col: 'var(--garnet)' },
+  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  sniper: { name: 'Sniper', col: '#10b981' },
+  assassin: { name: 'Assassin', col: '#38bdf8' },
   bruiser: { name: 'Bruiser', col: '#facc15' },
   heavyblade: { name: 'Heavyblade', col: '#e27d60' },
-  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
-  wizard: { name: 'Wizard', col: '#6366f1' },
-  sniper: { name: 'Sniper', col: '#10b981' },
 };
 const CLS_KEYS = Object.keys(CLS);
 const CLS_IDX = { spellsword: 0, ancient: 1, defender: 2, druid: 3, pyromancer: 4, shadow: 5, dancer: 6, assassin: 7, grenadier: 8, bruiser: 9, heavyblade: 10, hammermaid: 11, wizard: 12, sniper: 13 };
@@ -475,9 +475,12 @@ function renderCards(an, otherAn) {
       const [archTxt, archCls] = archetypeOf(r, an.mode);
       const reasons = buildReasons(r, an, otherAn);
       const topTeamsHtml = r.topTeams.map(t => {
-        const mates = t.members.filter(x => x !== r.c).map(x => CLS[x].name.slice(0, 4)).join('·');
+        const mates = t.members.filter(x => x !== r.c)
+          .sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank)
+          .map(x => CLS[x].name.slice(0, 4)).join('·');
         const url = '../party/?mode=' + an.mode + '&team=' + t.key;
-        return '<a class="team-chip" href="' + url + '" title="Open #' + t.rank + ' (' + t.members.map(x => CLS[x].name).join(' + ') + ') in Party Draft"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
+        const sortedMembers = [...t.members].sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank);
+        return '<a class="team-chip" href="' + url + '" title="Open #' + t.rank + ' (' + sortedMembers.map(x => CLS[x].name).join(' + ') + ') in Party Draft"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
       }).join('');
 
       const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.o, 18) + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
@@ -498,7 +501,7 @@ function renderCards(an, otherAn) {
             '<span class="arch-pill ' + archCls + '">' + esc(archTxt) + '</span>' +
           '</div>' +
           '<div class="ccard-links">' +
-            '<a class="btn-link" href="../tier-list/?mode=4p-' + an.mode + '&class=' + r.c + '">Item Tier List →</a>' +
+            '<a class="btn-link" href="../tier-list/?mode=4p-normal&class=' + r.c + '">Item Tier List →</a>' +
             '<a class="btn-link" href="../party/?mode=' + an.mode + '&team=' + r.best.key + '">Best Team (#' + r.best.rank + ') →</a>' +
           '</div>' +
         '</div>' +

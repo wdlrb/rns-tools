@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rabbit and Steel Tier Lists</title>
-<meta name="claude:search" content="Rabbit and Steel item and gem tier lists for all 14 classes (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid, Wizard and Sniper), one class at a time, measured on 1-player Hard runs. Switch between the S+ to F chest item tier board and the S+ to F gem upgrade tier board; tap any item or gem to see its expected DPS gain, per-shop breakdown, swapping value, and in-game description; filter by slot, gem synergy, shop timing, and early vs late chests.">
+<meta name="claude:search" content="Rabbit and Steel item and gem tier lists for all 14 classes (Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser and Heavyblade), one class at a time, measured on 1-player Hard and 4-player Normal runs. Switch between the S+ to F chest item tier board and the S+ to F gem upgrade tier board; tap any item or gem to see its expected DPS gain, per-shop breakdown, swapping value, and in-game description; filter by slot, gem synergy, shop timing, and early vs late chests.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -93,20 +93,6 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .mv{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;border-radius:999px;padding:4px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
 .mv[aria-pressed=true]{border-color:var(--lilac);background:#33264d}
 .mv b{font-variant-numeric:tabular-nums}
-.surv-panel{display:none;gap:8px;background:linear-gradient(180deg,#1a2629 0%,var(--bg2) 100%);border:1px solid #2e5c4a;border-radius:14px;padding:12px 14px}
-.surv-panel.on{display:grid}
-.surv-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
-.surv-title{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:16px;color:var(--pos);display:inline-flex;align-items:center;gap:6px}
-.surv-sub{font-size:12.5px;color:var(--mute)}
-.surv-list{display:flex;flex-wrap:wrap;gap:6px}
-.surv-chip{appearance:none;border:1px solid #2e5c4a;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;border-radius:10px;padding:3px 8px 3px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:border-color .12s ease,background .12s ease}
-.surv-chip:hover{border-color:var(--pos)}
-.surv-chip[aria-pressed=true]{border-color:var(--pos);background:#1f3830;box-shadow:inset 0 0 0 1px var(--pos)}
-.surv-chip.dim{opacity:.22}
-.surv-chip .stag{font-size:11px;font-weight:700;color:#11261c;background:var(--pos);border-radius:999px;padding:1px 6px}
-.surv-chip .sval{font-variant-numeric:tabular-nums;font-weight:700}
-.surv-badge{margin-top:6px;padding:6px 10px;border-radius:8px;background:#192e27;border:1px solid #2e5c4a;color:var(--pos);font-size:13px;line-height:1.35}
-.surv-badge b{color:#c9f7dc}
 .board{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
 .row{display:grid;grid-template-columns:72px minmax(0,1fr);border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
@@ -114,7 +100,6 @@ input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(-
 .tl small{font-family:"Karla",system-ui,sans-serif;font-size:12px;font-weight:700;margin-top:4px;opacity:.75;white-space:nowrap}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;padding:10px;align-content:flex-start;min-height:62px}
 .tile{appearance:none;border:0;padding:0;background:none;cursor:pointer;width:44px;height:44px;border-radius:9px;position:relative}
-.tile .sdot{position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:var(--pos);border:1.5px solid var(--bg);pointer-events:none}
 .ico{display:block;width:40px;height:40px;margin:2px;border-radius:8px;background-color:#120c1a;image-rendering:pixelated}
 .tile[aria-pressed=true]{background:var(--lilac)}
 .tile.dim,.gtile.dim{opacity:.18}
@@ -244,15 +229,15 @@ footer{color:var(--faint);font-size:13px}
 <body>
 <header class="band"><div class="wrap">
 <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;margin-bottom:6px"><a href="../" style="color:var(--mute);text-decoration:none">&larr; Rabbit and Steel Tools</a><a href="../party/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Party Draft &amp; Team Ranker &rarr;</a><a href="../class-tier-list/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Class Tier List &rarr;</a></div>
-<h1 id="title" class="title-row"><span class="cico" id="titleIco" style="width:44px;height:44px;--ci:0" aria-hidden="true"></span><span id="titleText">Spellsword</span></h1>
+<h1 id="title" class="title-row"><span class="cico" id="titleIco" style="width:44px;height:44px;--ci:1" aria-hidden="true"></span><span id="titleText">Ancient</span></h1>
 <p class="sub" id="lede">Solo · 25,000 decisions</p>
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
 <div class="ctl">
   <div class="seg" id="listModeSeg" role="group" aria-label="Game mode">
-    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-normal" aria-pressed="false">4P Normal</button><button data-lmode="4p-carry" aria-pressed="false">4P Carry</button>
+    <button data-lmode="solo" aria-pressed="true">Solo</button><button data-lmode="4p-normal" aria-pressed="false">4P Normal</button>
   </div>
   <div class="seg" id="clsSeg" role="group" aria-label="Which class">
-    <button data-cls="spellsword" aria-pressed="true"><span class="cico" style="--ci:0" aria-hidden="true"></span>Spellsword</button><button data-cls="ancient" aria-pressed="false"><span class="cico" style="--ci:1" aria-hidden="true"></span>Ancient</button><button data-cls="defender" aria-pressed="false"><span class="cico" style="--ci:2" aria-hidden="true"></span>Defender</button><button data-cls="druid" aria-pressed="false"><span class="cico" style="--ci:3" aria-hidden="true"></span>Druid</button><button data-cls="pyromancer" aria-pressed="false"><span class="cico" style="--ci:4" aria-hidden="true"></span>Pyromancer</button><button data-cls="shadow" aria-pressed="false"><span class="cico" style="--ci:5" aria-hidden="true"></span>Shadow</button><button data-cls="dancer" aria-pressed="false"><span class="cico" style="--ci:6" aria-hidden="true"></span>Dancer</button><button data-cls="assassin" aria-pressed="false"><span class="cico" style="--ci:7" aria-hidden="true"></span>Assassin</button><button data-cls="grenadier" aria-pressed="false"><span class="cico" style="--ci:8" aria-hidden="true"></span>Grenadier</button><button data-cls="bruiser" aria-pressed="false"><span class="cico" style="--ci:9" aria-hidden="true"></span>Bruiser</button><button data-cls="heavyblade" aria-pressed="false"><span class="cico" style="--ci:10" aria-hidden="true"></span>Heavyblade</button><button data-cls="hammermaid" aria-pressed="false"><span class="cico" style="--ci:11" aria-hidden="true"></span>Hammermaid</button><button data-cls="wizard" aria-pressed="false"><span class="cico" style="--ci:12" aria-hidden="true"></span>Wizard</button><button data-cls="sniper" aria-pressed="false"><span class="cico" style="--ci:13" aria-hidden="true"></span>Sniper</button>
+    <button data-cls="ancient" aria-pressed="true"><span class="cico" style="--ci:1" aria-hidden="true"></span>Ancient</button><button data-cls="spellsword" aria-pressed="false"><span class="cico" style="--ci:0" aria-hidden="true"></span>Spellsword</button><button data-cls="shadow" aria-pressed="false"><span class="cico" style="--ci:5" aria-hidden="true"></span>Shadow</button><button data-cls="hammermaid" aria-pressed="false"><span class="cico" style="--ci:11" aria-hidden="true"></span>Hammermaid</button><button data-cls="dancer" aria-pressed="false"><span class="cico" style="--ci:6" aria-hidden="true"></span>Dancer</button><button data-cls="grenadier" aria-pressed="false"><span class="cico" style="--ci:8" aria-hidden="true"></span>Grenadier</button><button data-cls="druid" aria-pressed="false"><span class="cico" style="--ci:3" aria-hidden="true"></span>Druid</button><button data-cls="wizard" aria-pressed="false"><span class="cico" style="--ci:12" aria-hidden="true"></span>Wizard</button><button data-cls="defender" aria-pressed="false"><span class="cico" style="--ci:2" aria-hidden="true"></span>Defender</button><button data-cls="pyromancer" aria-pressed="false"><span class="cico" style="--ci:4" aria-hidden="true"></span>Pyromancer</button><button data-cls="sniper" aria-pressed="false"><span class="cico" style="--ci:13" aria-hidden="true"></span>Sniper</button><button data-cls="assassin" aria-pressed="false"><span class="cico" style="--ci:7" aria-hidden="true"></span>Assassin</button><button data-cls="bruiser" aria-pressed="false"><span class="cico" style="--ci:9" aria-hidden="true"></span>Bruiser</button><button data-cls="heavyblade" aria-pressed="false"><span class="cico" style="--ci:10" aria-hidden="true"></span>Heavyblade</button>
   </div>
   <div class="seg" id="tabSeg" role="group" aria-label="Tier list type">
     <button data-tab="items" aria-pressed="true">Items</button><button data-tab="gems" aria-pressed="false">Gems</button>
@@ -298,7 +283,6 @@ footer{color:var(--faint);font-size:13px}
 
 <section class="band" style="padding-top:12px"><div class="wrap main">
   <div class="col">
-    <div class="surv-panel" id="survPanel" aria-label="Carry survival items"></div>
     <div class="movers" id="movers" aria-label="Biggest movers versus all builds"></div>
     <div class="board" id="board" aria-label="Tier board"><p class="empty" style="padding:16px">Loading…</p></div>
     <div class="pot-note" id="potNote"></div>
@@ -321,7 +305,7 @@ footer{color:var(--faint);font-size:13px}
   <h2>Method</h2>
   <div class="notes">
     <p id="howMain"><b>Score.</b> DPS gain vs 0-DPS item (<span id="offers">150–400</span> offers/item), colour-adjusted.</p>
-    <p id="howCov"><b>Model.</b> Crit-EV DPS, luck 0. Carry survival tags are callouts only (for carries to survive).</p>
+    <p id="howCov"><b>Model.</b> Crit-EV DPS, luck 0.</p>
     <p id="howRead"><b>Stats.</b> <b>Best</b> = #1 pick % · <b>±</b> = SE · <b>10th–90th</b> = build spread.</p>
   </div>
   <footer><p style="margin-top:14px"><span id="src">Solo v3 · 25,000 decisions</span> · Icons/text: rns.miraheze.org</p></footer>
@@ -349,42 +333,54 @@ const sg = (x, d = 0) => { if (x === null || x === undefined) return '–'; cons
 const $ = id => document.getElementById(id);
 
 const CLS = {
-  spellsword: {
-    name: 'Spellsword', file: 'tiers.json', col: 'var(--sapphire)',
-    audit: { mean: 2340.6, median: 2158.2, p10: 1637.3, p90: 3124.8, rand: 1100.4 },
-    src: 'Data: seeds/tier-list.js over 25,000 Spellsword v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,340.6 / +369.3 vs greedy, +36.2 vs v2; 4p 2,705.8 / +530.0 on 2,000 reserved layouts, engine 69cd110).' },
   ancient: {
     name: 'Ancient', file: 'tiers-ancient.json', col: 'var(--opal)',
     audit: { mean: 2631.6, median: 2440.9, p10: 1638.4, p90: 3803.6, rand: 1023.7 },
     src: 'Data: seeds/tier-list.js over 25,000 Ancient v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,631.6 / +459.5 vs greedy, +33.6 vs v2; 4p 3,134.3 / +630.9 on 2,000 reserved layouts, engine 76574c5).' },
-  defender: {
-    name: 'Defender', file: 'tiers-defender.json', col: 'var(--garnet)',
-    audit: { mean: 2521.9, median: 2289.5, p10: 1669.2, p90: 3598.3, rand: 1043.1 },
-    src: 'Data: seeds/tier-list.js over 25,000 Defender v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,521.9 / +387.7 vs greedy, +75.7 vs v2; 4p 2,927.3 / +535.2 on 2,000 reserved layouts, engine 0cc4039).' },
-  druid: {
-    name: 'Druid', file: 'tiers-druid.json', col: 'var(--emerald)',
-    audit: { mean: 2366.2, median: 2141.6, p10: 1567.0, p90: 3489.4, rand: 1010.2 },
-    src: 'Data: seeds/tier-list.js over 25,000 Druid v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Defensive 16 s CD; 1p audit 2,366.2 / +294.3 vs greedy, +52.8 vs v2; 4p 2,796.7 / +428.0 on 2,000 reserved layouts, engine 76574c5).' },
-  pyromancer: {
-    name: 'Pyromancer', file: 'tiers-pyromancer.json', col: 'var(--ruby)',
-    audit: { mean: 2353.8, median: 2228.7, p10: 1658.7, p90: 3181.3, rand: 993.9 },
-    src: 'Data: seeds/tier-list.js over 25,000 Pyromancer v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,353.8 / +347.9 vs greedy, +43.0 vs v2; 4p 2,704.0 / +446.3 on 2,000 reserved layouts, engine 76574c5).' },
+  spellsword: {
+    name: 'Spellsword', file: 'tiers.json', col: 'var(--sapphire)',
+    audit: { mean: 2340.6, median: 2158.2, p10: 1637.3, p90: 3124.8, rand: 1100.4 },
+    src: 'Data: seeds/tier-list.js over 25,000 Spellsword v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,340.6 / +369.3 vs greedy, +36.2 vs v2; 4p 2,705.8 / +530.0 on 2,000 reserved layouts, engine 69cd110).' },
   shadow: {
     name: 'Shadow', file: 'tiers-shadow.json', col: 'var(--opal)',
     audit: { mean: 2185.7, median: 2093.1, p10: 1639.6, p90: 2788.8, rand: 1066.7 },
     src: 'Data: seeds/tier-list.js over 25,000 Shadow v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,185.7 / +256.2 vs greedy, +38.4 vs v2; 4p 2,469.1 / +331.4 on 2,000 reserved layouts, engine 76574c5).' },
+  hammermaid: {
+    name: 'Hammermaid', file: 'tiers-hammermaid.json', col: 'var(--sapphire)',
+    audit: { mean: 2320.1, median: 2192.4, p10: 1604.4, p90: 3103.5, rand: 935.2 },
+    src: 'Data: seeds/tier-list.js over 25,000 Hammermaid v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,320.1 / +289.3 vs greedy; 4p 2,677.3 / +380.8 on 2,000 reserved layouts, engine 69cd110).' },
   dancer: {
     name: 'Dancer', file: 'tiers-dancer.json', col: 'var(--garnet)',
     audit: { mean: 2097.8, median: 1975.7, p10: 1454.9, p90: 2836.2, rand: 895.8 },
     src: 'Data: seeds/tier-list.js over 25,000 Dancer v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,097.8 / +266.3 vs greedy, +28.6 vs v2; 4p 2,391.8 / +345.8 on 2,000 reserved layouts, engine 0cc4039).' },
-  assassin: {
-    name: 'Assassin', file: 'tiers-assassin.json', col: 'var(--ruby)',
-    audit: { mean: 2312.5, median: 2104.6, p10: 1616.8, p90: 3214.1, rand: 1005.0 },
-    src: 'Data: seeds/tier-list.js over 25,000 Assassin v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,312.5 / +376.8 vs greedy, +28.7 vs v2; 4p 2,693.6 / +519.7 on 2,000 reserved layouts, engine 69cd110).' },
   grenadier: {
     name: 'Grenadier', file: 'tiers-grenadier.json', col: 'var(--garnet)',
     audit: { mean: 2598.7, median: 2425.8, p10: 1812.9, p90: 3528.5, rand: 1156.3 },
     src: 'Data: seeds/tier-list.js over 25,000 Grenadier v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,598.7 / +362.9 vs greedy, +36.4 vs v2; 4p 3,018.5 / +509.9 on 2,000 reserved layouts, engine 0cc4039).' },
+  druid: {
+    name: 'Druid', file: 'tiers-druid.json', col: 'var(--emerald)',
+    audit: { mean: 2366.2, median: 2141.6, p10: 1567.0, p90: 3489.4, rand: 1010.2 },
+    src: 'Data: seeds/tier-list.js over 25,000 Druid v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Defensive 16 s CD; 1p audit 2,366.2 / +294.3 vs greedy, +52.8 vs v2; 4p 2,796.7 / +428.0 on 2,000 reserved layouts, engine 76574c5).' },
+  wizard: {
+    name: 'Wizard', file: 'tiers-wizard.json', col: 'var(--opal)',
+    audit: { mean: 2908.8, median: 2597.9, p10: 1735.0, p90: 4346.1, rand: 1055.1 },
+    src: 'Data: seeds/tier-list.js over 25,000 Wizard v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,908.8 / +521.2 vs greedy; 4p 3,397.1 / +675.2 on 2,000 reserved layouts, engine 76574c5).' },
+  defender: {
+    name: 'Defender', file: 'tiers-defender.json', col: 'var(--garnet)',
+    audit: { mean: 2521.9, median: 2289.5, p10: 1669.2, p90: 3598.3, rand: 1043.1 },
+    src: 'Data: seeds/tier-list.js over 25,000 Defender v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,521.9 / +387.7 vs greedy, +75.7 vs v2; 4p 2,927.3 / +535.2 on 2,000 reserved layouts, engine 0cc4039).' },
+  pyromancer: {
+    name: 'Pyromancer', file: 'tiers-pyromancer.json', col: 'var(--ruby)',
+    audit: { mean: 2353.8, median: 2228.7, p10: 1658.7, p90: 3181.3, rand: 993.9 },
+    src: 'Data: seeds/tier-list.js over 25,000 Pyromancer v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,353.8 / +347.9 vs greedy, +43.0 vs v2; 4p 2,704.0 / +446.3 on 2,000 reserved layouts, engine 76574c5).' },
+  sniper: {
+    name: 'Sniper', file: 'tiers-sniper.json', col: 'var(--emerald)',
+    audit: { mean: 2325.6, median: 2218.6, p10: 1679.7, p90: 3093.8, rand: 1051.7 },
+    src: 'Data: seeds/tier-list.js over 25,000 Sniper v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,325.6 / +257.2 vs greedy; 4p 2,645.7 / +330.0 on 2,000 reserved layouts, engine 0cc4039).' },
+  assassin: {
+    name: 'Assassin', file: 'tiers-assassin.json', col: 'var(--ruby)',
+    audit: { mean: 2312.5, median: 2104.6, p10: 1616.8, p90: 3214.1, rand: 1005.0 },
+    src: 'Data: seeds/tier-list.js over 25,000 Assassin v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,312.5 / +376.8 vs greedy, +28.7 vs v2; 4p 2,693.6 / +519.7 on 2,000 reserved layouts, engine 69cd110).' },
   bruiser: {
     name: 'Bruiser', file: 'tiers-bruiser.json', col: 'var(--ruby)',
     audit: { mean: 2115.5, median: 2005.3, p10: 1549.4, p90: 2770.5, rand: 956.7 },
@@ -393,18 +389,6 @@ const CLS = {
     name: 'Heavyblade', file: 'tiers-heavyblade.json', col: 'var(--garnet)',
     audit: { mean: 2062.9, median: 1946.8, p10: 1502.2, p90: 2764.8, rand: 962.0 },
     src: 'Data: seeds/tier-list.js over 25,000 Heavyblade v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (post-2675bad Ruby Special 6 s CD; 1p audit 2,062.9 / +237.0 vs greedy; 4p 2,373.4 / +320.0 on 2,000 reserved layouts, engine 0cc4039).' },
-  hammermaid: {
-    name: 'Hammermaid', file: 'tiers-hammermaid.json', col: 'var(--sapphire)',
-    audit: { mean: 2320.1, median: 2192.4, p10: 1604.4, p90: 3103.5, rand: 935.2 },
-    src: 'Data: seeds/tier-list.js over 25,000 Hammermaid v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,320.1 / +289.3 vs greedy; 4p 2,677.3 / +380.8 on 2,000 reserved layouts, engine 69cd110).' },
-  wizard: {
-    name: 'Wizard', file: 'tiers-wizard.json', col: 'var(--opal)',
-    audit: { mean: 2908.8, median: 2597.9, p10: 1735.0, p90: 4346.1, rand: 1055.1 },
-    src: 'Data: seeds/tier-list.js over 25,000 Wizard v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,908.8 / +521.2 vs greedy; 4p 3,397.1 / +675.2 on 2,000 reserved layouts, engine 76574c5).' },
-  sniper: {
-    name: 'Sniper', file: 'tiers-sniper.json', col: 'var(--emerald)',
-    audit: { mean: 2325.6, median: 2218.6, p10: 1679.7, p90: 3093.8, rand: 1051.7 },
-    src: 'Data: seeds/tier-list.js over 25,000 Sniper v3 1-player Crit-EV decisions scored by the promoted v3-policy-r2 + v3-critic ensemble (1p audit 2,325.6 / +257.2 vs greedy; 4p 2,645.7 / +330.0 on 2,000 reserved layouts, engine 0cc4039).' },
 };
 
 const LIST_MODES = {
@@ -417,15 +401,6 @@ const LIST_MODES = {
     ledeGems: (name, dec) => 'Solo · ' + dec + ' decisions',
     srcFor: k => 'Solo v3 · 25,000 ' + CLS[k].name + ' decisions',
   },
-  '4p-carry': {
-    label: '4P Carry',
-    short: '4P Carry',
-    fileFor: k => 'tiers-4p-carry-' + k + '.json',
-    itemMetric: '4P Carry DPS-eq',
-    ledeItems: (name, dec) => '4P Carry · ' + dec + ' decisions · 75/75/25/25 · breakables off',
-    ledeGems: (name, dec) => '4P Carry · ' + dec + ' decisions · 75/75/25/25',
-    srcFor: k => '4P Carry v4 · ' + (V[k] ? V[k].decisions.toLocaleString('en') : '15,000') + ' ' + CLS[k].name + ' decisions',
-  },
   '4p-normal': {
     label: '4P Normal',
     short: '4P Normal',
@@ -436,7 +411,7 @@ const LIST_MODES = {
     srcFor: k => '4P Normal v4 · ' + (V[k] ? V[k].decisions.toLocaleString('en') : '15,000') + ' ' + CLS[k].name + ' decisions',
   },
 };
-const AVAILABLE_LIST_MODES = new Set(['solo', '4p-normal', '4p-carry']);
+const AVAILABLE_LIST_MODES = new Set(['solo', '4p-normal']);
 
 const parseBuild = s => {
   const m = /^(primary|secondary|special|defensive)-(is|not)-(opal|sapphire|ruby|garnet|emerald)$/.exec(s || '');
@@ -444,10 +419,10 @@ const parseBuild = s => {
 };
 const buildKey = () => bm === 'all' ? 'all' : URL_SLOT[fSlot] + '-' + bm + '-' + fGem;
 
-const V_CACHE = { solo: {}, '4p-carry': {}, '4p-normal': {} };
-const LOADING_CACHE = { solo: {}, '4p-carry': {}, '4p-normal': {} };
+const V_CACHE = { solo: {}, '4p-normal': {} };
+const LOADING_CACHE = { solo: {}, '4p-normal': {} };
 let listMode = 'solo';
-let D = null, V = V_CACHE[listMode], loading = LOADING_CACHE[listMode], cls = 'spellsword', tab = 'items', bm = 'all', fSlot = 'Sp', fGem = 'ruby', fPicked = false;
+let D = null, V = V_CACHE[listMode], loading = LOADING_CACHE[listMode], cls = 'ancient', tab = 'items', bm = 'all', fSlot = 'Sp', fGem = 'ruby', fPicked = false;
 let allies = [];
 let disp = 'board', sortCol = 'val', sortDir = -1, gSortCol = 'val', gSortDir = -1, mOpen = false, mSrc = 'board';
 let IT = {}, GT = {}, ORDER = [], mode = 'value', gSlot = 'all', gMode = 'adds', sel = null, gSel = null, shown = new Set(Object.keys(CHEST));
@@ -465,7 +440,9 @@ const activeAllies = () => (listMode === 'solo' || !V[cls]?.byAlly) ? [] : allie
 const isSliced = () => bm !== 'all' || activeAllies().length > 0;
 try {
   const sp = new URLSearchParams(location.search);
-  const qlm = sp.get('mode'); if (qlm && AVAILABLE_LIST_MODES.has(qlm)) listMode = qlm;
+  const qlm = sp.get('mode');
+  if (qlm === '4p-carry') listMode = '4p-normal';
+  else if (qlm && AVAILABLE_LIST_MODES.has(qlm)) listMode = qlm;
   const qt = sp.get('tab'); if (qt === 'items' || qt === 'gems') tab = qt;
   const qc = sp.get('class') || location.hash.slice(1); if (qc && CLS[qc]) cls = qc;
   const qb = parseBuild(sp.get('build'));
@@ -483,7 +460,7 @@ const syncUrl = () => {
     const u = new URL(location.href);
     if (listMode === 'solo') u.searchParams.delete('mode'); else u.searchParams.set('mode', listMode);
     if (tab === 'items') u.searchParams.delete('tab'); else u.searchParams.set('tab', tab);
-    if (cls === 'spellsword') u.searchParams.delete('class'); else u.searchParams.set('class', cls);
+    if (cls === 'ancient') u.searchParams.delete('class'); else u.searchParams.set('class', cls);
     if (bm === 'all') u.searchParams.delete('build'); else u.searchParams.set('build', buildKey());
     const aa = activeAllies();
     if (!aa.length) u.searchParams.delete('allies'); else u.searchParams.set('allies', aa.join(','));
@@ -824,19 +801,12 @@ function cardHtml(it) {
     return '<button type="button" class="xc" data-xcls="' + k + '"' + (k === cls ? ' aria-current="true"' : '') + '>' + clsIco(k, 18) + '<span>' + esc(CLS[k].name) + '</span><span class="tbadge" style="background:' + TCOL[ct] + '">' + ct + '</span><span style="color:' + (ci.value >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(ci.value) + '</span></button>';
   }).filter(Boolean);
   const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
-  const survBadge = it.survival
-    ? (it.id === 495
-      ? '<div class="surv-badge"><b>Party Heal (Noob / any)</b> · ' + esc(it.survival.detail) + '</div>'
-      : '<div class="surv-badge"><b>Carry · ' + esc(it.survival.tag) + '</b> · ' + esc(it.survival.detail) + '</div>')
-    : '';
-  const brkNote = it.disabledBreakable
-    ? '<div class="delta" style="color:var(--neg)">Disabled in Carry (spent)</div>' : '';
   const splitDps = it.selfDps != null && it.partyDps != null
     ? '<div class="delta">Self: <b>' + sg(it.selfDps) + '</b> · Party: <b>' + sg(it.partyDps) + '</b></div>' : '';
   return '<button type="button" class="x" data-close aria-label="Close">×</button><div class="ihead">' + ico(it.id, 52) + '<div><div class="iname">' + esc(it.name) + '</div><div class="iset">' + (ch ? ch[0] : '') + (t[2] ? ' · ' + esc(t[2]) : '') + '</div></div></div>' +
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" style="color:' + (!hasV ? 'var(--faint)' : v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>' + (tier ? '<span class="pix" style="font-size:20px;padding:2px 10px;border-radius:8px;color:#1a1224;background:' + TCOL[tier] + '">' + tier + '</span>' : '') + '</div>' +
     '<div style="color:var(--faint);font-size:13px">' + esc(LIST_MODES[listMode].itemMetric) + subTxt + '</div>' +
-    survBadge + brkNote + splitDps +
+    splitDps +
     (diff !== null ? '<div class="delta">' + allLab + ': ' + sg(allIt.value) + ' (<b style="color:' + (diff >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(diff) + '</b>)</div>' : '') +
     spread +
     '<div class="stats"><div' + (mode === 'early' ? ' class="act"' : '') + '><b>' + sg(it.early) + '</b><span>' + earlyLab() + '</span></div><div' + (mode === 'late' ? ' class="act"' : '') + '><b>' + sg(it.late) + '</b><span>Chests 4–6</span></div><div><b>' + it.best.toFixed(0) + '%</b><span>Best pick</span></div><div><b>' + it.n + '</b><span>Offered</span></div></div>' +
@@ -1033,41 +1003,14 @@ function boardGems() {
   }).join('');
 }
 
-function renderSurvivalPanel(active, terms) {
-  const el = $('survPanel');
-  if (tab === 'gems' || listMode !== '4p-carry' || !active || !active.length) {
-    el.classList.remove('on');
-    el.innerHTML = '';
-    return;
-  }
-  const surv = active.filter(it => it.survival && it.id !== 495).sort((a, b) => val(b) - val(a));
-  if (!surv.length) {
-    el.classList.remove('on');
-    el.innerHTML = '';
-    return;
-  }
-  const selSurv = mOpen && mSrc === 'surv' ? surv.find(x => x.id === sel) : null;
-  const chipsHtml = surv.map(it => {
-    const v = val(it), dim = !matches(it, terms), shortTag = it.survival.tag.replace(/^SURV\s+/i, '');
-    return '<button type="button" class="surv-chip' + (dim ? ' dim' : '') + '" data-id="' + it.id + '" aria-pressed="' + (it.id === sel) + '" title="' + esc(it.name + ' — ' + it.survival.tag + ': ' + it.survival.detail + ' (' + sg(v) + ')') + '">' +
-      ico(it.id, 22) + '<span>' + esc(it.name) + '</span><span class="stag">' + esc(shortTag) + '</span><span class="sval" style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span></button>';
-  }).join('');
-  el.classList.add('on');
-  el.innerHTML =
-    '<div class="surv-head"><span class="surv-title">Carry Survival (' + surv.length + ')</span><span class="surv-sub">For carries to survive · callouts only</span></div>' +
-    '<div class="surv-list">' + chipsHtml + '</div>' +
-    (selSurv ? '<div class="mcard">' + cardHtml(selSurv) + '</div>' : '');
-}
-
 function board() {
   if (!D) return;
   updateFilterBadge();
   renderMovers();
-  if (tab === 'gems') { renderSurvivalPanel(null, []); boardGems(); return; }
+  if (tab === 'gems') { boardGems(); return; }
   renderPotNote();
   const terms = parseTerms($('q').value), filtering = terms.length > 0 || shown.size < Object.keys(CHEST).length;
   const active = D.items.filter(it => val(it) !== null && val(it) !== undefined);
-  renderSurvivalPanel(active, terms);
   const shownItems = active.filter(it => matches(it, terms));
   $('fmeta').classList.toggle('on', filtering);
   if (filtering) $('fcount').textContent = shownItems.length + ' of ' + active.length;
@@ -1117,8 +1060,7 @@ function board() {
         '<td>' + sg(it.early) + '</td><td>' + sg(it.late) + '</td>' +
         '<td style="color:' + (el === null ? 'var(--faint)' : el >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(el) + '</td>' +
         '<td style="color:var(--mute)">' + it.n + '</td>');
-      const sTag = it.survival && it.id !== 495 ? '<span class="tbadge" style="background:var(--pos);color:#11261c;margin-left:4px">' + esc(it.survival.tag.replace(/^SURV\s+/i, '')) + '</span>' : '';
-      return '<tr data-id="' + it.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + ico(it.id, 24) + '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span><span class="tn">' + esc(it.name) + '</span>' + sTag + '</div></td>' +
+      return '<tr data-id="' + it.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + ico(it.id, 24) + '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span><span class="tn">' + esc(it.name) + '</span></div></td>' +
         '<td style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + ';font-weight:700">' + sg(v) + '</td>' +
         c3 + rest + '</tr>' +
         (selIt && selIt.id === it.id ? '<tr class="mrow"><td colspan="' + cols.length + '"><div class="mcard">' + cardHtml(it) + '</div></td></tr>' : '');
@@ -1137,9 +1079,7 @@ function board() {
     return '<div class="row"><div class="tl" style="background:' + TCOL[t] + '" title="' + t + ' tier: ' + rows.length + ' items (' + range + ' DPS)">' + t + '<small>' + range + '</small></div><div class="tiles">' +
       (rows.length ? rows.map(it => {
         const v = val(it), dim = !matches(it, terms);
-        const sTip = it.survival && it.id !== 495 ? ' · Carry ' + it.survival.tag : '';
-        const sDot = it.survival && it.id !== 495 ? '<span class="sdot" aria-hidden="true"></span>' : '';
-        return '<button class="tile' + (dim ? ' dim' : '') + '" data-id="' + it.id + '" aria-pressed="' + (it.id === sel) + '" title="' + esc(it.name) + ' ' + sg(v) + esc(sTip) + '" aria-label="' + esc(it.name) + ', ' + sg(v) + ' DPS' + esc(sTip) + '">' + ico(it.id, 40) + sDot + '</button>';
+        return '<button class="tile' + (dim ? ' dim' : '') + '" data-id="' + it.id + '" aria-pressed="' + (it.id === sel) + '" title="' + esc(it.name) + ' ' + sg(v) + '" aria-label="' + esc(it.name) + ', ' + sg(v) + ' DPS">' + ico(it.id, 40) + '</button>';
       }).join('') : '<span class="empty">None</span>') + '</div>' +
       (selIt && selTier === t ? '<div class="mcard">' + cardHtml(selIt) + '</div>' : '') + '</div>';
   }).join('');
@@ -1179,7 +1119,7 @@ function chips() {
 function updateMethodText() {
   const n = D ? D.items.map(i => i.n) : [];
   const offTxt = n.length ? Math.min(...n) + '–' + Math.max(...n) : '0';
-  const modeTag = listMode === '4p-carry' ? '4P Carry (Lunar, Farrah enrage, breakables off)' : listMode === '4p-normal' ? '4P Normal (Lunar, Kingdom enrage)' : 'Solo Hard (120s)';
+  const modeTag = listMode === '4p-normal' ? '4P Normal (Lunar, Kingdom enrage)' : 'Solo Hard (120s)';
   if (tab === 'gems') {
     $('howMain').innerHTML = '<b>Gems.</b> Paired bundle DPS gain into an empty slot (' + modeTag + '). Swaps under <b>Swapping</b>.';
     $('howRead').innerHTML = '<b>Tiers.</b> S+ ≥ +200 · S +120 · A +60 · B +20 · C 0 · D −40 · F &lt; −40.';
@@ -1288,7 +1228,7 @@ function renderRunDps() {
       '<div class="rd-all" role="group" aria-label="Solo DPS by class">' + pills + '</div>';
     return;
   }
-  const mKey = listMode === '4p-carry' ? 'carry' : 'normal';
+  const mKey = 'normal';
   const mData = TEAMS_4P && TEAMS_4P[mKey];
   if (!mData || !mData.classes || !mData.classes[cls]) {
     $('runDps').classList.add('hide');
@@ -1297,7 +1237,7 @@ function renderRunDps() {
   $('runDps').classList.remove('hide');
   const order4p = Object.keys(CLS).filter(k => mData.classes[k]).sort((a, b) => mData.classes[b].partyMean - mData.classes[a].partyMean);
   const st = mData.classes[cls], rank = order4p.indexOf(cls) + 1;
-  const label = listMode === '4p-carry' ? '4P Carry' : '4P Normal';
+  const label = '4P Normal';
   const pills = order4p.map(k => {
     const ck = CLS[k];
     return '<button type="button" class="rd-pill" data-jump="' + k + '" aria-current="' + (k === cls) + '">' +
@@ -1436,13 +1376,6 @@ $('movers').addEventListener('click', e => {
   } else {
     if (id === sel && mOpen && mSrc === 'movers') { mOpen = false; } else { sel = id; mOpen = true; mSrc = 'movers'; }
   }
-  board(); side();
-});
-$('survPanel').addEventListener('click', e => {
-  if (handleCardClick(e)) return;
-  const b = e.target.closest('.surv-chip'); if (!b) return;
-  const id = +b.dataset.id;
-  if (id === sel && mOpen && mSrc === 'surv') { mOpen = false; } else { sel = id; mOpen = true; mSrc = 'surv'; }
   board(); side();
 });
 $('side').addEventListener('click', e => { handleCardClick(e); });

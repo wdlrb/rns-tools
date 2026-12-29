@@ -4,7 +4,7 @@ Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
-- [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Spellsword, Ancient, Defender, Druid, Pyromancer, Shadow, Dancer, Assassin, Grenadier, Bruiser, Heavyblade, Hammermaid, Wizard, Sniper)
+- [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, Heavyblade)
 - [4P Party Draft & Team Ranker](https://wdlrb.github.io/rns-tools/party/) (4P Normal & 4P Carry side-by-side tier lists, 1,001-team final-DPS ranker, optimal chest loot split, and Carry noob targets)
 - [4P Class Tier List](https://wdlrb.github.io/rns-tools/class-tier-list/) (all 14 classes ranked S+ to D with concrete team-sheet numbers, personal DPS vs team-lift, and synergy breakdowns)
 - [Reloaded II Mods](https://wdlrb.github.io/rns-tools/mods/) ([GitHub Releases](https://github.com/wdlrb/rns-tools/releases)):
@@ -15,16 +15,16 @@ Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item
   - Reloaded II NuGet V3 source: `https://api.nuget.org/v3/index.json` ([setup guide](https://wdlrb.github.io/rns-tools/mods/#reloaded-source))
 - Gem DPS Calculators:
   - [Ancient](https://wdlrb.github.io/rns-tools/ancient-dps/)
+  - [Spellsword](https://wdlrb.github.io/rns-tools/spellsword-dps/)
+  - [Shadow](https://wdlrb.github.io/rns-tools/shadow-dps/)
+  - [Hammermaid](https://wdlrb.github.io/rns-tools/hammermaid-dps/)
+  - [Dancer](https://wdlrb.github.io/rns-tools/dancer-dps/)
+  - [Grenadier](https://wdlrb.github.io/rns-tools/grenadier-dps/)
+  - [Druid](https://wdlrb.github.io/rns-tools/druid-dps/)
+  - [Wizard](https://wdlrb.github.io/rns-tools/wizard-dps/)
+  - [Defender](https://wdlrb.github.io/rns-tools/defender-dps/)
+  - [Pyromancer](https://wdlrb.github.io/rns-tools/pyromancer-dps/)
+  - [Sniper](https://wdlrb.github.io/rns-tools/sniper-dps/)
   - [Assassin](https://wdlrb.github.io/rns-tools/assassin-dps/)
   - [Bruiser](https://wdlrb.github.io/rns-tools/bruiser-dps/)
-  - [Dancer](https://wdlrb.github.io/rns-tools/dancer-dps/)
-  - [Defender](https://wdlrb.github.io/rns-tools/defender-dps/)
-  - [Druid](https://wdlrb.github.io/rns-tools/druid-dps/)
-  - [Grenadier](https://wdlrb.github.io/rns-tools/grenadier-dps/)
-  - [Hammermaid](https://wdlrb.github.io/rns-tools/hammermaid-dps/)
   - [Heavyblade](https://wdlrb.github.io/rns-tools/heavyblade-dps/)
-  - [Pyromancer](https://wdlrb.github.io/rns-tools/pyromancer-dps/)
-  - [Shadow](https://wdlrb.github.io/rns-tools/shadow-dps/)
-  - [Sniper](https://wdlrb.github.io/rns-tools/sniper-dps/)
-  - [Spellsword](https://wdlrb.github.io/rns-tools/spellsword-dps/)
-  - [Wizard](https://wdlrb.github.io/rns-tools/wizard-dps/)
