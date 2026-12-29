@@ -598,7 +598,7 @@ function applyAllies(base, current, allyList) {
     const sl = sliceFromParts(base, [base.byAlly[a]], 1, true);
     return { it: new Map(sl.items.map(x => [x.id, x])), bu: new Map(sl.buys.map(x => [x.id, x])), d: sl.decisions };
   });
-  const N0_IT = 10, N0_BU = 12;
+  const N0_IT = 50, N0_BU = 40;
   const items = current.items.map(it => {
     const bIt = baseItMap.get(it.id);
     if (!bIt) return it;

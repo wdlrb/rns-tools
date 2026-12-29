@@ -550,7 +550,7 @@ function computeCompAdjusted(base, allies) {
     if (!base._allyCache[a]) base._allyCache[a] = sliceAllyPart(base, base.byAlly[a]);
     return base._allyCache[a];
   });
-  const N0_IT = 10, N0_BU = 12;
+  const N0_IT = 50, N0_BU = 40;
   const items = base.items.map(bIt => {
     let dv = 0, dE = 0, dL = 0;
     for (const sl of allySlices) {
