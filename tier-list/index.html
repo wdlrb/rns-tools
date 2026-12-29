@@ -317,7 +317,7 @@ footer{color:var(--faint);font-size:13px}
   <h2>Method</h2>
   <div class="notes">
     <p id="howMain"><b>Score.</b> DPS gain vs 0-DPS item (<span id="offers">150–400</span> offers/item), colour-adjusted.</p>
-    <p id="howCov"><b>Model.</b> Crit-EV DPS, luck 0. Survival tags are callouts only.</p>
+    <p id="howCov"><b>Model.</b> Crit-EV DPS, luck 0. Carry survival tags are callouts only (for carries to survive).</p>
     <p id="howRead"><b>Stats.</b> <b>Best</b> = #1 pick % · <b>±</b> = SE · <b>10th–90th</b> = build spread.</p>
   </div>
   <footer><p style="margin-top:14px"><span id="src">Solo v3 · 25,000 decisions</span> · Icons/text: rns.miraheze.org</p></footer>
@@ -828,7 +828,10 @@ function cardHtml(it) {
   }).filter(Boolean);
   const xBlock = xChips.length > 1 ? '<div class="xcls"><div class="xcls-h">Across classes</div><div class="xcls-g">' + xChips.join('') + '</div></div>' : '';
   const survBadge = it.survival
-    ? '<div class="surv-badge"><b>' + esc(it.survival.tag) + '</b> · ' + esc(it.survival.detail) + '</div>' : '';
+    ? (it.id === 495
+      ? '<div class="surv-badge"><b>Party Heal (Noob / any)</b> · ' + esc(it.survival.detail) + '</div>'
+      : '<div class="surv-badge"><b>Carry · ' + esc(it.survival.tag) + '</b> · ' + esc(it.survival.detail) + '</div>')
+    : '';
   const brkNote = it.disabledBreakable
     ? '<div class="delta" style="color:var(--neg)">Disabled in Carry (spent)</div>' : '';
   const splitDps = it.selfDps != null && it.partyDps != null
@@ -1040,7 +1043,7 @@ function renderSurvivalPanel(active, terms) {
     el.innerHTML = '';
     return;
   }
-  const surv = active.filter(it => it.survival).sort((a, b) => val(b) - val(a));
+  const surv = active.filter(it => it.survival && it.id !== 495).sort((a, b) => val(b) - val(a));
   if (!surv.length) {
     el.classList.remove('on');
     el.innerHTML = '';
@@ -1054,7 +1057,7 @@ function renderSurvivalPanel(active, terms) {
   }).join('');
   el.classList.add('on');
   el.innerHTML =
-    '<div class="surv-head"><span class="surv-title">Survival (' + surv.length + ')</span><span class="surv-sub">Callouts only</span></div>' +
+    '<div class="surv-head"><span class="surv-title">Carry Survival (' + surv.length + ')</span><span class="surv-sub">For carries to survive · callouts only</span></div>' +
     '<div class="surv-list">' + chipsHtml + '</div>' +
     (selSurv ? '<div class="mcard">' + cardHtml(selSurv) + '</div>' : '');
 }
@@ -1117,7 +1120,7 @@ function board() {
         '<td>' + sg(it.early) + '</td><td>' + sg(it.late) + '</td>' +
         '<td style="color:' + (el === null ? 'var(--faint)' : el >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(el) + '</td>' +
         '<td style="color:var(--mute)">' + it.n + '</td>');
-      const sTag = it.survival ? '<span class="tbadge" style="background:var(--pos);color:#11261c;margin-left:4px">' + esc(it.survival.tag.replace(/^SURV\s+/i, '')) + '</span>' : '';
+      const sTag = it.survival && it.id !== 495 ? '<span class="tbadge" style="background:var(--pos);color:#11261c;margin-left:4px">' + esc(it.survival.tag.replace(/^SURV\s+/i, '')) + '</span>' : '';
       return '<tr data-id="' + it.id + '"' + (isSel ? ' class="sel"' : '') + '><td><div class="titem">' + ico(it.id, 24) + '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span><span class="tn">' + esc(it.name) + '</span>' + sTag + '</div></td>' +
         '<td style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + ';font-weight:700">' + sg(v) + '</td>' +
         c3 + rest + '</tr>' +
@@ -1137,8 +1140,8 @@ function board() {
     return '<div class="row"><div class="tl" style="background:' + TCOL[t] + '" title="' + t + ' tier: ' + rows.length + ' items (' + range + ' DPS)">' + t + '<small>' + range + '</small></div><div class="tiles">' +
       (rows.length ? rows.map(it => {
         const v = val(it), dim = !matches(it, terms);
-        const sTip = it.survival ? ' · ' + it.survival.tag : '';
-        const sDot = it.survival ? '<span class="sdot" aria-hidden="true"></span>' : '';
+        const sTip = it.survival && it.id !== 495 ? ' · Carry ' + it.survival.tag : '';
+        const sDot = it.survival && it.id !== 495 ? '<span class="sdot" aria-hidden="true"></span>' : '';
         return '<button class="tile' + (dim ? ' dim' : '') + '" data-id="' + it.id + '" aria-pressed="' + (it.id === sel) + '" title="' + esc(it.name) + ' ' + sg(v) + esc(sTip) + '" aria-label="' + esc(it.name) + ', ' + sg(v) + ' DPS' + esc(sTip) + '">' + ico(it.id, 40) + sDot + '</button>';
       }).join('') : '<span class="empty">None</span>') + '</div>' +
       (selIt && selTier === t ? '<div class="mcard">' + cardHtml(selIt) + '</div>' : '') + '</div>';

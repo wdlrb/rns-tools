@@ -247,8 +247,8 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
           <div class="panel-sub" id="chestSub">Search 1 item to see who wants it most, or add up to 5 chest drops to compute the optimal party split.</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <label class="tog-pill hide" id="noobSurvWrap" title="Gives Noob slots a survival/support tiebreak on uncontested drops in 4P Carry">
-            <input type="checkbox" id="noobSurvChk" checked> Survival priority for Noobs
+          <label class="tog-pill hide" id="carrySurvWrap" title="Gives Carry slots priority on survival items (+HP, Revive, Shield, Vanish, Invuln, Def) so carries survive">
+            <input type="checkbox" id="carrySurvChk" checked> Carry survival priority
           </label>
           <button type="button" class="btn subtle hide" id="clearChestBtn">Clear chest</button>
         </div>
@@ -401,7 +401,7 @@ let scope = 'all'; // 'all' | 'best' | 'contested' | 'support'
 let gemShop = 'adds';
 let shownCols = new Set(GEMS);
 let chestIds = []; // up to 5 item IDs
-let noobSurvPriority = true;
+let carrySurvPriority = true;
 let sortCol = 'bestVal', sortDir = -1;
 let acIdx = 0;
 
@@ -629,22 +629,25 @@ function effectiveScore(slotIdx, itemId) {
   if (raw === null) return { raw: null, eff: -1e9, it: null, role: roles[slotIdx], note: '' };
   if (mode === 'normal') return { raw, eff: raw, it, role: 'n', note: '' };
   const isNoob = roles[slotIdx] === 'n';
-  if (!isNoob) return { raw, eff: raw, it, role: 'c', note: '' };
-  // In 4P Carry, a Noob has ~25% uptime vs 75% Carry uptime
+  const brk = !!(it && it.disabledBreakable);
+  if (!isNoob) {
+    // In 4P Carry, survival items are for the Carries to stay alive (except passive party heal 495 Butterfly Ocarina)
+    let eff = raw, note = '';
+    if (carrySurvPriority && !brk && it && it.survival && itemId !== 495) {
+      eff += (SURV_BONUS[it.survival.tag] || 95);
+      note = 'Carry ' + it.survival.tag;
+    }
+    return { raw, eff: r1(eff), it, role: 'c', note };
+  }
+  // In 4P Carry, a Noob has ~25% uptime vs 75% Carry uptime; prefer non-breakable party support / buffs for the Carries
   let eff = raw * NOOB_UPTIME_RATIO;
   let note = '';
-  const brk = !!(it && it.disabledBreakable);
   if (brk) {
     eff -= 120;
     note = 'Breakable — avoid on Noob';
-  } else if (noobSurvPriority) {
-    const surv = it && it.survival ? (SURV_BONUS[it.survival.tag] || 95) : 0;
-    const supp = PARTY_SUPPORT[itemId] ? PARTY_SUPPORT[itemId].weight : 0;
-    const bonus = Math.max(surv, supp);
-    if (bonus > 0) {
-      eff += bonus;
-      note = it.survival ? it.survival.tag : PARTY_SUPPORT[itemId].tag;
-    }
+  } else if (PARTY_SUPPORT[itemId]) {
+    eff += PARTY_SUPPORT[itemId].weight;
+    note = PARTY_SUPPORT[itemId].tag;
   }
   return { raw, eff: r1(eff), it, role: 'n', note };
 }
@@ -779,8 +782,8 @@ function renderTeamBar() {
 
 function itemTagsHtml(c) {
   const out = [];
-  if (c.survival) out.push('<span class="tag-pill tag-surv">' + esc(c.survival.tag.replace(/^SURV\s+/i, '')) + '</span>');
-  if (c.support && (!c.survival || !c.survival.tag.includes('Heal') && !c.survival.tag.includes('Shield'))) {
+  if (c.survival && c.id !== 495) out.push('<span class="tag-pill tag-surv">Carry ' + esc(c.survival.tag.replace(/^SURV\s+/i, '')) + '</span>');
+  if (c.support && (c.id === 495 || !c.survival || !c.survival.tag.includes('Shield'))) {
     out.push('<span class="tag-pill tag-supp">' + esc(c.support.tag) + '</span>');
   }
   if (mode === 'carry' && c.disabledBreakable) out.push('<span class="tag-pill tag-brk">Breakable</span>');
@@ -822,7 +825,7 @@ function renderSingleLookup(id) {
       : '<span style="color:var(--faint)">' + sg(s.eff - bestEff) + '</span>';
     const rawSub = mode === 'carry' && roles[s.i] === 'n'
       ? '<span style="font-size:11.5px;color:var(--faint)">(25%·' + sg(s.raw) + (s.note ? ' · ' + esc(s.note) : '') + ')</span>'
-      : '';
+      : (mode === 'carry' && s.note ? '<span style="font-size:11.5px;color:var(--pos)">(DPS ' + sg(s.raw) + ' · ' + esc(s.note) + ')</span>' : '');
     return '<div class="srank' + (rank === 0 ? ' win' : '') + '">' +
       '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><i style="width:9px;height:9px;border-radius:50%;background:' + ck.col + ';display:block;flex:none"></i><b>P' + (s.i + 1) + ' ' + esc(ck.name) + '</b>' + roleTag + '</div>' +
       '<div>' + (t ? '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' : '') + '</div>' +
@@ -860,7 +863,9 @@ function renderMultiSplit(ids) {
     const t = sc.raw != null && sd ? tierOf(sc.raw, sd.tiers) : null;
     const rawDetail = mode === 'carry' && roles[p] === 'n'
       ? 'Noob score ' + sg(sc.eff) + ' (raw ' + sg(sc.raw) + (sc.note ? ' · ' + sc.note : '') + ')'
-      : (c && c.bestIdx === p ? 'Top owner on team' : 'Optimal split (frees ' + esc(CLS[team[c.bestIdx]].name) + ' for better pick)');
+      : (mode === 'carry' && sc.note
+        ? 'Carry DPS ' + sg(sc.raw) + ' · ' + sc.note
+        : (c && c.bestIdx === p ? 'Top owner on team' : 'Optimal split (frees ' + esc(CLS[team[c.bestIdx]].name) + ' for better pick)'));
     return '<div class="acard assigned">' +
       '<div class="acard-head"><span class="acard-cls"><i style="background:' + ck.col + '"></i>P' + (p + 1) + ' ' + esc(ck.name) + '</span>' + roleTag + '</div>' +
       '<div class="acard-item">' + ico(id, 38) + '<div><div class="acard-iname">' + esc(c ? c.name : '#' + id) + '</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">' + (c ? itemTagsHtml(c) : '') + '</div></div></div>' +
@@ -900,41 +905,54 @@ function renderNoobPanel() {
   const carryNames = [0, 1, 2, 3].filter(i => roles[i] === 'c').map(i => 'P' + (i + 1) + ' ' + CLS[team[i]].name);
   const noobNames = [0, 1, 2, 3].filter(i => roles[i] === 'n').map(i => 'P' + (i + 1) + ' ' + CLS[team[i]].name);
 
-  const safeTargets = CATALOG.filter(c => !c.disabledBreakable && (c.survival || c.support) && c.maxCarryRaw < 140)
+  // Survival items are for the Carries to stay alive (except 495 Butterfly Ocarina which passively heals the whole party)
+  const carrySurvival = CATALOG.filter(c => !c.disabledBreakable && c.survival && c.id !== 495)
     .sort((a, b) => {
-      const sa = Math.max(a.survival ? (SURV_BONUS[a.survival.tag] || 95) : 0, a.support ? a.support.weight : 0);
-      const sb = Math.max(b.survival ? (SURV_BONUS[b.survival.tag] || 95) : 0, b.support ? b.support.weight : 0);
-      return sb - sa || a.maxCarryRaw - b.maxCarryRaw;
+      const sa = (SURV_BONUS[a.survival.tag] || 95) + Math.max(0, a.maxCarryRaw);
+      const sb = (SURV_BONUS[b.survival.tag] || 95) + Math.max(0, b.maxCarryRaw);
+      return sb - sa;
     });
 
-  const contestedUtil = CATALOG.filter(c => !c.disabledBreakable && (c.survival || c.support) && c.maxCarryRaw >= 140)
-    .sort((a, b) => b.maxCarryRaw - a.maxCarryRaw);
+  // Non-breakable party buffs, heals, and utility that Noobs can hold to help Carries
+  const noobSupport = CATALOG.filter(c => !c.disabledBreakable && c.support)
+    .sort((a, b) => {
+      const aFree = a.maxCarryRaw < 140 ? 1 : 0;
+      const bFree = b.maxCarryRaw < 140 ? 1 : 0;
+      return bFree - aFree || b.support.weight - a.support.weight || a.maxCarryRaw - b.maxCarryRaw;
+    });
 
   const breakables = CATALOG.filter(c => c.disabledBreakable)
     .sort((a, b) => b.maxCarryRaw - a.maxCarryRaw);
 
   const chip = (c, kind) => {
-    const tag = c.survival ? c.survival.tag.replace(/^SURV\s+/i, '') : (c.support ? c.support.tag : 'Breaks');
-    const detail = c.survival ? c.survival.detail : (c.support ? c.support.detail : 'Breaks when hit');
+    const tag = kind === 'surv'
+      ? c.survival.tag.replace(/^SURV\s+/i, '')
+      : (kind === 'supp' ? c.support.tag : 'Breaks');
+    const detail = kind === 'surv'
+      ? c.survival.detail
+      : (kind === 'supp' ? c.support.detail : 'Breaks when hit');
     const cName = CLS[team[c.bestCarryIdx]].name;
-    const valNote = kind === 'safe'
-      ? (c.maxCarryRaw > -1e8 ? 'Carry ' + sg(c.maxCarryRaw) : '')
-      : (kind === 'warn' ? cName + ' ' + sg(c.maxCarryRaw) : 'Breaks on hit');
-    return '<button type="button" class="nchip' + (kind !== 'safe' ? ' ' + kind : '') + '" data-pick-item="' + c.id + '" title="' + esc(c.name + ' — ' + detail) + '">' +
+    const valNote = kind === 'surv'
+      ? (c.maxCarryRaw > -1e8 ? cName + ' ' + sg(c.maxCarryRaw) : '')
+      : (kind === 'supp'
+        ? (c.maxCarryRaw >= 140 ? cName + ' ' + sg(c.maxCarryRaw) : 'Free for Noob')
+        : 'Breaks on hit');
+    const cls = kind === 'surv' ? 'warn' : (kind === 'supp' ? (c.maxCarryRaw >= 140 ? 'warn' : '') : 'danger');
+    return '<button type="button" class="nchip' + (cls ? ' ' + cls : '') + '" data-pick-item="' + c.id + '" title="' + esc(c.name + ' — ' + detail) + '">' +
       ico(c.id, 20) + '<span>' + esc(c.name) + '</span><span class="ntag">' + esc(tag) + '</span>' +
       (valNote ? '<span class="nval">' + esc(valNote) + '</span>' : '') + '</button>';
   };
 
   el.classList.add('on');
   el.innerHTML =
-    '<div class="panel-head" style="margin-bottom:0"><div><h2 style="color:var(--pos)">Noob Targets (4P Carry)</h2>' +
+    '<div class="panel-head" style="margin-bottom:0"><div><h2 style="color:var(--pos)">4P Carry Targets — Carry Survival &amp; Noob Picks</h2>' +
     '<div class="panel-sub">Carries: <b>' + esc(carryNames.join(', ') || 'None') + '</b> · Noobs: <b>' + esc(noobNames.join(', ') || 'None') + '</b> — click any item to check it in Chest Lookup</div></div></div>' +
     '<div class="noob-cols">' +
-      '<div class="noob-box"><div class="noob-box-h"><span style="color:var(--pos)">Give to Noobs (' + safeTargets.length + ')</span><span class="noob-box-sub">High survival/party utility, low Carry loss (&lt;+140)</span></div><div class="noob-chips">' +
-        (safeTargets.length ? safeTargets.map(c => chip(c, 'safe')).join('') : '<span class="empty">None</span>') +
+      '<div class="noob-box warn"><div class="noob-box-h"><span style="color:var(--gold)">Carry Survival (' + carrySurvival.length + ')</span><span class="noob-box-sub">Give to Carries so they survive</span></div><div class="noob-chips">' +
+        (carrySurvival.length ? carrySurvival.map(c => chip(c, 'surv')).join('') : '<span class="empty">None</span>') +
       '</div></div>' +
-      '<div class="noob-box warn"><div class="noob-box-h"><span style="color:var(--gold)">Carry Priority Utility (' + contestedUtil.length + ')</span><span class="noob-box-sub">Useful survival/aura, but a Carry wants it (+140+)</span></div><div class="noob-chips">' +
-        (contestedUtil.length ? contestedUtil.map(c => chip(c, 'warn')).join('') : '<span class="empty">None</span>') +
+      '<div class="noob-box"><div class="noob-box-h"><span style="color:var(--pos)">Noob Targets — Party Support (' + noobSupport.length + ')</span><span class="noob-box-sub">Non-breakable party buffs, heals &amp; speed</span></div><div class="noob-chips">' +
+        (noobSupport.length ? noobSupport.map(c => chip(c, 'supp')).join('') : '<span class="empty">None</span>') +
       '</div></div>' +
       '<div class="noob-box danger"><div class="noob-box-h"><span style="color:var(--neg)">Avoid on Noobs (' + breakables.length + ')</span><span class="noob-box-sub">Breakable items lost on damage</span></div><div class="noob-chips">' +
         (breakables.length ? breakables.map(c => chip(c, 'danger')).join('') : '<span class="empty">None</span>') +
@@ -974,7 +992,7 @@ function renderBoard4(terms) {
         let dim = c ? !itemMatchesView(c, terms) : false;
         if (scope === 'best' && !isBest) dim = true;
         const v = itemVal(it);
-        const sDot = mode === 'carry' && it.survival ? '<span class="sdot" aria-hidden="true"></span>' : '';
+        const sDot = mode === 'carry' && it.survival && it.id !== 495 ? '<span class="sdot" aria-hidden="true"></span>' : '';
         const tip = it.name + ' ' + sg(v) + (isBest ? ' ★ Best on team' : (c ? ' (Best: P' + (c.bestIdx + 1) + ' ' + CLS[team[c.bestIdx]].name + ' ' + sg(c.bestEff) + ')' : ''));
         return '<button type="button" class="tile' + (isBest ? ' best-owner' : '') + (dim ? ' dim' : '') + '" data-pick-item="' + it.id + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + ico(it.id, 32) + sDot + '</button>';
       }).join('');
@@ -1120,8 +1138,8 @@ function renderAll() {
   $('scopeSeg').classList.toggle('hide', view === 'gems');
   $('gemShopSel').classList.toggle('hide', view !== 'gems');
   $('gemShopSel').value = gemShop;
-  $('noobSurvWrap').classList.toggle('hide', mode !== 'carry');
-  $('noobSurvChk').checked = noobSurvPriority;
+  $('carrySurvWrap').classList.toggle('hide', mode !== 'carry');
+  $('carrySurvChk').checked = carrySurvPriority;
   $('legSurv').classList.toggle('hide', mode !== 'carry');
   $('legend').classList.toggle('hide', view === 'gems');
 
@@ -1194,7 +1212,7 @@ $('scopeSeg').addEventListener('click', e => {
   renderAll();
 });
 $('gemShopSel').addEventListener('change', () => { gemShop = $('gemShopSel').value; renderAll(); });
-$('noobSurvChk').addEventListener('change', () => { noobSurvPriority = $('noobSurvChk').checked; renderAll(); });
+$('carrySurvChk').addEventListener('change', () => { carrySurvPriority = $('carrySurvChk').checked; renderAll(); });
 $('colChips').addEventListener('click', e => {
   const b = e.target.closest('[data-col]'); if (!b) return;
   const k = b.dataset.col;
