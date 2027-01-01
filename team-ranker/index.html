@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4P Team Ranker &amp; Sample Runs — Rabbit and Steel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161121;--bg2:#1e172c;--card:#271e38;--line:#3b2f54;
+  --ink:#f2ecfb;--mute:#c0b4d8;--faint:#8c7fa8;--lilac:#d2b4ff;--gold:#ffe066;
+  --pos:#7ee2a8;--neg:#ff86a4;
+  --opal:#8e7dff;--sapphire:#5aa6ff;--ruby:#ff6b91;--garnet:#ffab6b;--emerald:#4ee0b0;--white:#e4def5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Karla",system-ui,sans-serif;
+  background-image:radial-gradient(ellipse 90% 45% at 50% -12%,#312154 0%,transparent 70%)}
+a{color:var(--lilac);text-decoration:none}
+a:hover{text-decoration:underline}
+.band{padding:16px 20px}
+.wrap{max-width:1360px;margin:0 auto}
+header.band{border-bottom:1px solid var(--line);padding-bottom:14px}
+.crumb{font-size:13px;color:var(--faint);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.crumb a{color:var(--mute)}
+.crumb a:hover{color:var(--lilac)}
+.top-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 18px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(23px,3vw,32px);margin:0;line-height:1.15;letter-spacing:-.01em}
+h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:19px;margin:0}
+h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:15.5px;margin:0}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;padding:5px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px #594680}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;border-radius:9px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--lilac)}
+.btn.subtle{background:transparent;color:var(--mute)}
+.btn.subtle:hover{color:var(--ink)}
+.draft-btn{appearance:none;border:1px solid #59418a;background:var(--card);color:var(--lilac);font:inherit;font-size:12.5px;font-weight:700;border-radius:8px;padding:5px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.draft-btn:hover{border-color:var(--lilac);background:#33264d;color:#fff;text-decoration:none}
+
+.cico{display:inline-block;flex:none;vertical-align:middle;background-image:url(../loot/class-icons.png);background-repeat:no-repeat;background-size:1400% 100%;background-position:calc(var(--ci,0) * 100% / 13) 0;border-radius:50%}
+.ico{display:inline-block;flex:none;background-repeat:no-repeat;border-radius:6px;image-rendering:auto;vertical-align:middle}
+.gem-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}
+.tbadge{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 6px;border-radius:6px;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:12.5px;color:#1a1224;line-height:1}
+.tag-pill{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.tag-carry{background:#241c3c;color:var(--lilac);border-color:#564285}
+.tag-noob{background:#1d2833;color:#93c5fd;border-color:#354d66}
+.tag-ok{background:#1b352c;color:var(--pos);border-color:#2e5c4a}
+.tag-fail{background:#3a1d2a;color:var(--neg);border-color:#683144}
+
+/* Team Spotlight + Rating */
+.spotlight{background:linear-gradient(135deg,#251b3d 0%,#1a1329 100%);border:1px solid #59418a;border-radius:16px;padding:15px 18px;display:grid;gap:14px}
+.tr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.tr-main{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tr-tier{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:26px;line-height:1;padding:6px 13px;border-radius:11px;color:#1a1224;flex:none}
+.tr-dps{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tr-val{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:30px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.tr-unit{font-size:13.5px;color:var(--mute)}
+.tr-rank{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:#33264d;color:var(--lilac);border:1px solid #5a428a}
+.tr-metrics{display:flex;flex-wrap:wrap;gap:14px;font-variant-numeric:tabular-nums}
+.tr-m{display:flex;flex-direction:column;gap:1px}
+.tr-m span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.03em;font-weight:700}
+.tr-m b{font-size:15px;color:var(--ink)}
+.tr-subrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;padding-top:10px;border-top:1px solid rgba(210,180,255,.14);font-size:12.5px}
+.tr-lab{color:var(--faint);font-weight:700;white-space:nowrap}
+.syn-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.syn-pill.pos{border-color:#2e5c4a;color:var(--pos)}
+.syn-pill.neg{border-color:#683144;color:var(--neg)}
+.swap-btn{appearance:none;border:1px solid #59418a;background:#291e42;color:var(--ink);font:inherit;font-size:12.5px;border-radius:999px;padding:3px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.swap-btn:hover{border-color:var(--gold);background:#37275a}
+.swap-btn b{color:var(--pos)}
+
+/* Sample Runs Inspector */
+.samples-box{background:rgba(22,17,33,.65);border:1px solid var(--line);border-radius:14px;padding:13px 15px;display:grid;gap:12px}
+.sam-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.sam-tabs{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.sam-tabs button{appearance:none;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}
+.sam-tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px #594680}
+.sam-tabs button.b-bad[aria-pressed=true]{color:var(--neg);box-shadow:inset 0 0 0 1px #6d344a}
+.sam-tabs button.b-good[aria-pressed=true]{color:var(--pos);box-shadow:inset 0 0 0 1px #2e5c4a}
+.run-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rpill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:12.5px;border-radius:9px;padding:5px 10px;cursor:pointer;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px}
+.rpill:hover{border-color:var(--lilac);color:var(--ink)}
+.rpill[aria-pressed=true]{background:#332552;border-color:var(--gold);color:var(--ink);font-weight:700}
+
+.run-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.run-meta b{color:var(--ink)}
+
+/* 4-player final summary strip */
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pcard{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:7px;font-variant-numeric:tabular-nums}
+.pcard.is-carry{border-color:#685199}
+.pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pcard-cls{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px}
+.pcard-dps{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.pcard-dps b{font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--ink)}
+.pcard-dps span{font-size:12px;color:var(--mute)}
+.dps-bar{height:5px;border-radius:999px;background:var(--bg);overflow:hidden}
+.dps-bar i{display:block;height:100%;border-radius:999px}
+.pcard-gems{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pcard-items{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pcard-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}
+
+/* 10-step timeline */
+.timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.step-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.step-card.is-boss{grid-column:1 / -1;background:linear-gradient(90deg,#2b1d45 0%,#1f1830 100%);border-color:#6d4fa8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.step-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step-title{font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+.ch-dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.step-sub{font-size:12px;color:var(--faint)}
+
+.chest-offers{display:grid;gap:5px}
+.coffer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 7px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.coffer.skip{opacity:.48;background:transparent;border-style:dashed}
+.coffer-item{display:flex;align-items:center;gap:7px;min-width:0}
+.coffer-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.coffer-who{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap;flex:none}
+
+.shop-stock{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:6px;border-bottom:1px solid rgba(210,180,255,.1)}
+.stock-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stock-chip b{color:var(--gold)}
+.shop-buys{display:grid;gap:4px}
+.sbuy{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:3px 6px;border-radius:7px;background:rgba(39,30,56,.6)}
+.sbuy-who{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.sbuy-list{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:flex-end}
+.sbuy-gold{color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Ranker filter bar & table */
+.ranker-wrap{display:grid;gap:12px}
+.ranker-bar{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:9px}
+.rfilter-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rchip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;border-radius:999px;padding:4px 9px 4px 6px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.rchip:hover{border-color:var(--lilac)}
+.rchip[aria-pressed=true]{background:#1f3830;border-color:var(--pos);color:#fff;font-weight:700}
+.rchip.exc[aria-pressed=true]{background:#3d1c28;border-color:var(--neg);color:#ffd5df;font-weight:700}
+.rchip:disabled{opacity:.32;cursor:not-allowed}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+table.tb{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tb th,.tb td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tb th:nth-child(1),.tb td:nth-child(1),.tb th:nth-child(2),.tb td:nth-child(2),.tb th:nth-child(3),.tb td:nth-child(3){text-align:left}
+.tb th{background:var(--card);color:var(--mute);font-size:12px;font-weight:700;position:sticky;top:0;z-index:2}
+.tb tbody tr{cursor:pointer}
+.tb tbody tr:hover{background:#261d39}
+.tb tr.cur-team{background:rgba(210,180,255,.14)}
+.team-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tpill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 5px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+
+.empty{color:var(--faint);font-style:italic;font-size:13.5px}
+.hide{display:none !important}
+footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid var(--line)}
+
+@media(max-width:1060px){
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .band{padding:14px 12px}
+  .pgrid{grid-template-columns:minmax(0,1fr)}
+  .tr-val{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="crumb">
+      <a href="../">&larr; Rabbit and Steel Tools</a>
+      <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
+      <a href="../class-tier-list/">4P Class Tier List</a>
+      <a href="../tier-list/">Item &amp; Gem Tier Lists</a>
+    </div>
+    <div class="top-row">
+      <div>
+        <h1>4P Team Ranker &amp; Sample Runs</h1>
+        <p class="sub" id="lede">Rank all 4-class teams by Final Party DPS (and 1st Boss Farrah in Carry), and inspect 5 bad, 5 average, and 5 good sample runs with shops, chests, and individual DPS.</p>
+      </div>
+      <div class="seg" id="modeSeg" role="group" aria-label="4P Mode">
+        <button type="button" data-mode="normal" aria-pressed="true">4P Normal</button><button type="button" data-mode="carry" aria-pressed="false">4P Carry</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:14px">
+  <div class="wrap" style="display:grid;gap:16px">
+    <section class="spotlight hide" id="teamSpotlight" aria-label="Selected team details and sample runs"></section>
+    <section id="rankerMount"><p class="empty">Loading 4P team rankings…</p></section>
+    <footer>
+      Data: <a href="../party/teams-4p.json"><code>teams-4p.json</code></a> · Sample runs show 5 lowroll (P5–P17), 5 median (P44–P56), and 5 highroll (P83–P95) full simulated runs with shared real-game chests &amp; shops · Icons &amp; text: rns.miraheze.org
+    </footer>
+  </div>
+</main>
+
+<script>
+{
+const BASE = '../loot/';
+const TIER_BASE = '../tier-list/';
+const TCOL = { 'S+': '#ffe066', S: '#ff9f7a', A: '#ffc78f', B: '#d9ef93', C: '#a6dcff', D: '#bfaeee', F: '#8f84aa' };
+const CHEST_COL = {
+  2: ['White', 'var(--white)'],
+  3: ['Opal', 'var(--opal)'],
+  4: ['Sapphire', 'var(--sapphire)'],
+  5: ['Ruby', 'var(--ruby)'],
+  6: ['Garnet', 'var(--garnet)'],
+  7: ['Emerald', 'var(--emerald)'],
+};
+const CHEST = { opal: ['Opal', 'var(--opal)'], sapphire: ['Sapphire', 'var(--sapphire)'], ruby: ['Ruby', 'var(--ruby)'], garnet: ['Garnet', 'var(--garnet)'], emerald: ['Emerald', 'var(--emerald)'] };
+const GEM_KEYS = ['opal', 'sapphire', 'ruby', 'garnet', 'emerald'];
+const SLOT_KEYS = ['P', 'S', 'Sp', 'D'];
+const SLOT_FULL = { P: 'Primary', S: 'Secondary', Sp: 'Special', D: 'Defensive' };
+const AREA_NAMES = {
+  0: 'Kingdom Outskirts',
+  1: "Scholar's Nest",
+  2: "King's Arsenal",
+  3: 'Red Darkhouse',
+  4: 'Churchmouse Streets',
+  5: 'Emerald Lakeside',
+  6: 'The Pale Keep',
+};
+const POTION_NAMES = {
+  680: 'Level Up',
+  681: 'Regeneration Potion',
+  682: 'Essence of Spell',
+  683: 'Darkness Potion',
+  684: 'Quickening Potion',
+  685: 'Winged Potion',
+  686: 'Essence of Wit',
+  687: 'Swifthand Potion',
+  688: 'Fire Potion',
+  689: 'Essence of Strength',
+  690: 'Golden Potion',
+  691: 'Luck Potion',
+  692: 'Essence of Steel',
+  693: 'Evasion Potion',
+  694: 'Longarm Potion',
+  695: 'Vitality Potion',
+  696: 'Experimental Potion',
+};
+const CLS = {
+  spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
+  ancient: { name: 'Ancient', col: 'var(--opal)' },
+  defender: { name: 'Defender', col: 'var(--garnet)' },
+  druid: { name: 'Druid', col: 'var(--emerald)' },
+  pyromancer: { name: 'Pyromancer', col: 'var(--ruby)' },
+  shadow: { name: 'Shadow', col: '#a855f7' },
+  dancer: { name: 'Dancer', col: '#f472b6' },
+  assassin: { name: 'Assassin', col: '#38bdf8' },
+  grenadier: { name: 'Grenadier', col: '#fb923c' },
+  bruiser: { name: 'Bruiser', col: '#facc15' },
+  heavyblade: { name: 'Heavyblade', col: '#e27d60' },
+  hammermaid: { name: 'Hammermaid', col: '#9b72cf' },
+  wizard: { name: 'Wizard', col: '#6366f1' },
+  sniper: { name: 'Sniper', col: '#10b981' },
+};
+const CLS_KEYS = Object.keys(CLS);
+const CLS_IDX = { spellsword: 0, ancient: 1, defender: 2, druid: 3, pyromancer: 4, shadow: 5, dancer: 6, assassin: 7, grenadier: 8, bruiser: 9, heavyblade: 10, hammermaid: 11, wizard: 12, sniper: 13 };
+
+const GC = {
+  opal: ['#a497ff', '#5a44e2', '#2e1e9e'], sapphire: ['#a3d2ff', '#3a77f0', '#1b3ea8'], ruby: ['#ffa6bf', '#ff3d6d', '#b3167c'],
+  garnet: ['#ffe4c2', '#ffa766', '#dc6a31'], emerald: ['#b0f8dd', '#2bcea1', '#0e8a77'],
+};
+const SHAPE = {
+  opal: ['M12 1.6C17.1 1.6 20.6 6.3 20.6 12S17.1 22.4 12 22.4 3.4 17.7 3.4 12 6.9 1.6 12 1.6Z', 12, 12],
+  sapphire: ['M12 1.2L22.8 12 12 22.8 1.2 12Z', 12, 12],
+  ruby: ['M6.6 2.8H17.4L22.5 9.3 12 21.9 1.5 9.3Z', 12, 10.6],
+  garnet: ['M12 2L22.8 21H1.2Z', 12, 14.6],
+  emerald: ['M7.6 1.8H18Q20.4 1.8 20.1 4.2L18.5 19.9Q18.2 22.2 15.9 22.2H5.6Q3.2 22.2 3.5 19.8L5.1 4.1Q5.4 1.8 7.6 1.8Z', 11.8, 12],
+};
+const GLYPH = {
+  P: '<path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#140d26" stroke-width="6.4" stroke-linecap="round"/><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#ff86b3" stroke-width="3.4" stroke-linecap="round"/>',
+  S: '<path d="M5 20.5L8.6 17" stroke="#140d26" stroke-width="4" stroke-linecap="round"/><path d="M7.4 18.4C7.6 10.6 12 5.6 19.6 3.6C15.2 7.6 12.4 12.4 10.8 19.6Z" fill="#eef6ff" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/>',
+  Sp: '<path d="M15 3.6A8.6 8.6 0 1 0 20.6 15.8A6.8 6.8 0 1 1 15 3.6Z" fill="#1d2a86" stroke="#eef1ff" stroke-width="1.6" stroke-linejoin="round"/>',
+  D: '<path d="M12 3.2L19.6 6C19.6 13 16.7 17.8 12 20.8C7.3 17.8 4.4 13 4.4 6Z" fill="#d3d7e2" stroke="#140d26" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3.6V20.4C16.4 17.6 19.2 13 19.2 6.3Z" fill="#a7adc1"/>',
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtNum = x => x === null || x === undefined ? '–' : Math.round(x).toLocaleString('en-US');
+const sg = x => { if (x === null || x === undefined) return '–'; const n = Math.round(x); return (n >= 0 ? '+' : '−') + Math.abs(n).toLocaleString('en-US'); };
+const clsIco = (k, px = 20) => '<span class="cico" style="width:' + px + 'px;height:' + px + 'px;--ci:' + (CLS_IDX[k] ?? 0) + '" aria-hidden="true"></span>';
+
+let IT = {}, GT = {}, ORDER = [];
+let TEAMS_DATA = null;
+const TEAM_INDEX = { normal: new Map(), carry: new Map() };
+const CLASS_RANK_ORDER = { normal: CLS_KEYS.slice(), carry: CLS_KEYS.slice() };
+let SUITE_DATA = null;
+let SUITE_PROMISE = null;
+const SHARD_CACHE = new Map(); // "mode/c0-c1" -> { [compKey]: { bad, avg, good } }
+
+let mode = 'normal';
+let selectedKey = null;
+let sampleBucket = 'avg'; // 'bad' | 'avg' | 'good'
+let sampleIdx = 0;
+let rankerInc = [];
+let rankerExc = [];
+let rankerSort = 'score'; // 'score' | 'b1Score' | 'b1Clr' | 'med' | 'p90' | 'syn'
+let rankerDups = true;
+let rankerLimit = 100;
+let showRankerExc = false;
+
+function tierOf(v, tiers) {
+  for (const [t, lo] of tiers) if (lo === null || v >= lo) return t;
+  return 'F';
+}
+function gemOfId(id) {
+  if (id >= 697 && id <= 716) {
+    const off = id - 697;
+    return { gem: GEM_KEYS[Math.floor(off / 4)], slot: SLOT_KEYS[off % 4] };
+  }
+  return null;
+}
+function ico(id, px = 24) {
+  const i = ORDER.indexOf(id), ch = CHEST[(IT[id] || [])[1]];
+  if (i < 0) return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
+  return '<span class="ico" style="width:' + px + 'px;height:' + px + 'px;box-shadow:0 0 0 1.5px ' + (ch ? ch[1] : '#888') + ';background-image:url(' + BASE + 'icons.png);background-size:' + 20 * px + 'px ' + Math.ceil(ORDER.length / 20) * px + 'px;background-position:-' + (i % 20) * px + 'px -' + Math.floor(i / 20) * px + 'px"></span>';
+}
+function gemIco(gemKey, px = 20, slot = '') {
+  const c = GC[gemKey], sh = SHAPE[gemKey];
+  if (!c || !sh) return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"></span>';
+  const [rim, body, shade] = c, [d, cx, cy] = sh;
+  const at = (s, dx = 0, dy = 0) => ' transform="translate(' + (cx + dx) + ' ' + (cy + dy) + ') scale(' + s + ') translate(' + -cx + ' ' + -cy + ')"';
+  return '<span class="gem-ico" style="width:' + px + 'px;height:' + px + 'px"><svg viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true">' +
+    '<path d="' + d + '" fill="' + rim + '" stroke="#140d26" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="' + shade + '"' + at(.74) + '/>' +
+    '<path d="' + d + '" fill="' + body + '"' + at(.6, -.7, -.9) + '/>' +
+    '<ellipse cx="' + (cx + 3.4) + '" cy="' + (cy - 4.6) + '" rx="1.3" ry="1.1" fill="#fff" opacity=".9"/>' +
+    (slot && GLYPH[slot] ? '<g transform="translate(' + cx + ' ' + (cy + .2) + ') scale(.44) translate(-12 -12)">' + GLYPH[slot] + '</g>' : '') +
+    '</svg></span>';
+}
+function gemLabel(id, cls) {
+  const g = gemOfId(id);
+  if (!g) return POTION_NAMES[id] || ('#' + id);
+  const gName = g.gem[0].toUpperCase() + g.gem.slice(1) + ' ' + SLOT_FULL[g.slot];
+  const ab = cls && GT[cls] && GT[cls][g.slot] ? GT[cls][g.slot].ability : '';
+  return ab ? (gName + ' (' + ab + ')') : gName;
+}
+function clsRankMap(m) {
+  const map = {};
+  (CLASS_RANK_ORDER[m] || CLS_KEYS).forEach((k, i) => { map[k] = i; });
+  return map;
+}
+
+function restoreState() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const qm = sp.get('mode'); if (qm === 'normal' || qm === 'carry') mode = qm;
+    const qt = sp.get('team');
+    if (qt) {
+      const parts = qt.split(',').map(s => s.trim().toLowerCase()).filter(k => CLS[k]);
+      if (parts.length === 4) selectedKey = parts.sort().join(',');
+    }
+  } catch (e) {}
+}
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    if (mode === 'normal') u.searchParams.delete('mode'); else u.searchParams.set('mode', mode);
+    if (selectedKey) u.searchParams.set('team', selectedKey); else u.searchParams.delete('team');
+    history.replaceState(null, '', u);
+  } catch (e) {}
+}
+
+function indexTeamsData(data) {
+  TEAMS_DATA = data;
+  for (const m of ['normal', 'carry']) {
+    TEAM_INDEX[m].clear();
+    const md = data && data[m];
+    if (!md || !Array.isArray(md.teams)) continue;
+    const tiers = md.tiers || [];
+    const sumIn = {}, cntIn = {}, sumOut = {}, cntOut = {};
+    for (const k of CLS_KEYS) { sumIn[k] = 0; cntIn[k] = 0; sumOut[k] = 0; cntOut[k] = 0; }
+    md.teams.forEach((row, i) => {
+      const [key, score, med, p10, p90, syn, n, b1Score, b1Clr, finClr, b1Clr2] = row;
+      const members = key.split(',');
+      const isDup = members[0] === members[1] || members[1] === members[2] || members[2] === members[3];
+      if (!isDup) {
+        const mSet = new Set(members);
+        for (const k of CLS_KEYS) {
+          if (mSet.has(k)) { sumIn[k] += score; cntIn[k]++; }
+          else { sumOut[k] += score; cntOut[k]++; }
+        }
+      }
+      TEAM_INDEX[m].set(key, {
+        rank: i + 1, key, members, isDup, score, med, p10, p90, syn, n,
+        b1Score: b1Score ?? null, b1Clr: b1Clr ?? null, finClr: finClr ?? null, b1Clr2: b1Clr2 ?? null,
+        tier: tierOf(score, tiers),
+      });
+    });
+    CLASS_RANK_ORDER[m] = [...CLS_KEYS].sort((a, b) => {
+      const da = (cntIn[a] ? sumIn[a] / cntIn[a] : 0) - (cntOut[a] ? sumOut[a] / cntOut[a] : 0);
+      const db = (cntIn[b] ? sumIn[b] / cntIn[b] : 0) - (cntOut[b] ? sumOut[b] / cntOut[b] : 0);
+      return db - da;
+    });
+  }
+}
+
+const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
+function ensureSuite() {
+  if (SUITE_DATA) return Promise.resolve(SUITE_DATA);
+  if (!SUITE_PROMISE) SUITE_PROMISE = getJson('runs-suite.json').then(d => (SUITE_DATA = d)).catch(() => null);
+  return SUITE_PROMISE;
+}
+function loadTeamSamples(m, key) {
+  const parts = key.split(',');
+  if (parts.length !== 4) return Promise.resolve(null);
+  const shardId = m + '/' + parts[0] + '-' + parts[1];
+  if (SHARD_CACHE.has(shardId)) return Promise.resolve(SHARD_CACHE.get(shardId)[key] || null);
+  return Promise.all([ensureSuite(), getJson('samples/' + shardId + '.json').catch(() => null)]).then(([, shard]) => {
+    SHARD_CACHE.set(shardId, shard || {});
+    return (shard && shard[key]) || null;
+  });
+}
+
+function reconstructRun(run, suiteRun) {
+  const perms = run.ord;
+  const gems = perms.map(() => ({ P: null, S: null, Sp: null, D: null }));
+  const items = perms.map(() => []);
+  const RAINBOW_CAPE = 562;
+  // Exact 10-step order matching seeds/run.js EV: C0, C1, S0, C2, S1, C3, S2, C4, S3, C5
+  const evOrder = [
+    { kind: 'chest', i: 0, areaSlot: 0 },
+    { kind: 'chest', i: 1, areaSlot: 0 },
+    { kind: 'shop',  i: 0, areaSlot: 1 },
+    { kind: 'chest', i: 2, areaSlot: 1 },
+    { kind: 'shop',  i: 1, areaSlot: 2 },
+    { kind: 'chest', i: 3, areaSlot: 2 },
+    { kind: 'shop',  i: 2, areaSlot: 3 },
+    { kind: 'chest', i: 4, areaSlot: 3 },
+    { kind: 'shop',  i: 3, areaSlot: 4 },
+    { kind: 'chest', i: 5, areaSlot: 4 },
+  ];
+  for (const ev of evOrder) {
+    if (ev.kind === 'chest') {
+      const offered = suiteRun.c[ev.i][1];
+      const picks = run.c[ev.i] || [];
+      for (let p = 0; p < 4; p++) {
+        const id = offered[picks[p]];
+        if (id != null) {
+          const prev = items[p].length ? items[p][items[p].length - 1] : null;
+          items[p].push(id);
+          if (id === RAINBOW_CAPE && prev != null) items[p].push(prev);
+        }
+      }
+    } else {
+      const buys = run.s[ev.i] || [];
+      for (let p = 0; p < 4; p++) {
+        const b = buys[p];
+        if (!b || !Array.isArray(b[0])) continue;
+        for (const id of b[0]) {
+          const g = gemOfId(id);
+          if (g) gems[p][g.slot] = g.gem;
+        }
+      }
+    }
+  }
+  return { gems, items, evOrder };
+}
+
+function clearMaskBadges(mask, label) {
+  if (mask === null || mask === undefined) return '';
+  const b = (bit, txt) => '<span class="tag-pill ' + ((mask & bit) ? 'tag-ok' : 'tag-fail') + '">' + txt + ((mask & bit) ? ' ✓' : ' ✗') + '</span>';
+  return '<span style="display:inline-flex;align-items:center;gap:4px"><span style="color:var(--faint)">' + label + ':</span>' + b(1, '0-KO') + b(2, '1-KO') + b(4, '2-KO') + '</span>';
+}
+
+function renderSampleDetail(sam) {
+  const box = $('sampleBody');
+  if (!box) return;
+  if (!sam || !SUITE_DATA || !Array.isArray(SUITE_DATA.runs)) {
+    box.innerHTML = '<p class="empty" style="margin:0">No sample runs available for this team yet.</p>';
+    return;
+  }
+  const bucketList = sam[sampleBucket] || [];
+  if (!bucketList.length) {
+    box.innerHTML = '<p class="empty" style="margin:0">No sample runs in this bucket.</p>';
+    return;
+  }
+  if (sampleIdx >= bucketList.length) sampleIdx = 0;
+  const run = bucketList[sampleIdx];
+  const suiteRun = SUITE_DATA.runs[run.r];
+  if (!suiteRun) {
+    box.innerHTML = '<p class="empty" style="margin:0">Run layout #' + run.r + ' missing from runs-suite.json.</p>';
+    return;
+  }
+
+  const isCarry = mode === 'carry';
+  const coIdx = isCarry ? (run.co ?? 1) : -1;
+  const { gems, items, evOrder } = reconstructRun(run, suiteRun);
+
+  const pillsHtml = bucketList.map((r, i) => {
+    const b1Badge = isCarry && r.b1 != null
+      ? ' <span style="font-size:11px;color:' + ((r.b1c & 2) ? 'var(--pos)' : 'var(--neg)') + '">· B1 ' + fmtNum(r.b1) + ((r.b1c & 2) ? ' ✓' : ' ✗') + '</span>'
+      : '';
+    return '<button type="button" class="rpill" data-sam-idx="' + i + '" aria-pressed="' + (i === sampleIdx) + '">Run ' + (i + 1) + ' · <b>' + fmtNum(r.p) + '</b>' + b1Badge + '</button>';
+  }).join('');
+
+  const routeStr = (suiteRun.a || []).map(a => AREA_NAMES[a] || ('Area ' + a)).join(' → ');
+  const metaHtml =
+    '<div class="run-meta">' +
+      '<span><b>Route:</b> ' + esc(routeStr) + '</span>' +
+      '<span><b>Start Gold:</b> ' + suiteRun.g + 'g</span>' +
+      '<span><b>Final Party DPS:</b> ' + fmtNum(run.p) + (isCarry && run.e != null ? ' (KO-wt ' + fmtNum(run.e) + ')' : '') + '</span>' +
+      (isCarry && run.b1 != null ? '<span><b>1st Boss (Farrah):</b> ' + fmtNum(run.b1) + '</span>' : '') +
+      (isCarry ? clearMaskBadges(run.b1c, '1st Boss') + clearMaskBadges(run.fc, 'Final') : '') +
+    '</div>';
+
+  const sumDps = run.d.reduce((a, b) => a + b, 0) || run.p || 1;
+  const playersHtml = '<div class="pgrid">' + run.ord.map((cls, p) => {
+    const ck = CLS[cls];
+    const isC = isCarry && (p === 0 || p === coIdx);
+    const dps = run.d[p] ?? 0;
+    const share = Math.round((dps / sumDps) * 100);
+    const roleBadge = isCarry
+      ? '<span class="tag-pill ' + (isC ? 'tag-carry' : 'tag-noob') + '">' + (isC ? 'Carry · 75%' : 'Noob · 25%') + '</span>'
+      : '<span style="font-size:11.5px;color:var(--faint)">P' + (p + 1) + '</span>';
+    const b1Sub = isCarry && run.b1d && run.b1d[p] != null
+      ? ' · 1st Boss ' + fmtNum(run.b1d[p])
+      : '';
+    const gemsHtml = SLOT_KEYS.map(sl => {
+      const gKey = gems[p][sl];
+      if (!gKey) return '<span style="font-size:11px;color:var(--faint);padding:2px 5px;border-radius:6px;border:1px dashed var(--line)" title="Base ' + SLOT_FULL[sl] + '">' + sl + '</span>';
+      const ab = GT[cls] && GT[cls][sl] ? GT[cls][sl].ability : '';
+      return '<span title="' + esc(gKey[0].toUpperCase() + gKey.slice(1) + ' ' + SLOT_FULL[sl] + (ab ? ' · ' + ab : '')) + '">' + gemIco(gKey, 22, sl) + '</span>';
+    }).join('');
+    const itemsHtml = items[p].map(id => {
+      const meta = IT[id];
+      const tip = meta ? (meta[0] + (meta[3] ? ' — ' + meta[3] : '')) : ('#' + id);
+      return '<span title="' + esc(tip) + '">' + ico(id, 24) + '</span>';
+    }).join('');
+    return '<div class="pcard' + (isC ? ' is-carry' : '') + '">' +
+      '<div class="pcard-top"><span class="pcard-cls">' + clsIco(cls, 24) + '<span>P' + (p + 1) + ' ' + esc(ck.name) + '</span></span>' + roleBadge + '</div>' +
+      '<div class="pcard-dps"><b>' + fmtNum(dps) + '</b><span>' + share + '% share' + b1Sub + '</span></div>' +
+      '<div class="dps-bar"><i style="width:' + Math.max(4, Math.min(100, share * 2.2)) + '%;background:' + ck.col + '"></i></div>' +
+      '<div class="pcard-gems">' + gemsHtml + '</div>' +
+      '<div class="pcard-items">' + itemsHtml + '</div>' +
+      '<div class="pcard-foot"><span>Lv ' + ((run.lv && run.lv[p]) ?? 1) + '</span><span>' + ((run.g && run.g[p]) ?? 0) + 'g left</span></div>' +
+    '</div>';
+  }).join('') + '</div>';
+
+  const stepCards = [];
+  for (const ev of evOrder) {
+    const areaId = (suiteRun.a || [])[ev.areaSlot];
+    const areaName = AREA_NAMES[areaId] || ('Area ' + ev.areaSlot);
+    if (ev.kind === 'chest') {
+      const [colCode, offered] = suiteRun.c[ev.i];
+      const [colName, colCss] = CHEST_COL[colCode] || ['Chest', '#aaa'];
+      const picks = run.c[ev.i] || [];
+      const ownerOfIdx = {};
+      for (let p = 0; p < 4; p++) {
+        if (picks[p] >= 0) ownerOfIdx[picks[p]] = p;
+      }
+      const rowsHtml = offered.map((id, j) => {
+        const meta = IT[id];
+        const name = meta ? meta[0] : ('#' + id);
+        const tip = meta ? (meta[0] + (meta[2] ? ' [' + meta[2] + ']' : '') + (meta[3] ? ' — ' + meta[3] : '')) : ('#' + id);
+        const p = ownerOfIdx[j];
+        if (p === undefined) {
+          return '<div class="coffer skip" title="' + esc(tip) + '"><div class="coffer-item">' + ico(id, 22) + '<span class="coffer-name">' + esc(name) + '</span></div><span class="coffer-who">Skipped</span></div>';
+        }
+        const cls = run.ord[p];
+        return '<div class="coffer" title="' + esc(tip) + '"><div class="coffer-item">' + ico(id, 22) + '<span class="coffer-name">' + esc(name) + '</span></div><span class="coffer-who">' + clsIco(cls, 16) + 'P' + (p + 1) + ' ' + esc(CLS[cls].name.slice(0, 5)) + '</span></div>';
+      }).join('');
+      stepCards.push(
+        '<div class="step-card">' +
+          '<div class="step-head"><span class="step-title"><i class="ch-dot" style="background:' + colCss + '"></i>Chest ' + (ev.i + 1) + ' · ' + colName + '</span><span class="step-sub">' + esc(areaName) + '</span></div>' +
+          '<div class="chest-offers">' + rowsHtml + '</div>' +
+        '</div>'
+      );
+      if (isCarry && ev.i === 2 && run.b1 != null) {
+        const b1Players = (run.b1d || []).map((v, p) => '<span style="display:inline-flex;align-items:center;gap:4px">' + clsIco(run.ord[p], 16) + 'P' + (p + 1) + ' <b>' + fmtNum(v) + '</b></span>').join(' · ');
+        stepCards.push(
+          '<div class="step-card is-boss">' +
+            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>1st Boss Checkpoint — Farrah</h3><span style="font-size:13.5px;color:var(--ink)"><b>' + fmtNum(run.b1) + '</b> KO-wt DPS (0-KO ' + fmtNum(run.b1p ?? run.b1) + ')</span>' + clearMaskBadges(run.b1c, 'Clear') + '</div>' +
+            '<div style="font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px">' + b1Players + '</div>' +
+          '</div>'
+        );
+      }
+    } else {
+      const [potions, sGems] = suiteRun.s[ev.i];
+      const stockChips = [
+        ...sGems.map(([id, pr]) => {
+          const g = gemOfId(id);
+          return '<span class="stock-chip" title="' + esc(gemLabel(id, null)) + '">' + (g ? gemIco(g.gem, 16, g.slot) : '') + esc(g ? (g.gem[0].toUpperCase() + g.gem.slice(1) + ' ' + g.slot) : ('#' + id)) + ' <b>' + pr + 'g</b></span>';
+        }),
+        ...potions.map(([id, pr]) => '<span class="stock-chip">' + esc((POTION_NAMES[id] || ('#' + id)).replace(' Potion', '').replace('Essence of ', 'Ess. ')) + ' <b>' + pr + 'g</b></span>'),
+      ].join('');
+      const buys = run.s[ev.i] || [];
+      const buysHtml = run.ord.map((cls, p) => {
+        const b = buys[p] || [[], 0, 0];
+        const [ids, lv, gLeft] = b;
+        const chips = [];
+        for (const id of ids) {
+          const g = gemOfId(id);
+          if (g) chips.push('<span style="display:inline-flex;align-items:center;gap:3px" title="' + esc(gemLabel(id, cls)) + '">' + gemIco(g.gem, 16, g.slot) + '<b>' + g.gem[0].toUpperCase() + g.slot + '</b></span>');
+          else chips.push('<span style="color:var(--gold)">' + esc((POTION_NAMES[id] || ('#' + id)).replace(' Potion', '')) + '</span>');
+        }
+        if (lv > 0) chips.push('<span style="color:var(--pos);font-weight:700">+' + lv + ' Lv</span>');
+        const listStr = chips.length ? chips.join(' · ') : '<span style="color:var(--faint)">Saved</span>';
+        return '<div class="sbuy"><span class="sbuy-who">' + clsIco(cls, 16) + 'P' + (p + 1) + ' ' + esc(CLS[cls].name.slice(0, 5)) + '</span><span class="sbuy-list">' + listStr + ' <span class="sbuy-gold">(' + gLeft + 'g)</span></span></div>';
+      }).join('');
+      stepCards.push(
+        '<div class="step-card">' +
+          '<div class="step-head"><span class="step-title">Shop ' + (ev.i + 1) + '</span><span class="step-sub">' + esc(areaName) + '</span></div>' +
+          '<div class="shop-stock">' + stockChips + '</div>' +
+          '<div class="shop-buys">' + buysHtml + '</div>' +
+        '</div>'
+      );
+    }
+  }
+
+  box.innerHTML =
+    '<div class="run-pills">' + pillsHtml + '</div>' +
+    metaHtml +
+    playersHtml +
+    '<div class="timeline">' + stepCards.join('') + '</div>';
+}
+
+let sampleReqGen = 0;
+function renderSpotlight() {
+  const el = $('teamSpotlight');
+  const mData = TEAMS_DATA && TEAMS_DATA[mode];
+  const idx = TEAM_INDEX[mode];
+  if (!mData || !idx.size) { el.classList.add('hide'); return; }
+
+  if (!selectedKey || !idx.has(selectedKey)) {
+    selectedKey = mData.teams[0][0];
+  }
+  const rec = idx.get(selectedKey);
+  if (!rec) { el.classList.add('hide'); return; }
+
+  const total = idx.size;
+  const topPct = Math.max(0.1, (rec.rank / total) * 100);
+  const topTxt = topPct < 10 ? topPct.toFixed(1) : Math.round(topPct);
+  const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
+  const synCol = rec.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
+  const rMap = clsRankMap(mode);
+  const orderedMembers = [...rec.members].sort((a, b) => rMap[a] - rMap[b]);
+  const memberPills = orderedMembers.map(k => '<span class="tpill">' + clsIco(k, 20) + esc(CLS[k].name) + '</span>').join('');
+
+  const pairList = [];
+  const seenPk = new Set();
+  for (let i = 0; i < 4; i++) {
+    for (let j = i + 1; j < 4; j++) {
+      const pk = rec.members[i] + ',' + rec.members[j];
+      if (seenPk.has(pk)) continue;
+      seenPk.add(pk);
+      const pv = mData.pairs && mData.pairs[pk];
+      if (pv) {
+        const [pa, pb] = rMap[rec.members[i]] <= rMap[rec.members[j]] ? [rec.members[i], rec.members[j]] : [rec.members[j], rec.members[i]];
+        pairList.push({ a: pa, b: pb, coef: pv[0] });
+      }
+    }
+  }
+  pairList.sort((x, y) => Math.abs(y.coef) - Math.abs(x.coef));
+  const topPairs = pairList.filter(p => Math.abs(p.coef) >= 25).slice(0, 3);
+
+  const allowDups = !!mData.hasDuplicates;
+  const inTeam = new Set(rec.members);
+  const swaps = [];
+  const seenSwapKey = new Set();
+  for (let s = 0; s < 4; s++) {
+    for (const cand of CLS_KEYS) {
+      if (cand === rec.members[s]) continue;
+      if (!allowDups && inTeam.has(cand)) continue;
+      const next = rec.members.slice();
+      next[s] = cand;
+      const nk = next.sort().join(',');
+      if (seenSwapKey.has(nk)) continue;
+      seenSwapKey.add(nk);
+      const nrec = idx.get(nk);
+      if (nrec && nrec.score > rec.score) {
+        swaps.push({ key: nk, from: rec.members[s], to: cand, gain: nrec.score - rec.score, rank: nrec.rank, score: nrec.score });
+      }
+    }
+  }
+  swaps.sort((a, b) => b.gain - a.gain);
+  const bestSwaps = swaps.slice(0, 2);
+
+  const b1Metrics = rec.b1Score != null
+    ? '<div class="tr-m" title="Area 1 Boss (Farrah) KO-weighted DPS &amp; clear rate (2-KO clear: ' + (rec.b1Clr2 ?? '–') + '%)"><span>1st Boss (Farrah)</span><b>' + fmtNum(rec.b1Score) + (rec.b1Clr != null ? ' · <span style="color:var(--pos)">' + rec.b1Clr + '%</span>' : '') + '</b></div>' +
+      (rec.finClr != null ? '<div class="tr-m"><span>Final Clear</span><b style="color:var(--pos)">' + rec.finClr + '%</b></div>' : '')
+    : '';
+
+  const pairsHtml = topPairs.length
+    ? '<span class="tr-lab">Pair synergies:</span>' + topPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.a, 16) + esc(CLS[p.a].name) + ' + ' + clsIco(p.b, 16) + esc(CLS[p.b].name) + ' <b>' + sg(p.coef) + '</b></span>').join('')
+    : '';
+  const swapsHtml = bestSwaps.length
+    ? '<span class="tr-lab">Best 1-swap:</span>' + bestSwaps.map(sw => '<button type="button" class="swap-btn" data-sel-team="' + sw.key + '">' + clsIco(sw.from, 16) + esc(CLS[sw.from].name) + ' → ' + clsIco(sw.to, 16) + esc(CLS[sw.to].name) + ' <b>+' + fmtNum(sw.gain) + '</b> (#' + sw.rank + ')</button>').join('')
+    : '<span class="syn-pill pos">★ #1 team in ' + modeLabel + '</span>';
+
+  const samplesArea = mData.hasSamples
+    ? '<div class="samples-box">' +
+        '<div class="sam-head">' +
+          '<div><h3>Sample Runs (5 Bad · 5 Average · 5 Good)</h3><div style="font-size:12.5px;color:var(--faint)">Inspect exact chests, shops, final loadouts, and individual DPS estimates</div></div>' +
+          '<div class="sam-tabs" role="group" aria-label="Sample run bucket">' +
+            '<button type="button" class="b-bad" data-sam-bucket="bad" aria-pressed="' + (sampleBucket === 'bad') + '">5 Bad Runs</button>' +
+            '<button type="button" class="b-avg" data-sam-bucket="avg" aria-pressed="' + (sampleBucket === 'avg') + '">5 Average Runs</button>' +
+            '<button type="button" class="b-good" data-sam-bucket="good" aria-pressed="' + (sampleBucket === 'good') + '">5 Good Runs</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="sampleBody"><p class="empty" style="margin:0">Loading sample runs…</p></div>' +
+      '</div>'
+    : '<div class="samples-box"><div style="font-size:13px;color:var(--mute)"><b>Sample Runs (5 bad / 5 average / 5 good):</b> Ready to display shops, chests, and individual DPS once the 4P rollout benchmark shards are imported into <code>team-ranker/samples/</code>.</div></div>';
+
+  el.classList.remove('hide');
+  el.innerHTML =
+    '<div class="tr-top">' +
+      '<div class="tr-main">' +
+        '<span class="tr-tier" style="background:' + TCOL[rec.tier] + '">' + rec.tier + '</span>' +
+        '<div style="display:grid;gap:6px">' +
+          '<div class="team-pills">' + memberPills + '</div>' +
+          '<div class="tr-dps"><span class="tr-val">' + fmtNum(rec.score) + '</span><span class="tr-unit">Final Party DPS · ' + modeLabel + '</span><span class="tr-rank">#' + rec.rank + ' / ' + fmtNum(total) + ' · Top ' + topTxt + '%</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tr-metrics">' +
+        b1Metrics +
+        '<div class="tr-m"><span>Median</span><b>' + fmtNum(rec.med) + '</b></div>' +
+        '<div class="tr-m"><span>P10 – P90</span><b>' + fmtNum(rec.p10) + '–' + fmtNum(rec.p90) + '</b></div>' +
+        '<div class="tr-m"><span>Synergy</span><b style="color:' + synCol + '">' + sg(rec.syn) + '</b></div>' +
+        '<div class="tr-m"><span>Runs</span><b>' + fmtNum(rec.n) + '</b></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tr-subrow">' + pairsHtml + swapsHtml + '<a class="draft-btn" style="margin-left:auto" href="../party/?mode=' + mode + '&team=' + rec.key + '">Draft &amp; Chest Split →</a></div>' +
+    samplesArea;
+
+  if (mData.hasSamples) {
+    const gen = ++sampleReqGen;
+    const mSnap = mode, kSnap = rec.key;
+    loadTeamSamples(mSnap, kSnap).then(sam => {
+      if (gen !== sampleReqGen) return;
+      renderSampleDetail(sam);
+    });
+  }
+}
+
+function renderRankerTable() {
+  const mData = TEAMS_DATA && TEAMS_DATA[mode];
+  const idx = TEAM_INDEX[mode];
+  if (!mData || !idx.size) {
+    $('rankerMount').innerHTML = '<p class="empty">Loading 4P team rankings…</p>';
+    return;
+  }
+  const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
+  const clsByParty = CLASS_RANK_ORDER[mode] || CLS_KEYS;
+  const rMap = clsRankMap(mode);
+  const hasDups = !!mData.hasDuplicates;
+  const hasBoss1 = !!mData.hasBoss1;
+  if (!hasBoss1 && (rankerSort === 'b1Score' || rankerSort === 'b1Clr')) rankerSort = 'score';
+
+  let rows = [...idx.values()];
+  if (hasDups && !rankerDups) rows = rows.filter(r => !r.isDup);
+  if (rankerInc.length) rows = rows.filter(r => rankerInc.every(c => r.members.includes(c)));
+  if (rankerExc.length) rows = rows.filter(r => rankerExc.every(c => !r.members.includes(c)));
+
+  rows.sort((a, b) => {
+    if (rankerSort === 'b1Score') return (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
+    if (rankerSort === 'b1Clr') return (b.b1Clr ?? -1) - (a.b1Clr ?? -1) || (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
+    if (rankerSort === 'med') return b.med - a.med || b.score - a.score;
+    if (rankerSort === 'p90') return b.p90 - a.p90 || b.score - a.score;
+    if (rankerSort === 'syn') return b.syn - a.syn || b.score - a.score;
+    return b.score - a.score;
+  });
+
+  const shown = rows.slice(0, rankerLimit);
+  const incChips = clsByParty.map(k => {
+    const ck = CLS[k], st = mData.classes[k];
+    const on = rankerInc.includes(k), dis = !on && rankerInc.length >= 3;
+    const tip = ck.name + (st ? ' · Avg party ' + fmtNum(st.partyMean) + ' · Self ' + fmtNum(st.selfMean) : '');
+    return '<button type="button" class="rchip" data-r-inc="' + k + '" aria-pressed="' + on + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
+  }).join('');
+
+  const excRowHtml = (showRankerExc || rankerExc.length)
+    ? '<div class="rfilter-row"><span class="tr-lab">Exclude:</span>' + clsByParty.map(k => {
+        const ck = CLS[k], on = rankerExc.includes(k);
+        return '<button type="button" class="rchip exc" data-r-exc="' + k + '" aria-pressed="' + on + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
+      }).join('') + '</div>'
+    : '';
+
+  const sortDefs = [
+    ['score', 'Final DPS'],
+    ...(hasBoss1 ? [['b1Score', '1st Boss DPS'], ['b1Clr', '1st Boss Clear %']] : []),
+    ['med', 'Median'],
+    ['p90', 'P90 Highroll'],
+    ['syn', 'Synergy'],
+  ];
+  const sortBtns = sortDefs.map(([k, lab]) => '<button type="button" data-r-sort="' + k + '" aria-pressed="' + (rankerSort === k) + '">' + lab + '</button>').join('');
+  const dupToggleHtml = hasDups
+    ? '<div class="seg" role="group" aria-label="Duplicate classes">' +
+        '<button type="button" data-r-dups="1" aria-pressed="' + rankerDups + '">All w/ dups (' + fmtNum(idx.size) + ')</button>' +
+        '<button type="button" data-r-dups="0" aria-pressed="' + (!rankerDups) + '">Distinct (1,001)</button>' +
+      '</div>'
+    : '';
+
+  const hasFilter = rankerInc.length > 0 || rankerExc.length > 0 || (hasDups && !rankerDups);
+  const tbody = shown.map((r, i) => {
+    const isSel = r.key === selectedKey;
+    const pills = [...r.members].sort((a, b) => rMap[a] - rMap[b]).map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
+    const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
+    const rankCell = rankerSort === 'score' && !hasFilter
+      ? '<b>#' + r.rank + '</b>'
+      : '<b>#' + (i + 1) + '</b> <span style="font-size:11.5px;color:var(--faint)">(#' + r.rank + ')</span>';
+    const b1Cells = hasBoss1
+      ? '<td style="font-weight:700">' + (r.b1Score != null ? fmtNum(r.b1Score) : '–') + '</td>' +
+        '<td style="color:var(--pos);font-weight:700" title="1st Boss 2-KO clear: ' + (r.b1Clr2 ?? '–') + '% · Final clear: ' + (r.finClr ?? '–') + '%">' + (r.b1Clr != null ? r.b1Clr + '%' : '–') + '</td>'
+      : '';
+    return '<tr class="' + (isSel ? 'cur-team' : '') + '" data-sel-team="' + r.key + '" title="Click to inspect team details &amp; 15 sample runs">' +
+      '<td>' + rankCell + '</td>' +
+      '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
+      '<td><div class="team-pills">' + pills + (isSel ? '<span class="tag-pill tag-carry">Selected</span>' : '') + '</div></td>' +
+      '<td style="font-weight:700;color:var(--ink)">' + fmtNum(r.score) + '</td>' +
+      b1Cells +
+      '<td>' + fmtNum(r.med) + '</td>' +
+      '<td style="color:var(--mute)">' + fmtNum(r.p10) + '–' + fmtNum(r.p90) + '</td>' +
+      '<td style="color:' + synCol + ';font-weight:700">' + sg(r.syn) + '</td>' +
+      '<td style="color:var(--faint)">' + fmtNum(r.n) + '</td>' +
+      '<td><a class="draft-btn" href="../party/?mode=' + mode + '&team=' + r.key + '" data-stop="1">Draft →</a></td>' +
+    '</tr>';
+  }).join('');
+
+  const moreBtn = rows.length > shown.length
+    ? '<div style="text-align:center;padding-top:6px"><button type="button" class="btn subtle" data-r-more="1">Show all ' + fmtNum(rows.length) + ' matching teams</button></div>'
+    : '';
+  const b1Heads = hasBoss1 ? '<th>1st Boss</th><th>1st Clr%</th>' : '';
+
+  $('rankerMount').innerHTML =
+    '<div class="ranker-wrap">' +
+      '<div class="ranker-bar">' +
+        '<div class="rfilter-row">' +
+          '<span class="tr-lab">Must include (' + rankerInc.length + '/3):</span>' +
+          incChips +
+          '<button type="button" class="btn subtle" style="margin-left:auto" data-r-toggle-exc="1">' + (showRankerExc || rankerExc.length ? 'Hide exclude' : 'Exclude classes') + '</button>' +
+          ((rankerInc.length || rankerExc.length) ? '<button type="button" class="btn subtle" data-r-clear="1">Clear</button>' : '') +
+        '</div>' +
+        excRowHtml +
+        '<div class="rfilter-row" style="justify-content:space-between">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tr-lab">Sort by:</span><div class="seg" role="group" aria-label="Sort teams">' + sortBtns + '</div>' + dupToggleHtml + '</div>' +
+          '<span style="font-size:12.5px;color:var(--faint)">' + fmtNum(rows.length) + ' / ' + fmtNum(idx.size) + ' teams · ' + modeLabel + ' avg ' + fmtNum(mData.grandMean) + ' DPS · ' + fmtNum(mData.uniqueRuns) + ' runs</span>' +
+        '</div>' +
+      '</div>' +
+      (shown.length
+        ? '<div class="scroll"><table class="tb"><thead><tr><th>Rank</th><th>Tier</th><th>4-Class Team</th><th>Final DPS</th>' + b1Heads + '<th>Median</th><th>P10 – P90</th><th>Synergy</th><th>Runs</th><th></th></tr></thead><tbody>' + tbody + '</tbody></table></div>' + moreBtn
+        : '<p class="empty">No 4-class teams match those include/exclude filters.</p>') +
+    '</div>';
+}
+
+function renderAll() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
+  document.title = modeLabel + ' Team Ranker & Sample Runs — Rabbit and Steel';
+  renderSpotlight();
+  renderRankerTable();
+}
+
+// Events
+$('modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === mode) return;
+  mode = b.dataset.mode;
+  sampleIdx = 0;
+  syncUrl();
+  renderAll();
+});
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-stop]')) return;
+  const sb = e.target.closest('[data-sam-bucket]');
+  if (sb) {
+    sampleBucket = sb.dataset.samBucket;
+    sampleIdx = 0;
+    renderSpotlight();
+    return;
+  }
+  const si = e.target.closest('[data-sam-idx]');
+  if (si) {
+    sampleIdx = +si.dataset.samIdx;
+    const mData = TEAMS_DATA && TEAMS_DATA[mode];
+    if (mData && mData.hasSamples && selectedKey) {
+      loadTeamSamples(mode, selectedKey).then(sam => renderSampleDetail(sam));
+    }
+    return;
+  }
+  const sel = e.target.closest('[data-sel-team]');
+  if (sel) {
+    selectedKey = sel.dataset.selTeam;
+    sampleIdx = 0;
+    syncUrl();
+    renderAll();
+    $('teamSpotlight').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const rInc = e.target.closest('[data-r-inc]');
+  if (rInc) {
+    const k = rInc.dataset.rInc;
+    if (rankerInc.includes(k)) rankerInc = rankerInc.filter(x => x !== k);
+    else if (rankerInc.length < 3) { rankerInc = [...rankerInc, k]; rankerExc = rankerExc.filter(x => x !== k); }
+    rankerLimit = 100;
+    renderRankerTable();
+    return;
+  }
+  const rExc = e.target.closest('[data-r-exc]');
+  if (rExc) {
+    const k = rExc.dataset.rExc;
+    if (rankerExc.includes(k)) rankerExc = rankerExc.filter(x => x !== k);
+    else { rankerExc = [...rankerExc, k]; rankerInc = rankerInc.filter(x => x !== k); }
+    rankerLimit = 100;
+    renderRankerTable();
+    return;
+  }
+  if (e.target.closest('[data-r-toggle-exc]')) {
+    showRankerExc = !showRankerExc;
+    renderRankerTable();
+    return;
+  }
+  if (e.target.closest('[data-r-clear]')) {
+    rankerInc = []; rankerExc = []; rankerLimit = 100;
+    renderRankerTable();
+    return;
+  }
+  const rSort = e.target.closest('[data-r-sort]');
+  if (rSort) {
+    rankerSort = rSort.dataset.rSort;
+    renderRankerTable();
+    return;
+  }
+  const rDups = e.target.closest('[data-r-dups]');
+  if (rDups) {
+    rankerDups = rDups.dataset.rDups === '1';
+    rankerLimit = 100;
+    renderRankerTable();
+    return;
+  }
+  if (e.target.closest('[data-r-more]')) {
+    rankerLimit = 3000;
+    renderRankerTable();
+  }
+});
+
+// Boot
+const loadScript = (src, getGlobal) => new Promise(res => {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = () => res(getGlobal() || {});
+  s.onerror = () => res({});
+  document.head.appendChild(s);
+});
+
+restoreState();
+Promise.all([
+  loadScript(BASE + 'item-text.js', () => window.RNS_ITEM_TEXT),
+  loadScript(TIER_BASE + 'gem-text.js', () => window.RNS_GEM_TEXT),
+  getJson('../party/teams-4p.json').catch(() => null),
+]).then(([it, gt, td]) => {
+  IT = it; GT = gt; ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b);
+  if (!td) {
+    $('rankerMount').innerHTML = '<p class="empty">Could not load <code>../party/teams-4p.json</code>.</p>';
+    return;
+  }
+  indexTeamsData(td);
+  renderAll();
+});
+}
+</script>
+</body>
+</html>

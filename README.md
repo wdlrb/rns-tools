@@ -5,7 +5,8 @@ Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item
 **Live site:** https://wdlrb.github.io/rns-tools/
 
 - [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, Heavyblade)
-- [4P Party Draft & Team Ranker](https://wdlrb.github.io/rns-tools/party/) (4P Normal & 4P Carry side-by-side tier lists, 1,001-team final-DPS ranker, optimal chest loot split, and Carry noob targets)
+- [4P Party Draft & Chest Splitter](https://wdlrb.github.io/rns-tools/party/) (4P Normal & 4P Carry side-by-side tier lists, optimal chest loot split, and Carry noob targets)
+- [4P Team Ranker & Sample Runs](https://wdlrb.github.io/rns-tools/team-ranker/) (4P Normal & 4P Carry team rankings incl. 1st Boss Farrah, plus 5 bad / 5 average / 5 good sample runs with shops, chests, and individual DPS)
 - [4P Class Tier List](https://wdlrb.github.io/rns-tools/class-tier-list/) (all 14 classes ranked S+ to D with concrete team-sheet numbers, personal DPS vs team-lift, and synergy breakdowns)
 - [Reloaded II Mods](https://wdlrb.github.io/rns-tools/mods/) ([GitHub Releases](https://github.com/wdlrb/rns-tools/releases)):
   - **Run Advisor v1.0.3** — [Download `RNSReloaded.RunAdvisor-1.0.3.zip`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v1.0.3/RNSReloaded.RunAdvisor-1.0.3.zip) (Reloaded II + RNSReloaded (Node.js 22 bundled), 86.7 MB) · [`RNSReloaded.RunAdvisor.1.0.3.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v1.0.3/RNSReloaded.RunAdvisor.1.0.3.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v1.0.3) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#run-advisor)

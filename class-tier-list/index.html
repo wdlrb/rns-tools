@@ -142,7 +142,7 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
   <div class="wrap">
     <div class="crumb">
       <a href="../">&larr; Rabbit and Steel Tools</a>
-      <a href="../party/?view=ranker">4P Team Ranker (1,001 Teams)</a>
+      <a href="../team-ranker/">4P Team Ranker &amp; Sample Runs</a>
       <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
       <a href="../tier-list/">Item &amp; Gem Tier Lists</a>
     </div>
@@ -169,7 +169,7 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
     <section class="takeaways hide" id="takeaways" aria-label="Key findings"></section>
     <section id="mainWrap"></section>
     <footer id="footNote">
-      Ranked from <a href="../party/?view=ranker"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps from 15,000-decision 4P solver rollouts). Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.
+      Ranked from <a href="../team-ranker/"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps from 15,000-decision 4P solver rollouts). Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.
     </footer>
   </div>
 </main>
@@ -243,17 +243,14 @@ function syncUrl() {
 
 function analyzeMode(data, m) {
   const md = data[m];
-  const teams = md.teams.map((t, i) => ({
-    rank: i + 1,
-    key: t[0],
-    members: t[0].split(','),
-    score: t[1],
-    med: t[2],
-    p10: t[3],
-    p90: t[4],
-    syn: t[5],
-    n: t[6],
-  }));
+  const teams = md.teams
+    .map(t => {
+      const members = t[0].split(',');
+      const isDup = members[0] === members[1] || members[1] === members[2] || members[2] === members[3];
+      return { key: t[0], members, isDup, score: t[1], med: t[2], p10: t[3], p90: t[4], syn: t[5], n: t[6] };
+    })
+    .filter(t => !t.isDup)
+    .map((t, i) => ({ ...t, rank: i + 1 }));
   const sPlusCut = md.tiers[0][1];
   const sCut = md.tiers[1][1];
   const nSPlus = teams.filter(t => t.score >= sPlusCut).length;
@@ -301,6 +298,9 @@ function analyzeMode(data, m) {
       selfMed: st.selfMed,
       selfDelta,
       supportLift,
+      b1Mean: st.b1Mean ?? null,
+      b1Clr: st.b1Clr ?? null,
+      finClr: st.finClr ?? null,
       avgRank,
       sPlus,
       sAndUp,
@@ -322,10 +322,15 @@ function analyzeMode(data, m) {
   bySelf.forEach((r, i) => { r.selfRank = i + 1; });
   const byLift = [...rows].sort((a, b) => b.supportLift - a.supportLift);
   byLift.forEach((r, i) => { r.liftRank = i + 1; });
+  const hasBoss1 = rows.some(r => r.b1Mean != null);
+  if (hasBoss1) {
+    [...rows].sort((a, b) => (b.b1Mean ?? -1) - (a.b1Mean ?? -1)).forEach((r, i) => { r.b1Rank = i + 1; });
+  }
 
   return {
     mode: m,
     grandMean: md.grandMean,
+    hasBoss1,
     uniqueRuns: md.uniqueRuns,
     avgSelf,
     nSPlus,
@@ -511,7 +516,9 @@ function renderCards(an, otherAn) {
           '<div class="mbox"><div class="mbox-k">Avg Comp Rank</div><div class="mbox-v">#' + Math.round(r.avgRank) + '</div><div class="mbox-s">of 1,001 (avg #501)</div></div>' +
           '<div class="mbox"><div class="mbox-k">S+ &amp; Top 50</div><div class="mbox-v">' + r.sPlus + '/' + an.nSPlus + ' S+</div><div class="mbox-s">' + r.top50 + '/50 Top 50 · ' + r.top100 + '/100 Top 100</div></div>' +
           '<div class="mbox"><div class="mbox-k">Ceiling / Floor</div><div class="mbox-v">#' + r.best.rank + ' / #' + r.worst.rank + '</div><div class="mbox-s">' + fmtNum(r.best.score) + ' – ' + fmtNum(r.worst.score) + '</div></div>' +
-          '<div class="mbox"><div class="mbox-k">Bottom 100</div><div class="mbox-v ' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '/100</div><div class="mbox-s">Median party ' + fmtNum(r.partyMed) + '</div></div>' +
+          (r.b1Mean != null
+            ? '<div class="mbox"><div class="mbox-k">1st Boss (Farrah)</div><div class="mbox-v">' + fmtNum(r.b1Mean) + (r.b1Clr != null ? ' <span class="pos" style="font-size:13.5px">' + r.b1Clr + '%</span>' : '') + '</div><div class="mbox-s">#' + r.b1Rank + '/14 · Bot100 ' + r.bot100 + '</div></div>'
+            : '<div class="mbox"><div class="mbox-k">Bottom 100</div><div class="mbox-v ' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '/100</div><div class="mbox-s">Median party ' + fmtNum(r.partyMed) + '</div></div>') +
         '</div>' +
         '<ul class="reasons">' + reasons.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
         '<div class="ccard-foot">' +
