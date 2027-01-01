@@ -326,7 +326,69 @@
       };
     }
 
-    function detectPlayerCards(imgData, w, h, panel) {
+    function scoreCardAtCx(src, mCtx, panel, baseCx) {
+      const moveDxs = [-141, -47, 47, 141];
+      let bestScore = -1;
+      let bestCx = baseCx;
+      let bestMinStd = 0;
+      for (const dx of [-4, 0, 4]) {
+        const cx = baseCx + dx;
+        const moveVecs = [];
+        let minStd = 1e9;
+        for (let mi = 0; mi < 4; mi++) {
+          const boxX = panel.originX + (cx + moveDxs[mi] - 42) * panel.sx;
+          const boxY = panel.originY + (370 - 42) * panel.sy;
+          const bw = 84 * panel.sx, bh = 84 * panel.sy;
+          mCtx.drawImage(src, boxX + bw * 0.10, boxY + bh * 0.10, bw * 0.75, bh * 0.75, 0, 0, MOVE_SZ, MOVE_SZ);
+          const d = mCtx.getImageData(0, 0, MOVE_SZ, MOVE_SZ).data;
+          const g = new Float32Array(MOVE_SZ * MOVE_SZ);
+          let sum = 0;
+          for (let p = 0; p < g.length; p++) {
+            const v = 0.299 * d[p * 4] + 0.587 * d[p * 4 + 1] + 0.114 * d[p * 4 + 2];
+            g[p] = v;
+            sum += v;
+          }
+          const mean = sum / g.length;
+          let sq = 0;
+          for (let p = 0; p < g.length; p++) { const dv = g[p] - mean; sq += dv * dv; }
+          const std = Math.sqrt(sq / g.length);
+          if (std < minStd) minStd = std;
+          moveVecs.push(normalizeZeroMeanUnit(g));
+        }
+        let topClsScore = -1;
+        for (let ci = 0; ci < state.moveTemplates.length; ci++) {
+          const mt = state.moveTemplates[ci];
+          let tot = 0;
+          for (let mi = 0; mi < 4; mi++) tot += dot(moveVecs[mi], mt.vecs[mi]);
+          const sc = tot / 4;
+          if (sc > topClsScore) topClsScore = sc;
+        }
+        if (topClsScore > bestScore) {
+          bestScore = topClsScore;
+          bestCx = cx;
+          bestMinStd = minStd;
+        }
+      }
+      return { cx: bestCx, score: bestScore, minStd: bestMinStd };
+    }
+
+    function detectPlayerCards(src, imgData, w, h, panel) {
+      // Primary: palette-invariant move-template detection across canonical 1P/2P/3P/4P card grids
+      // (works for every character color palette, including light/white/pastel card interiors)
+      const mWork = makeCanvas(MOVE_SZ, MOVE_SZ);
+      const mCtx = mWork.getContext('2d', { willReadFrequently: true });
+      const evenSlots = [312, 744, 1176, 1608].map(cx => scoreCardAtCx(src, mCtx, panel, cx));
+      const oddSlots = [528, 960, 1392].map(cx => scoreCardAtCx(src, mCtx, panel, cx));
+      const evenHits = evenSlots.filter(s => s.score >= 0.25 && s.minStd >= 12);
+      const oddHits = oddSlots.filter(s => s.score >= 0.25 && s.minStd >= 12);
+      const evenSum = evenHits.reduce((a, b) => a + b.score, 0);
+      const oddSum = oddHits.reduce((a, b) => a + b.score, 0);
+      if (evenHits.length || oddHits.length) {
+        const chosen = evenSum >= oddSum ? evenHits : oddHits;
+        return chosen.map(s => s.cx);
+      }
+
+      // Fallback: relaxed dark-column scan (handles custom/cropped layouts)
       const d = imgData.data;
       const yA = Math.max(0, Math.round(panel.originY + 660 * panel.sy));
       const yB = Math.min(h - 1, Math.round(panel.originY + 760 * panel.sy));
@@ -339,7 +401,7 @@
         let dark = 0;
         for (let y = yA; y < yB; y += 2) {
           const i = (y * w + x) * 4;
-          if (d[i] < 24 && d[i + 1] < 24 && d[i + 2] < 30) dark++;
+          if (d[i] < 48 && d[i + 1] < 48 && d[i + 2] < 54) dark++;
         }
         if (dark / (spanY / 2) > 0.72) darkCol[x] = 1;
       }
@@ -357,17 +419,7 @@
         }
       }
 
-      if (cards.length >= 1 && cards.length <= 4) return cards;
-      const fallback = [];
-      for (const cx of [312, 744, 1176, 1608]) {
-        const px = Math.round(panel.originX + cx * panel.sx);
-        const py = Math.round(panel.originY + 720 * panel.sy);
-        if (px >= 0 && px < w && py >= 0 && py < h) {
-          const i = (py * w + px) * 4;
-          if (d[i] < 25 && d[i + 1] < 25 && d[i + 2] < 32) fallback.push(cx);
-        }
-      }
-      return fallback.length ? fallback : [312, 744, 1176, 1608];
+      return (cards.length >= 1 && cards.length <= 4) ? cards : [312, 744, 1176, 1608];
     }
 
     function readDigitsFromCanvas(srcCanvas, x0, y0, x1, y1, panel) {
@@ -390,9 +442,9 @@
           const i = (y * cw + x) * 4;
           const r = d[i], g = d[i + 1], b = d[i + 2];
           const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
-          if (mn > 105 && (mx - mn) < 55) {
+          if (mn > 120 && (mx - mn) < 55) {
             gray[y * cw + x] = mn;
-            if (mn > 135) colHas[x]++;
+            if (mn > 155) colHas[x]++;
           }
         }
       }
@@ -505,7 +557,7 @@
       const fullData = sCtx.getImageData(0, 0, w, h);
 
       const panel = detectPanel(fullData, w, h);
-      const cardCxs = detectPlayerCards(fullData, w, h, panel);
+      const cardCxs = detectPlayerCards(src, fullData, w, h, panel);
 
       // 1. Extract 5 area icons at top right (all 12 Kingdom + Extra areas, with tiny dx tolerance)
       const aWork = makeCanvas(AREA_SZ, AREA_SZ);
@@ -598,6 +650,11 @@
           }
         }
 
+        const bgPx = Math.max(0, Math.min(w - 1, Math.round(panel.originX + cx * panel.sx)));
+        const bgPy = Math.max(0, Math.min(h - 1, Math.round(panel.originY + 700 * panel.sy)));
+        const bgOff = (bgPy * w + bgPx) * 4;
+        const bgR = fullData.data[bgOff], bgG = fullData.data[bgOff + 1], bgB = fullData.data[bgOff + 2];
+
         const items = [];
         const rowYs = [505, 585];
         const colDxs = [-100, 0, 100];
@@ -609,15 +666,15 @@
             const d = iCtx.getImageData(0, 0, ITEM_SZ, ITEM_SZ).data;
             const rgb = new Uint8Array(ITEM_SZ * ITEM_SZ * 3);
             const rgbF = new Float32Array(ITEM_SZ * ITEM_SZ * 3);
-            let bright = 0;
+            let fgPx = 0;
             for (let p = 0, q = 0; p < d.length; p += 4) {
               const r = d[p], g = d[p + 1], b = d[p + 2];
               rgb[q] = r; rgbF[q] = r; q++;
               rgb[q] = g; rgbF[q] = g; q++;
               rgb[q] = b; rgbF[q] = b; q++;
-              if (Math.max(r, g, b) > 38) bright++;
+              if (Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB) > 48) fgPx++;
             }
-            if (bright < 18) {
+            if (fgPx < 18) {
               items.push({ id: null, empty: true, score: 0, top3: [] });
               continue;
             }
@@ -649,8 +706,8 @@
           }
         }
 
-        const level = readDigitsFromCanvas(src, cx + 80, 285, cx + 195, 326, panel);
-        const maxDps = readDigitsFromCanvas(src, cx - 155, 792, cx + 155, 838, panel);
+        const level = readDigitsFromCanvas(src, cx + 80, 293, cx + 182, 319, panel);
+        const maxDps = readDigitsFromCanvas(src, cx - 155, 794, cx + 155, 830, panel);
 
         const nw = Math.max(40, Math.round(230 * panel.sx));
         const nh = Math.max(18, Math.round(34 * panel.sy));
