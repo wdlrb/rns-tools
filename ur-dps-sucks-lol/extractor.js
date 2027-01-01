@@ -134,6 +134,7 @@
           movesImg,
           areasImg,
           digitsImg,
+          gemsImg,
           iconsImg,
           chestsBufRes,
         ] = await Promise.all([
@@ -141,6 +142,7 @@
           loadImage(baseUrl + 'sprites-moves.png'),
           loadImage(baseUrl + 'sprites-areas.png'),
           loadImage(baseUrl + 'sprites-digits.png'),
+          loadImage(baseUrl + 'sprites-gems.png').catch(() => null),
           loadImage(lootUrl + 'icons.png'),
           fetch(baseUrl + 'seeds-chests.bin').then(r => r.arrayBuffer()),
         ]);
@@ -218,6 +220,62 @@
           });
         }
 
+        // Build gem badge templates: 5 colors x 20x20 foreground-masked RGB via exact area averaging
+        const gemTemplates = [];
+        if (gemsImg) {
+          const gCell = metaRes.gemSize || 50;
+          const gCols = metaRes.gems || GEM_COLOURS;
+          const gSrcC = makeCanvas(gemsImg.width, gemsImg.height);
+          const gSrcCtx = gSrcC.getContext('2d', { willReadFrequently: true });
+          gSrcCtx.drawImage(gemsImg, 0, 0);
+          const gAtlas = gSrcCtx.getImageData(0, 0, gemsImg.width, gemsImg.height).data;
+          const gAtlasW = gemsImg.width;
+          const GSZ = 20;
+          for (let gi = 0; gi < gCols.length; gi++) {
+            const ox = gi * gCell;
+            const fgIdx = [];
+            const fgRgb = [];
+            for (let dy = 0; dy < GSZ; dy++) {
+              const fy0 = (dy * gCell) / GSZ, fy1 = ((dy + 1) * gCell) / GSZ;
+              const yS = Math.floor(fy0), yE = Math.min(gCell - 1, Math.ceil(fy1) - 1);
+              for (let dx = 0; dx < GSZ; dx++) {
+                const fx0 = (dx * gCell) / GSZ, fx1 = ((dx + 1) * gCell) / GSZ;
+                const xS = Math.floor(fx0), xE = Math.min(gCell - 1, Math.ceil(fx1) - 1);
+                let sR = 0, sG = 0, sB = 0, sA = 0, sW = 0;
+                for (let sy = yS; sy <= yE; sy++) {
+                  const wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy);
+                  if (wy <= 0) continue;
+                  const rowOff = sy * gAtlasW;
+                  for (let sx = xS; sx <= xE; sx++) {
+                    const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx);
+                    if (wx <= 0) continue;
+                    const w = wx * wy;
+                    const off = (rowOff + ox + sx) * 4;
+                    sR += gAtlas[off] * w;
+                    sG += gAtlas[off + 1] * w;
+                    sB += gAtlas[off + 2] * w;
+                    sA += gAtlas[off + 3] * w;
+                    sW += w;
+                  }
+                }
+                const inv = sW > 0 ? 1 / sW : 0;
+                if (sA * inv > 128) {
+                  fgIdx.push(dy * GSZ + dx);
+                  fgRgb.push(sR * inv, sG * inv, sB * inv);
+                }
+              }
+            }
+            const rgbArr = new Float32Array(fgRgb);
+            gemTemplates.push({
+              col: gCols[gi],
+              sz: GSZ,
+              fgIdx: new Uint16Array(fgIdx),
+              rgb: rgbArr,
+              vec: normalizeZeroMeanUnit(rgbArr),
+            });
+          }
+        }
+
         // Build item templates from ../loot/icons.png using window.RNS_ITEM_TEXT numeric ID order
         const itemText = root.RNS_ITEM_TEXT;
         if (!itemText) throw new Error('RNS_ITEM_TEXT must be loaded before extractor.init()');
@@ -250,6 +308,7 @@
           moveTemplates,
           areaTemplates,
           digitTemplates,
+          gemTemplates,
           itemTemplates,
         };
         prog('Ready.');
@@ -623,30 +682,118 @@
         }).sort((a, b) => b.score - a.score);
 
         const gems = {};
-        for (let mi = 0; mi < 4; mi++) {
-          const gx0 = panel.originX + (cx + moveDxs[mi] + 12) * panel.sx;
-          const gy0 = panel.originY + (370 + 12) * panel.sy;
-          gCtx.drawImage(src, gx0, gy0, 26 * panel.sx, 26 * panel.sy, 0, 0, 28, 28);
-          const d = gCtx.getImageData(0, 0, 28, 28).data;
-          let whiteCnt = 0, satCnt = 0, sr = 0, sg = 0, sb = 0;
-          for (let p = 0; p < d.length; p += 4) {
-            const r = d[p], g = d[p + 1], b = d[p + 2];
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-            if (r > 180 && g > 180 && b > 180) whiteCnt++;
-            if (mx - mn > 55 && mx > 95) {
-              satCnt++; sr += r; sg += g; sb += b;
+        if (state.gemTemplates && state.gemTemplates.length) {
+          const GSZ = state.gemTemplates[0].sz;
+          const gemDxs = [-120, -24, 72, 168];
+          const bsz = 38;
+          const srcRgba = fullData.data;
+          const cropRgb = new Float32Array(GSZ * GSZ * 3);
+
+          const sampleAreaGem = (scx, scy, sw, sh) => {
+            const xBase = scx - sw / 2;
+            const yBase = scy - sh / 2;
+            for (let dy = 0; dy < GSZ; dy++) {
+              const fy0 = yBase + (dy * sh) / GSZ;
+              const fy1 = yBase + ((dy + 1) * sh) / GSZ;
+              const yS = Math.max(0, Math.floor(fy0));
+              const yE = Math.min(h - 1, Math.ceil(fy1) - 1);
+              for (let dx = 0; dx < GSZ; dx++) {
+                const fx0 = xBase + (dx * sw) / GSZ;
+                const fx1 = xBase + ((dx + 1) * sw) / GSZ;
+                const xS = Math.max(0, Math.floor(fx0));
+                const xE = Math.min(w - 1, Math.ceil(fx1) - 1);
+                let sR = 0, sG = 0, sB = 0, sW = 0;
+                for (let sy = yS; sy <= yE; sy++) {
+                  const wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy);
+                  if (wy <= 0) continue;
+                  const rowOff = sy * w;
+                  for (let sx = xS; sx <= xE; sx++) {
+                    const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx);
+                    if (wx <= 0) continue;
+                    const wt = wx * wy;
+                    const off = (rowOff + sx) * 4;
+                    sR += srcRgba[off] * wt;
+                    sG += srcRgba[off + 1] * wt;
+                    sB += srcRgba[off + 2] * wt;
+                    sW += wt;
+                  }
+                }
+                const inv = sW > 0 ? 1 / sW : 0;
+                const q = (dy * GSZ + dx) * 3;
+                cropRgb[q] = sR * inv;
+                cropRgb[q + 1] = sG * inv;
+                cropRgb[q + 2] = sB * inv;
+              }
             }
+          };
+
+          for (let mi = 0; mi < 4; mi++) {
+            let bestSc = -1e9, bestCol = 'none', bestNcc = -1, bestL1 = 999;
+            const sw = bsz * panel.sx, sh = bsz * panel.sy;
+            for (const ody of [-4, -2, 0, 2, 4]) {
+              for (const odx of [-4, -2, 0, 2, 4]) {
+                const gx = panel.originX + (cx + gemDxs[mi] + odx) * panel.sx;
+                const gy = panel.originY + (370 + 24 + ody) * panel.sy;
+                sampleAreaGem(gx, gy, sw, sh);
+                for (let ti = 0; ti < state.gemTemplates.length; ti++) {
+                  const gt = state.gemTemplates[ti];
+                  const fg = gt.fgIdx;
+                  const nFg = fg.length;
+                  const nCh = nFg * 3;
+                  let sum = 0;
+                  for (let k = 0; k < nFg; k++) {
+                    const q = fg[k] * 3;
+                    sum += cropRgb[q] + cropRgb[q + 1] + cropRgb[q + 2];
+                  }
+                  const mean = sum / nCh;
+                  let dv = 0, nc = 0, l1Sum = 0;
+                  const tr = gt.rgb, tv = gt.vec;
+                  for (let k = 0, cIdx = 0; k < nFg; k++) {
+                    const q = fg[k] * 3;
+                    const r = cropRgb[q], g = cropRgb[q + 1], b = cropRgb[q + 2];
+                    const ar = r - mean, ag = g - mean, ab = b - mean;
+                    dv += ar * tv[cIdx] + ag * tv[cIdx + 1] + ab * tv[cIdx + 2];
+                    nc += ar * ar + ag * ag + ab * ab;
+                    l1Sum += Math.abs(r - tr[cIdx]) + Math.abs(g - tr[cIdx + 1]) + Math.abs(b - tr[cIdx + 2]);
+                    cIdx += 3;
+                  }
+                  const ncc = nc > 1e-9 ? dv / Math.sqrt(nc) : -1;
+                  const l1 = l1Sum / nCh;
+                  const sc = ncc - l1 / 85;
+                  if (sc > bestSc) {
+                    bestSc = sc; bestCol = gt.col; bestNcc = ncc; bestL1 = l1;
+                  }
+                }
+              }
+            }
+            gems[GEM_SLOTS[mi]] = (bestSc > -0.35 && bestL1 < 66 && bestNcc > 0.35) ? bestCol : 'none';
           }
-          if (whiteCnt >= 14 && satCnt >= 80) {
-            const ar = sr / satCnt, ag = sg / satCnt, ab = sb / satCnt;
-            let bestCol = 'opal', bestDist = 1e9;
-            for (const [col, cr, cg, cb] of GEM_CENTROIDS) {
-              const dist = Math.hypot(ar - cr, ag - cg, ab - cb);
-              if (dist < bestDist) { bestDist = dist; bestCol = col; }
+        } else {
+          for (let mi = 0; mi < 4; mi++) {
+            const gx0 = panel.originX + (cx + moveDxs[mi] + 12) * panel.sx;
+            const gy0 = panel.originY + (370 + 12) * panel.sy;
+            gCtx.drawImage(src, gx0, gy0, 26 * panel.sx, 26 * panel.sy, 0, 0, 28, 28);
+            const d = gCtx.getImageData(0, 0, 28, 28).data;
+            let whiteCnt = 0, satCnt = 0, sr = 0, sg = 0, sb = 0;
+            for (let p = 0; p < d.length; p += 4) {
+              const r = d[p], g = d[p + 1], b = d[p + 2];
+              const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+              if (r > 180 && g > 180 && b > 180) whiteCnt++;
+              if (mx - mn > 55 && mx > 95) {
+                satCnt++; sr += r; sg += g; sb += b;
+              }
             }
-            gems[GEM_SLOTS[mi]] = bestCol;
-          } else {
-            gems[GEM_SLOTS[mi]] = 'none';
+            if (whiteCnt >= 14 && satCnt >= 80) {
+              const ar = sr / satCnt, ag = sg / satCnt, ab = sb / satCnt;
+              let bestCol = 'opal', bestDist = 1e9;
+              for (const [col, cr, cg, cb] of GEM_CENTROIDS) {
+                const dist = Math.hypot(ar - cr, ag - cg, ab - cb);
+                if (dist < bestDist) { bestDist = dist; bestCol = col; }
+              }
+              gems[GEM_SLOTS[mi]] = bestCol;
+            } else {
+              gems[GEM_SLOTS[mi]] = 'none';
+            }
           }
         }
 

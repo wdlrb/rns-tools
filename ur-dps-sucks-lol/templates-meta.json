@@ -152,5 +152,13 @@
       "botFrac": 1.0,
       "aspect": 0.5273
     }
+  ],
+  "gemSize": 50,
+  "gems": [
+    "opal",
+    "sapphire",
+    "ruby",
+    "garnet",
+    "emerald"
   ]
 }
