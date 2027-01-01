@@ -38,6 +38,10 @@ jobs:
             mkdir -p _site/class-tier-list
             cp -r class-tier-list/* _site/class-tier-list/
           fi
+          if [ -d ur-dps-sucks-lol ]; then
+            mkdir -p _site/ur-dps-sucks-lol
+            cp -r ur-dps-sucks-lol/* _site/ur-dps-sucks-lol/
+          fi
           if [ -d seed-extractor ]; then
             mkdir -p _site/seed-extractor
             cp -r seed-extractor/* _site/seed-extractor/
