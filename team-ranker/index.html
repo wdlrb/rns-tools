@@ -62,10 +62,12 @@ h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:15.5px;margin:
 .tr-val{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:30px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 .tr-unit{font-size:13.5px;color:var(--mute)}
 .tr-rank{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:#33264d;color:var(--lilac);border:1px solid #5a428a}
-.tr-metrics{display:flex;flex-wrap:wrap;gap:14px;font-variant-numeric:tabular-nums}
+.tr-metrics{display:flex;flex-wrap:wrap;gap:10px 14px;font-variant-numeric:tabular-nums;align-items:center}
 .tr-m{display:flex;flex-direction:column;gap:1px}
 .tr-m span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.03em;font-weight:700}
 .tr-m b{font-size:15px;color:var(--ink)}
+button.tr-m{appearance:none;border:1px solid transparent;background:transparent;font:inherit;text-align:left;padding:4px 8px;margin:-4px -8px;border-radius:9px;cursor:pointer;transition:border-color .12s ease,background .12s ease}
+button.tr-m:hover{border-color:var(--lilac);background:rgba(210,180,255,.08)}
 .tr-subrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;padding-top:10px;border-top:1px solid rgba(210,180,255,.14);font-size:12.5px}
 .tr-lab{color:var(--faint);font-weight:700;white-space:nowrap}
 .syn-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -709,6 +711,91 @@ function renderSampleDetail(sam) {
     '<div class="timeline">' + stepCards.join('') + '</div>';
 }
 
+const SORT_CFG_CACHE = new Map();
+function metricValOf(r, k) {
+  if (k === 'b1Score') return r.b1Score ?? -1;
+  if (k === 'b1Clr') return r.b1Clr ?? -1;
+  if (k === 'med') return r.med;
+  if (k === 'p10') return r.p10;
+  if (k === 'p90') return r.p90;
+  if (k === 'syn') return r.syn;
+  return r.score;
+}
+function compareBySort(a, b, k) {
+  if (k === 'b1Score') return (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
+  if (k === 'b1Clr') return (b.b1Clr ?? -1) - (a.b1Clr ?? -1) || (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
+  if (k === 'med') return b.med - a.med || b.score - a.score;
+  if (k === 'p10') return b.p10 - a.p10 || b.score - a.score;
+  if (k === 'p90') return b.p90 - a.p90 || b.score - a.score;
+  if (k === 'syn') return b.syn - a.syn || b.score - a.score;
+  return b.score - a.score;
+}
+function getSortConfig(mKey, mData, idx, sortKey) {
+  const effKey = (!mData.hasBoss1 && (sortKey === 'b1Score' || sortKey === 'b1Clr')) ? 'score' : sortKey;
+  const cacheKey = mKey + ':' + effKey + ':' + idx.size;
+  if (SORT_CFG_CACHE.has(cacheKey)) return SORT_CFG_CACHE.get(cacheKey);
+
+  const allSorted = [...idx.values()].sort((a, b) => compareBySort(a, b, effKey));
+  const rankOf = new Map();
+  allSorted.forEach((r, i) => rankOf.set(r.key, i + 1));
+
+  let tiers;
+  if (effKey === 'score' && mData.tiers && mData.tiers.length) {
+    tiers = mData.tiers;
+  } else {
+    const distinct = allSorted.filter(r => !r.isDup);
+    const base = distinct.length ? distinct : allSorted;
+    const N = base.length;
+    const cut = f => metricValOf(base[Math.min(N - 1, Math.floor(N * f))], effKey);
+    tiers = [
+      ['S+', cut(0.03)],
+      ['S', cut(0.12)],
+      ['A', cut(0.30)],
+      ['B', cut(0.55)],
+      ['C', cut(0.78)],
+      ['D', cut(0.92)],
+      ['F', null],
+    ];
+  }
+  const tierOf = r => {
+    if (effKey === 'score') return r.tier;
+    const v = metricValOf(r, effKey);
+    for (const [tn, lo] of tiers) if (lo === null || v >= lo) return tn;
+    return 'F';
+  };
+  const fmtMetric = (v, k = effKey) => {
+    if (v === null || v === undefined) return '–';
+    if (k === 'b1Clr') return v + '%';
+    if (k === 'syn') return sg(v);
+    return fmtNum(v);
+  };
+  const fmtCut = v => {
+    if (v === null || v === undefined) return '< prev';
+    if (effKey === 'b1Clr') return '≥ ' + v + '%';
+    if (effKey === 'syn') return '≥ ' + sg(v);
+    return '≥ ' + (v >= 10000 ? (v / 1000).toFixed(1) + 'k' : fmtNum(v));
+  };
+  const fmtBelow = v => {
+    if (v === null || v === undefined) return 'Low';
+    if (effKey === 'b1Clr') return '< ' + v + '%';
+    if (effKey === 'syn') return '< ' + sg(v);
+    return '< ' + (v >= 10000 ? (v / 1000).toFixed(1) + 'k' : fmtNum(v));
+  };
+  const LABELS = {
+    score:   { hero: 'Final Party DPS',       short: 'Final DPS',       unit: 'DPS' },
+    b1Score: { hero: '1st Boss (Farrah) DPS', short: '1st Boss DPS',    unit: 'DPS' },
+    b1Clr:   { hero: '1st Boss Clear Rate',   short: '1st Boss Clear',  unit: '%' },
+    med:     { hero: 'Median Party DPS',      short: 'Median DPS',      unit: 'DPS' },
+    p10:     { hero: 'P10 Lowroll DPS',       short: 'P10 Lowroll',     unit: 'DPS' },
+    p90:     { hero: 'P90 Highroll DPS',      short: 'P90 Highroll',    unit: 'DPS' },
+    syn:     { hero: 'Team Synergy',          short: 'Synergy',         unit: 'DPS' },
+  };
+  const meta = LABELS[effKey] || LABELS.score;
+  const cfg = { key: effKey, rankOf, tiers, tierOf, fmtMetric, fmtCut, fmtBelow, meta };
+  SORT_CFG_CACHE.set(cacheKey, cfg);
+  return cfg;
+}
+
 let sampleReqGen = 0;
 function renderSpotlight() {
   const el = $('teamSpotlight');
@@ -722,11 +809,16 @@ function renderSpotlight() {
   const rec = idx.get(selectedKey);
   if (!rec) { el.classList.add('hide'); return; }
 
+  const sc = getSortConfig(mode, mData, idx, rankerSort);
+  const activeRank = sc.rankOf.get(rec.key) || rec.rank;
+  const activeTier = sc.tierOf(rec);
+  const activeVal = metricValOf(rec, sc.key);
   const total = idx.size;
-  const topPct = Math.max(0.1, (rec.rank / total) * 100);
+  const topPct = Math.max(0.1, (activeRank / total) * 100);
   const topTxt = topPct < 10 ? topPct.toFixed(1) : Math.round(topPct);
   const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
   const synCol = rec.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
+  const heroCol = sc.key === 'syn' ? synCol : (sc.key === 'b1Clr' ? 'var(--pos)' : 'var(--ink)');
   const rMap = clsRankMap(mode);
   const orderedMembers = [...rec.members].sort((a, b) => rMap[a] - rMap[b]);
   const memberPills = orderedMembers.map(k => '<span class="tpill">' + clsIco(k, 20) + esc(CLS[k].name) + '</span>').join('');
@@ -762,25 +854,51 @@ function renderSpotlight() {
       if (seenSwapKey.has(nk)) continue;
       seenSwapKey.add(nk);
       const nrec = idx.get(nk);
-      if (nrec && nrec.score > rec.score) {
-        swaps.push({ key: nk, from: rec.members[s], to: cand, gain: nrec.score - rec.score, rank: nrec.rank, score: nrec.score });
+      if (nrec && metricValOf(nrec, sc.key) > activeVal) {
+        swaps.push({
+          key: nk,
+          from: rec.members[s],
+          to: cand,
+          gain: metricValOf(nrec, sc.key) - activeVal,
+          rank: sc.rankOf.get(nk) || nrec.rank,
+        });
       }
     }
   }
-  swaps.sort((a, b) => b.gain - a.gain);
+  swaps.sort((a, b) => b.gain - a.gain || a.rank - b.rank);
   const bestSwaps = swaps.slice(0, 2);
 
-  const b1Metrics = rec.b1Score != null
-    ? '<div class="tr-m" title="Area 1 Boss (Farrah) KO-weighted DPS &amp; clear rate (2-KO clear: ' + (rec.b1Clr2 ?? '–') + '%)"><span>1st Boss (Farrah)</span><b>' + fmtNum(rec.b1Score) + (rec.b1Clr != null ? ' · <span style="color:var(--pos)">' + rec.b1Clr + '%</span>' : '') + '</b></div>' +
-      (rec.finClr != null ? '<div class="tr-m"><span>Final Clear</span><b style="color:var(--pos)">' + rec.finClr + '%</b></div>' : '')
-    : '';
+  const mBox = (sortK, label, valHtml, title) =>
+    '<button type="button" class="tr-m" data-r-sort="' + sortK + '" title="' + esc(title || ('Click to rank & display ' + label + ' as the big number')) + '"><span>' + label + '</span><b>' + valHtml + '</b></button>';
+
+  const metricItems = [];
+  if (sc.key !== 'score') {
+    metricItems.push(mBox('score', 'Final DPS', fmtNum(rec.score), 'Click to rank by Final Party DPS'));
+  }
+  if (rec.b1Score != null) {
+    if (sc.key !== 'b1Score') {
+      metricItems.push(mBox('b1Score', '1st Boss (Farrah)', fmtNum(rec.b1Score) + (rec.b1Clr != null && sc.key !== 'b1Clr' ? ' · <span style="color:var(--pos)">' + rec.b1Clr + '%</span>' : ''), 'Area 1 Boss (Farrah) KO-weighted DPS · Click to make 1st Boss DPS the big number'));
+    }
+    if (sc.key !== 'b1Clr' && rec.b1Clr != null && sc.key === 'b1Score') {
+      metricItems.push(mBox('b1Clr', '1st Boss Clear', '<span style="color:var(--pos)">' + rec.b1Clr + '%</span>', 'Click to rank by 1st Boss Clear % (2-KO: ' + (rec.b1Clr2 ?? '–') + '%)'));
+    }
+    if (rec.finClr != null) {
+      metricItems.push('<div class="tr-m"><span>Final Clear</span><b style="color:var(--pos)">' + rec.finClr + '%</b></div>');
+    }
+  }
+  if (sc.key !== 'med') metricItems.push(mBox('med', 'Median', fmtNum(rec.med)));
+  if (sc.key !== 'p10') metricItems.push(mBox('p10', 'P10 Low', fmtNum(rec.p10)));
+  if (sc.key !== 'p90') metricItems.push(mBox('p90', 'P90 High', fmtNum(rec.p90)));
+  if (sc.key !== 'syn') metricItems.push(mBox('syn', 'Synergy', '<span style="color:' + synCol + '">' + sg(rec.syn) + '</span>'));
+  metricItems.push('<div class="tr-m"><span>Runs</span><b>' + fmtNum(rec.n) + '</b></div>');
 
   const pairsHtml = topPairs.length
     ? '<span class="tr-lab">Pair synergies:</span>' + topPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.a, 16) + esc(CLS[p.a].name) + ' + ' + clsIco(p.b, 16) + esc(CLS[p.b].name) + ' <b>' + sg(p.coef) + '</b></span>').join('')
     : '';
+  const fmtGain = g => sc.key === 'b1Clr' ? ('+' + (Math.round(g * 10) / 10) + '%') : ('+' + fmtNum(g));
   const swapsHtml = bestSwaps.length
-    ? '<span class="tr-lab">Best 1-swap:</span>' + bestSwaps.map(sw => '<button type="button" class="swap-btn" data-sel-team="' + sw.key + '">' + clsIco(sw.from, 16) + esc(CLS[sw.from].name) + ' → ' + clsIco(sw.to, 16) + esc(CLS[sw.to].name) + ' <b>+' + fmtNum(sw.gain) + '</b> (#' + sw.rank + ')</button>').join('')
-    : '<span class="syn-pill pos">★ #1 team in ' + modeLabel + '</span>';
+    ? '<span class="tr-lab">Best 1-swap:</span>' + bestSwaps.map(sw => '<button type="button" class="swap-btn" data-sel-team="' + sw.key + '">' + clsIco(sw.from, 16) + esc(CLS[sw.from].name) + ' → ' + clsIco(sw.to, 16) + esc(CLS[sw.to].name) + ' <b>' + fmtGain(sw.gain) + '</b> (#' + sw.rank + ')</button>').join('')
+    : '<span class="syn-pill pos">★ #1 in ' + esc(sc.meta.short) + ' (' + modeLabel + ')</span>';
 
   const samplesArea = mData.hasSamples
     ? '<div class="samples-box">' +
@@ -800,19 +918,13 @@ function renderSpotlight() {
   el.innerHTML =
     '<div class="tr-top">' +
       '<div class="tr-main">' +
-        '<span class="tr-tier" style="background:' + TCOL[rec.tier] + '">' + rec.tier + '</span>' +
+        '<span class="tr-tier" style="background:' + TCOL[activeTier] + '">' + activeTier + '</span>' +
         '<div style="display:grid;gap:6px">' +
           '<div class="team-pills">' + memberPills + '</div>' +
-          '<div class="tr-dps"><span class="tr-val">' + fmtNum(rec.score) + '</span><span class="tr-unit">Final Party DPS · ' + modeLabel + '</span><span class="tr-rank">#' + rec.rank + ' / ' + fmtNum(total) + ' · Top ' + topTxt + '%</span></div>' +
+          '<div class="tr-dps"><span class="tr-val" style="color:' + heroCol + '">' + sc.fmtMetric(activeVal) + '</span><span class="tr-unit">' + esc(sc.meta.hero) + ' · ' + modeLabel + '</span><span class="tr-rank">#' + activeRank + ' / ' + fmtNum(total) + ' · Top ' + topTxt + '%</span></div>' +
         '</div>' +
       '</div>' +
-      '<div class="tr-metrics">' +
-        b1Metrics +
-        '<div class="tr-m"><span>Median</span><b>' + fmtNum(rec.med) + '</b></div>' +
-        '<div class="tr-m"><span>P10 – P90</span><b>' + fmtNum(rec.p10) + '–' + fmtNum(rec.p90) + '</b></div>' +
-        '<div class="tr-m"><span>Synergy</span><b style="color:' + synCol + '">' + sg(rec.syn) + '</b></div>' +
-        '<div class="tr-m"><span>Runs</span><b>' + fmtNum(rec.n) + '</b></div>' +
-      '</div>' +
+      '<div class="tr-metrics">' + metricItems.join('') + '</div>' +
     '</div>' +
     '<div class="tr-subrow">' + pairsHtml + swapsHtml + '<a class="draft-btn" style="margin-left:auto" href="../party/?mode=' + mode + '&team=' + rec.key + '">Draft &amp; Chest Split →</a></div>' +
     samplesArea;
@@ -825,11 +937,6 @@ function renderSpotlight() {
       renderSampleDetail(sam);
     });
   }
-}
-
-function fmtCompactCut(v) {
-  if (v === null || v === undefined) return '< prev';
-  return '≥ ' + (v >= 10000 ? (v / 1000).toFixed(1) + 'k' : fmtNum(v));
 }
 
 function renderRankerTable() {
@@ -846,28 +953,23 @@ function renderRankerTable() {
   const hasBoss1 = !!mData.hasBoss1;
   if (!hasBoss1 && (rankerSort === 'b1Score' || rankerSort === 'b1Clr')) rankerSort = 'score';
 
+  const sc = getSortConfig(mode, mData, idx, rankerSort);
+
   let baseRows = [...idx.values()];
   if (hasDups && !rankerDups) baseRows = baseRows.filter(r => !r.isDup);
   if (rankerInc.length) baseRows = baseRows.filter(r => rankerInc.every(c => r.members.includes(c)));
   if (rankerExc.length) baseRows = baseRows.filter(r => rankerExc.every(c => !r.members.includes(c)));
 
-  const tierDefs = (mData.tiers && mData.tiers.length)
-    ? mData.tiers
-    : [['S+', null], ['S', null], ['A', null], ['B', null], ['C', null], ['D', null], ['F', null]];
+  const tierDefs = sc.tiers;
   const tierCounts = {};
   for (const [tn] of tierDefs) tierCounts[tn] = 0;
-  for (const r of baseRows) tierCounts[r.tier] = (tierCounts[r.tier] || 0) + 1;
+  for (const r of baseRows) {
+    const tn = sc.tierOf(r);
+    tierCounts[tn] = (tierCounts[tn] || 0) + 1;
+  }
 
-  let rows = tierFilter === 'all' ? baseRows.slice() : baseRows.filter(r => r.tier === tierFilter);
-
-  rows.sort((a, b) => {
-    if (rankerSort === 'b1Score') return (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
-    if (rankerSort === 'b1Clr') return (b.b1Clr ?? -1) - (a.b1Clr ?? -1) || (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
-    if (rankerSort === 'med') return b.med - a.med || b.score - a.score;
-    if (rankerSort === 'p90') return b.p90 - a.p90 || b.score - a.score;
-    if (rankerSort === 'syn') return b.syn - a.syn || b.score - a.score;
-    return b.score - a.score;
-  });
+  let rows = tierFilter === 'all' ? baseRows.slice() : baseRows.filter(r => sc.tierOf(r) === tierFilter);
+  rows.sort((a, b) => compareBySort(a, b, sc.key));
 
   const incChips = clsByParty.map(k => {
     const ck = CLS[k], st = mData.classes[k];
@@ -895,10 +997,11 @@ function renderRankerTable() {
     ['score', 'Final DPS'],
     ...(hasBoss1 ? [['b1Score', '1st Boss DPS'], ['b1Clr', '1st Boss Clear %']] : []),
     ['med', 'Median'],
+    ['p10', 'P10 Lowroll'],
     ['p90', 'P90 Highroll'],
     ['syn', 'Synergy'],
   ];
-  const sortBtns = sortDefs.map(([k, lab]) => '<button type="button" data-r-sort="' + k + '" aria-pressed="' + (rankerSort === k) + '">' + lab + '</button>').join('');
+  const sortBtns = sortDefs.map(([k, lab]) => '<button type="button" data-r-sort="' + k + '" aria-pressed="' + (sc.key === k) + '">' + lab + '</button>').join('');
   const dupToggleHtml = hasDups
     ? '<div class="seg" role="group" aria-label="Duplicate classes">' +
         '<button type="button" data-r-dups="1" aria-pressed="' + rankerDups + '">All w/ dups (' + fmtNum(idx.size) + ')</button>' +
@@ -914,7 +1017,10 @@ function renderRankerTable() {
   } else if (view === 'board') {
     const byTier = {};
     for (const [tn] of tierDefs) byTier[tn] = [];
-    for (const r of rows) (byTier[r.tier] || (byTier[r.tier] = [])).push(r);
+    for (const r of rows) {
+      const tn = sc.tierOf(r);
+      (byTier[tn] || (byTier[tn] = [])).push(r);
+    }
 
     const visibleTiers = tierFilter === 'all' ? tierDefs : tierDefs.filter(([tn]) => tn === tierFilter);
     const prevCutOf = (idxT) => idxT > 0 ? tierDefs[idxT - 1][1] : null;
@@ -927,27 +1033,34 @@ function renderRankerTable() {
       const defCap = isNarrowFilter ? 60 : (tn === 'S+' ? 18 : 12);
       const isExp = expandedTiers.has(tn) || list.length <= defCap;
       const shownTier = isExp ? list : list.slice(0, defCap);
-      const cutLabel = lo !== null ? fmtCompactCut(lo) : (prevCutOf(tIdx) != null ? '< ' + (prevCutOf(tIdx) >= 10000 ? (prevCutOf(tIdx) / 1000).toFixed(1) + 'k' : fmtNum(prevCutOf(tIdx))) : 'Low');
+      const cutLabel = lo !== null ? sc.fmtCut(lo) : sc.fmtBelow(prevCutOf(tIdx));
 
       const chipsHtml = shownTier.map(r => {
         const isSel = r.key === selectedKey;
         const sortedMembers = [...r.members].sort((a, b) => rMap[a] - rMap[b]);
         const icos = sortedMembers.map(k => clsIco(k, 23)).join('');
         const names = sortedMembers.map(k => CLS[k].name).join(' + ');
-        const subMetric = rankerSort === 'syn'
-          ? 'syn ' + sg(r.syn)
-          : (rankerSort === 'med'
-            ? 'med ' + fmtNum(r.med)
-            : (rankerSort === 'p90'
-              ? 'p90 ' + fmtNum(r.p90)
-              : (hasBoss1 && (rankerSort === 'b1Score' || rankerSort === 'b1Clr') && r.b1Score != null
-                ? 'B1 ' + fmtNum(r.b1Score) + (r.b1Clr != null ? ' · ' + r.b1Clr + '%' : '')
-                : (hasBoss1 && r.b1Clr != null ? 'B1 ' + r.b1Clr + '% · ' + sg(r.syn) : 'syn ' + sg(r.syn)))));
-        const tip = '#' + r.rank + ' (' + r.tier + ') · ' + names + ' · Final ' + fmtNum(r.score) + ' DPS · Med ' + fmtNum(r.med) + ' · Synergy ' + sg(r.syn) + ' · Click to inspect 15 sample runs';
+        const rRank = sc.rankOf.get(r.key) || r.rank;
+        const bigVal = sc.fmtMetric(metricValOf(r, sc.key));
+        const bigColor = sc.key === 'syn' ? (r.syn >= 0 ? 'var(--pos)' : 'var(--neg)') : (sc.key === 'b1Clr' ? 'var(--pos)' : '');
+        const subMetric = sc.key === 'b1Score'
+          ? 'Fin ' + fmtNum(r.score) + (r.b1Clr != null ? ' · ' + r.b1Clr + '%' : '')
+          : (sc.key === 'b1Clr'
+            ? 'B1 ' + fmtNum(r.b1Score) + ' · Fin ' + fmtNum(r.score)
+            : (sc.key === 'med'
+              ? 'Fin ' + fmtNum(r.score) + ' · syn ' + sg(r.syn)
+              : (sc.key === 'p10'
+                ? 'Fin ' + fmtNum(r.score) + ' · p90 ' + fmtNum(r.p90)
+                : (sc.key === 'p90'
+                  ? 'Fin ' + fmtNum(r.score) + ' · p10 ' + fmtNum(r.p10)
+                  : (sc.key === 'syn'
+                    ? 'Fin ' + fmtNum(r.score) + ' · #' + r.rank
+                    : (hasBoss1 && r.b1Score != null ? 'B1 ' + fmtNum(r.b1Score) + ' · ' + r.b1Clr + '%' : 'syn ' + sg(r.syn)))))));
+        const tip = '#' + rRank + ' (' + tn + ', ' + sc.meta.short + ') · ' + names + ' · Final ' + fmtNum(r.score) + ' DPS' + (r.b1Score != null ? ' · 1st Boss ' + fmtNum(r.b1Score) + ' (' + r.b1Clr + '%)' : '') + ' · Med ' + fmtNum(r.med) + ' · P10 ' + fmtNum(r.p10) + ' · P90 ' + fmtNum(r.p90) + ' · Synergy ' + sg(r.syn) + ' · Click to inspect 15 sample runs';
         return '<button type="button" class="tchip' + (isSel ? ' cur-team' : '') + '" data-sel-team="' + r.key + '" title="' + esc(tip) + '">' +
           '<span class="tchip-icos">' + icos + '</span>' +
           '<span class="tchip-meta">' +
-            '<span class="tchip-top"><span class="tchip-rk">#' + r.rank + '</span><span class="tchip-dps">' + fmtNum(r.score) + '</span></span>' +
+            '<span class="tchip-top"><span class="tchip-rk">#' + rRank + '</span><span class="tchip-dps"' + (bigColor ? ' style="color:' + bigColor + '"' : '') + '>' + esc(bigVal) + '</span></span>' +
             '<span class="tchip-sub">' + esc(subMetric) + '</span>' +
           '</span>' +
         '</button>';
@@ -961,7 +1074,7 @@ function renderRankerTable() {
           : '');
 
       return '<div class="trow">' +
-        '<div class="tlab" style="background:' + TCOL[tn] + '"><span>' + tn + '</span><span class="tcut">' + cutLabel + '</span><span class="tcnt">' + fmtNum(list.length) + '</span></div>' +
+        '<div class="tlab" style="background:' + TCOL[tn] + '"><span>' + tn + '</span><span class="tcut">' + esc(cutLabel) + '</span><span class="tcnt">' + fmtNum(list.length) + '</span></div>' +
         '<div class="tcells">' + (chipsHtml || '<span class="empty">None matching filter</span>') + moreChip + '</div>' +
       '</div>';
     }).join('');
@@ -969,33 +1082,37 @@ function renderRankerTable() {
     bodyHtml =
       '<div class="tboard">' +
         '<div class="tboard-head">' +
-          '<span class="tboard-head-title">' + modeLabel + ' Team Tier Board <span style="font-family:Karla,sans-serif;font-size:13px;font-weight:500;color:var(--mute)">(' + fmtNum(rows.length) + ' teams)</span></span>' +
+          '<span class="tboard-head-title">' + modeLabel + ' · ' + esc(sc.meta.short) + ' Tier Board <span style="font-family:Karla,sans-serif;font-size:13px;font-weight:500;color:var(--mute)">(' + fmtNum(rows.length) + ' teams)</span></span>' +
           '<span class="tboard-sub">Click any 4-class team tile to inspect full stats, best 1-swaps &amp; 15 sample runs below</span>' +
         '</div>' +
         boardRowsHtml +
       '</div>';
   } else {
     const shown = rows.slice(0, rankerLimit);
+    const hl = k => sc.key === k ? ' style="font-weight:700;color:var(--gold)"' : '';
     const tbody = shown.map((r, i) => {
       const isSel = r.key === selectedKey;
       const pills = [...r.members].sort((a, b) => rMap[a] - rMap[b]).map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
       const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
-      const rankCell = rankerSort === 'score' && !hasFilter
-        ? '<b>#' + r.rank + '</b>'
-        : '<b>#' + (i + 1) + '</b> <span style="font-size:11.5px;color:var(--faint)">(#' + r.rank + ')</span>';
+      const rRank = sc.rankOf.get(r.key) || r.rank;
+      const rTier = sc.tierOf(r);
+      const rankCell = !hasFilter
+        ? '<b>#' + rRank + '</b>'
+        : '<b>#' + (i + 1) + '</b> <span style="font-size:11.5px;color:var(--faint)">(#' + rRank + ')</span>';
       const b1Cells = hasBoss1
-        ? '<td style="font-weight:700">' + (r.b1Score != null ? fmtNum(r.b1Score) : '–') + '</td>' +
-          '<td style="color:var(--pos);font-weight:700" title="1st Boss 2-KO clear: ' + (r.b1Clr2 ?? '–') + '% · Final clear: ' + (r.finClr ?? '–') + '%">' + (r.b1Clr != null ? r.b1Clr + '%' : '–') + '</td>'
+        ? '<td' + hl('b1Score') + '>' + (r.b1Score != null ? fmtNum(r.b1Score) : '–') + '</td>' +
+          '<td style="color:' + (sc.key === 'b1Clr' ? 'var(--gold)' : 'var(--pos)') + ';font-weight:700" title="1st Boss 2-KO clear: ' + (r.b1Clr2 ?? '–') + '% · Final clear: ' + (r.finClr ?? '–') + '%">' + (r.b1Clr != null ? r.b1Clr + '%' : '–') + '</td>'
         : '';
       return '<tr class="' + (isSel ? 'cur-team' : '') + '" data-sel-team="' + r.key + '" title="Click to inspect team details &amp; 15 sample runs">' +
         '<td>' + rankCell + '</td>' +
-        '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
+        '<td><span class="tbadge" style="background:' + TCOL[rTier] + '">' + rTier + '</span></td>' +
         '<td><div class="team-pills">' + pills + (isSel ? '<span class="tag-pill tag-carry">Selected</span>' : '') + '</div></td>' +
-        '<td style="font-weight:700;color:var(--ink)">' + fmtNum(r.score) + '</td>' +
+        '<td' + (sc.key === 'score' ? ' style="font-weight:700;color:var(--gold)"' : ' style="font-weight:700;color:var(--ink)"') + '>' + fmtNum(r.score) + '</td>' +
         b1Cells +
-        '<td>' + fmtNum(r.med) + '</td>' +
-        '<td style="color:var(--mute)">' + fmtNum(r.p10) + '–' + fmtNum(r.p90) + '</td>' +
-        '<td style="color:' + synCol + ';font-weight:700">' + sg(r.syn) + '</td>' +
+        '<td' + hl('med') + '>' + fmtNum(r.med) + '</td>' +
+        '<td' + hl('p10') + '>' + fmtNum(r.p10) + '</td>' +
+        '<td' + hl('p90') + '>' + fmtNum(r.p90) + '</td>' +
+        '<td style="color:' + (sc.key === 'syn' ? 'var(--gold)' : synCol) + ';font-weight:700">' + sg(r.syn) + '</td>' +
         '<td style="color:var(--faint)">' + fmtNum(r.n) + '</td>' +
         '<td><a class="draft-btn" href="../party/?mode=' + mode + '&team=' + r.key + '" data-stop="1">Draft →</a></td>' +
       '</tr>';
@@ -1005,7 +1122,7 @@ function renderRankerTable() {
       ? '<div style="text-align:center;padding-top:6px"><button type="button" class="btn subtle" data-r-more="1">Show all ' + fmtNum(rows.length) + ' matching teams</button></div>'
       : '';
     const b1Heads = hasBoss1 ? '<th>1st Boss</th><th>1st Clr%</th>' : '';
-    bodyHtml = '<div class="scroll"><table class="tb"><thead><tr><th>Rank</th><th>Tier</th><th>4-Class Team</th><th>Final DPS</th>' + b1Heads + '<th>Median</th><th>P10 – P90</th><th>Synergy</th><th>Runs</th><th></th></tr></thead><tbody>' + tbody + '</tbody></table></div>' + moreBtn;
+    bodyHtml = '<div class="scroll"><table class="tb"><thead><tr><th>Rank</th><th>Tier</th><th>4-Class Team</th><th>Final DPS</th>' + b1Heads + '<th>Median</th><th>P10</th><th>P90</th><th>Synergy</th><th>Runs</th><th></th></tr></thead><tbody>' + tbody + '</tbody></table></div>' + moreBtn;
   }
 
   $('rankerMount').innerHTML =
@@ -1134,7 +1251,8 @@ document.addEventListener('click', e => {
   const rSort = e.target.closest('[data-r-sort]');
   if (rSort) {
     rankerSort = rSort.dataset.rSort;
-    renderRankerTable();
+    expandedTiers.clear();
+    renderAll();
     return;
   }
   const rDups = e.target.closest('[data-r-dups]');
