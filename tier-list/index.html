@@ -228,7 +228,7 @@ footer{color:var(--faint);font-size:13px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;margin-bottom:6px"><a href="../" style="color:var(--mute);text-decoration:none">&larr; Rabbit and Steel Tools</a><a href="../party/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Party Draft &rarr;</a><a href="../team-ranker/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Team Ranker &rarr;</a><a href="../class-tier-list/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Class Tier List &rarr;</a></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;margin-bottom:6px"><a href="../" style="color:var(--mute);text-decoration:none">&larr; Rabbit and Steel Tools</a><a href="../class-tier-list/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Class Tier List &rarr;</a><a href="../team-ranker/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Team Tier List &rarr;</a><a href="../party/" style="color:var(--lilac);text-decoration:none;font-weight:700">4P Party Draft &rarr;</a><a href="../seed-extractor/" style="color:var(--lilac);text-decoration:none;font-weight:700">ur dps sucks lol &rarr;</a></div>
 <h1 id="title" class="title-row"><span class="cico" id="titleIco" style="width:44px;height:44px;--ci:1" aria-hidden="true"></span><span id="titleText">Ancient</span></h1>
 <p class="sub" id="lede">Solo · 25,000 decisions</p>
 <div class="rundps" id="runDps" aria-label="Expected end-of-run DPS"></div>
@@ -1246,7 +1246,7 @@ function renderRunDps() {
   $('runDps').innerHTML =
     '<div class="rd-top">' +
       '<div class="rd-main">' +
-        '<span class="rd-kicker">' + esc(CLS[cls].name) + ' · ' + label + ' Party DPS · <a href="../team-ranker/?mode=' + mKey + '" style="color:var(--lilac);text-decoration:none">Team Ranker →</a></span>' +
+        '<span class="rd-kicker">' + esc(CLS[cls].name) + ' · ' + label + ' Party DPS · <a href="../team-ranker/?mode=' + mKey + '" style="color:var(--lilac);text-decoration:none">4P Team Tier List →</a></span>' +
         '<div class="rd-val-row"><span class="rd-val">' + fmtDps(st.partyMean) + '</span><span class="rd-unit">Party DPS</span><span class="rd-rank">#' + rank + '/' + order4p.length + '</span></div>' +
       '</div>' +
       '<div class="rd-metrics">' +

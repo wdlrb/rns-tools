@@ -257,9 +257,10 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
   <div class="wrap">
     <div class="crumb">
       <a href="../">&larr; Rabbit and Steel Tools</a>
-      <a href="../team-ranker/">4P Team Ranker &amp; Sample Runs</a>
-      <a href="../class-tier-list/">4P Class Tier List</a>
       <a href="../tier-list/">Item &amp; Gem Tier Lists</a>
+      <a href="../class-tier-list/">4P Class Tier List</a>
+      <a href="../team-ranker/">4P Team Tier List</a>
+      <a href="../seed-extractor/">ur dps sucks lol</a>
     </div>
     <div class="top-row">
       <div>
@@ -948,7 +949,7 @@ function renderTeamRating() {
         clsIco(sw.from, 16) + esc(CLS[sw.from].name) + ' → ' + clsIco(sw.to, 16) + esc(CLS[sw.to].name) + ' <b>+' + fmtNum(sw.gain) + '</b> (#' + sw.rank + ')</button>'
       ).join('')
     : '<span class="syn-pill pos">★ #1 team in ' + modeLabel + '</span>';
-  const rankerBtn = '<a class="draft-btn" style="margin-left:auto" href="../team-ranker/?mode=' + mode + '&team=' + rec.key + '">Sample Runs &amp; Team Ranker →</a>';
+  const rankerBtn = '<a class="draft-btn" style="margin-left:auto" href="../team-ranker/?mode=' + mode + '&team=' + rec.key + '">4P Team Tier List &amp; Sample Runs →</a>';
 
   const b1MetricsHtml = rec.b1Score != null
     ? '<div class="tr-m" title="Area 1 Boss (Farrah) KO-weighted party DPS &amp; clear rate (2-KO clear: ' + (rec.b1Clr2 ?? '–') + '%)"><span>1st Boss (Farrah)</span><b>' + fmtNum(rec.b1Score) + (rec.b1Clr != null ? ' · <span style="color:var(--pos)">' + rec.b1Clr + '%</span>' : '') + '</b></div>' +

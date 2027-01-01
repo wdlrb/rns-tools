@@ -1,13 +1,14 @@
 # Rabbit and Steel Tools
 
-Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item & gem tier lists, 4P party draft & chest splitter, single-target gem & loot DPS calculators, and in-game mods.
+Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item & gem tier lists, 4P class & team tier lists, party draft & chest splitter, end-of-run seed extractor, single-target gem & loot DPS calculators, and in-game mods.
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
-- [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, Heavyblade)
-- [4P Party Draft & Chest Splitter](https://wdlrb.github.io/rns-tools/party/) (4P Normal & 4P Carry side-by-side tier lists, optimal chest loot split, and Carry noob targets)
-- [4P Team Ranker & Sample Runs](https://wdlrb.github.io/rns-tools/team-ranker/) (4P Normal & 4P Carry team rankings incl. 1st Boss Farrah, plus 5 bad / 5 average / 5 good sample runs with shops, chests, and individual DPS)
+- [Item & Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) (Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, Heavyblade)
 - [4P Class Tier List](https://wdlrb.github.io/rns-tools/class-tier-list/) (all 14 classes ranked S+ to D with concrete team-sheet numbers, personal DPS vs team-lift, and synergy breakdowns)
+- [4P Team Tier List](https://wdlrb.github.io/rns-tools/team-ranker/) (S+ to F tier list of 4P Normal & 4P Carry teams incl. 1st Boss Farrah, plus 5 bad / 5 average / 5 good sample runs with shops, chests, and individual DPS)
+- [4P Party Draft & Chest Splitter](https://wdlrb.github.io/rns-tools/party/) (4P Normal & 4P Carry side-by-side tier lists, optimal chest loot split, and Carry noob targets)
+- [ur dps sucks lol](https://wdlrb.github.io/rns-tools/seed-extractor/) (end-of-run screenshot seed extractor & 4P V4 bot DPS comparison across Kingdom, Extra, True Random, Chaotic Random, and Chosen Starts)
 - [Reloaded II Mods](https://wdlrb.github.io/rns-tools/mods/) ([GitHub Releases](https://github.com/wdlrb/rns-tools/releases)):
   - **Run Advisor v1.0.5** — [Download `RNSReloaded.RunAdvisor-1.0.5.zip`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v1.0.5/RNSReloaded.RunAdvisor-1.0.5.zip) (Reloaded II + RNSReloaded (Node.js 22 bundled), 86.7 MB) · [`RNSReloaded.RunAdvisor.1.0.5.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/run-advisor-v1.0.5/RNSReloaded.RunAdvisor.1.0.5.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/run-advisor-v1.0.5) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#run-advisor)
   - **Quick Pick v0.2.1** — [Download `RNSReloaded.QuickPick-0.2.1.zip`](https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.2.1/RNSReloaded.QuickPick-0.2.1.zip) (Reloaded II + RNSReloaded (optional: Run Advisor for Ctrl+6), 1.3 MB) · [`RNSReloaded.QuickPick.0.2.1.nupkg`](https://github.com/wdlrb/rns-tools/releases/download/quick-pick-v0.2.1/RNSReloaded.QuickPick.0.2.1.nupkg) · [Release notes](https://github.com/wdlrb/rns-tools/releases/tag/quick-pick-v0.2.1) · [Install guide](https://wdlrb.github.io/rns-tools/mods/#quick-pick)

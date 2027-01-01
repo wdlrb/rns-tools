@@ -142,9 +142,10 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
   <div class="wrap">
     <div class="crumb">
       <a href="../">&larr; Rabbit and Steel Tools</a>
-      <a href="../team-ranker/">4P Team Ranker &amp; Sample Runs</a>
-      <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
       <a href="../tier-list/">Item &amp; Gem Tier Lists</a>
+      <a href="../team-ranker/">4P Team Tier List</a>
+      <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
+      <a href="../seed-extractor/">ur dps sucks lol</a>
     </div>
     <div class="top-row">
       <div>
@@ -502,7 +503,7 @@ function renderCards(an, otherAn) {
           .map(x => CLS[x].name.slice(0, 4)).join('·');
         const url = '../team-ranker/?mode=' + an.mode + '&team=' + t.key;
         const sortedMembers = [...t.members].sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank);
-        return '<a class="team-chip" href="' + url + '" title="Inspect #' + t.rank + ' (' + sortedMembers.map(x => CLS[x].name).join(' + ') + ') sample runs in Team Ranker"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
+        return '<a class="team-chip" href="' + url + '" title="Inspect #' + t.rank + ' (' + sortedMembers.map(x => CLS[x].name).join(' + ') + ') sample runs in 4P Team Tier List"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
       }).join('');
 
       const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.o, 18) + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
@@ -632,7 +633,7 @@ function renderAll() {
   if (!RAW) return;
   const an = ANALYZED[mode];
   const otherAn = ANALYZED[mode === 'normal' ? 'carry' : 'normal'];
-  const runsNote = fmtNum(an.uniqueRuns) + ' simulated runs' + (an.distinctRunsPerComp ? ' (' + fmtNum(an.distinctRunsPerComp) + ' runs/distinct comp)' : '') + (an.hasDuplicates ? '; duplicate-class comps available in Team Ranker' : '');
+  const runsNote = fmtNum(an.uniqueRuns) + ' simulated runs' + (an.distinctRunsPerComp ? ' (' + fmtNum(an.distinctRunsPerComp) + ' runs/distinct comp)' : '') + (an.hasDuplicates ? '; duplicate-class comps available in 4P Team Tier List' : '');
   $('footNote').innerHTML =
     'Ranked from <a href="../team-ranker/?mode=' + an.mode + '"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps · ' + runsNote + '). ' +
     'Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.';

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4P Team Ranker &amp; Sample Runs — Rabbit and Steel</title>
+<title>4P Team Tier List — Rabbit and Steel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -131,6 +131,39 @@ h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:15.5px;margin:
 .sbuy-list{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:flex-end}
 .sbuy-gold{color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
 
+/* Visual S+ to F Team Tier Board */
+.tboard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tboard-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:11px 16px;border-bottom:1px solid var(--line);background:rgba(39,30,56,.45)}
+.tboard-head-title{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+.tboard-sub{font-size:12.5px;color:var(--faint)}
+.trow{display:grid;grid-template-columns:82px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.tlab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:24px;line-height:1;color:#1a1224;padding:12px 6px;text-align:center}
+.tcut{font-family:"Karla",system-ui,sans-serif;font-size:11px;font-weight:700;opacity:.82;white-space:nowrap}
+.tcnt{font-family:"Karla",system-ui,sans-serif;font-size:10.5px;font-weight:700;opacity:.68;white-space:nowrap}
+.tcells{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;align-content:flex-start;align-items:center}
+.tchip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:11px;padding:5px 9px 5px 7px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left;transition:border-color .12s ease,background .12s ease,transform .1s ease;font-variant-numeric:tabular-nums}
+.tchip:hover{border-color:var(--lilac);background:#32264c;transform:translateY(-1px)}
+.tchip.cur-team{border-color:var(--gold);background:#392a57;box-shadow:0 0 0 1px rgba(255,224,102,.45)}
+.tchip-icos{display:inline-flex;align-items:center;flex:none}
+.tchip-icos .cico{border:1.5px solid var(--card);margin-left:-4px;background-color:var(--bg2)}
+.tchip-icos .cico:first-child{margin-left:0}
+.tchip:hover .tchip-icos .cico{border-color:#32264c}
+.tchip.cur-team .tchip-icos .cico{border-color:#392a57}
+.tchip-meta{display:flex;flex-direction:column;gap:0;line-height:1.15}
+.tchip-top{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.tchip-rk{font-size:11px;font-weight:700;color:var(--faint)}
+.tchip-dps{font-size:13.5px;font-weight:700;color:var(--ink)}
+.tchip-sub{font-size:11px;color:var(--mute);white-space:nowrap}
+.tmore{appearance:none;border:1px dashed #5a4685;background:rgba(39,30,56,.45);color:var(--lilac);font:inherit;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.tmore:hover{border-color:var(--lilac);background:#32264c;color:#fff}
+
+.tier-filter-pills{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tfpill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.tfpill:hover{border-color:var(--lilac);color:var(--ink)}
+.tfpill[aria-pressed=true]{background:#33264d;border-color:var(--lilac);color:var(--ink)}
+.tfpill .tfdot{width:8px;height:8px;border-radius:50%;flex:none}
+
 /* Ranker filter bar & table */
 .ranker-wrap{display:grid;gap:12px}
 .ranker-bar{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:9px}
@@ -164,6 +197,9 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
   .band{padding:14px 12px}
   .pgrid{grid-template-columns:minmax(0,1fr)}
   .tr-val{font-size:24px}
+  .trow{grid-template-columns:60px minmax(0,1fr)}
+  .tlab{font-size:19px;padding:10px 4px}
+  .tcells{padding:8px;gap:6px}
 }
 </style>
 </head>
@@ -172,17 +208,23 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
   <div class="wrap">
     <div class="crumb">
       <a href="../">&larr; Rabbit and Steel Tools</a>
-      <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
-      <a href="../class-tier-list/">4P Class Tier List</a>
       <a href="../tier-list/">Item &amp; Gem Tier Lists</a>
+      <a href="../class-tier-list/">4P Class Tier List</a>
+      <a href="../party/">4P Party Draft &amp; Chest Splitter</a>
+      <a href="../seed-extractor/">ur dps sucks lol</a>
     </div>
     <div class="top-row">
       <div>
-        <h1>4P Team Ranker &amp; Sample Runs</h1>
-        <p class="sub" id="lede">Rank all 4-class teams by Final Party DPS (and 1st Boss Farrah in Carry), and inspect 5 bad, 5 average, and 5 good sample runs with shops, chests, and individual DPS.</p>
+        <h1>4P Team Tier List</h1>
+        <p class="sub" id="lede">S+ to F tier list of all 4-class teams ranked by Final Party DPS (and 1st Boss Farrah in Carry). Click any team to inspect 5 bad, 5 average, and 5 good sample runs.</p>
       </div>
-      <div class="seg" id="modeSeg" role="group" aria-label="4P Mode">
-        <button type="button" data-mode="normal" aria-pressed="true">4P Normal</button><button type="button" data-mode="carry" aria-pressed="false">4P Carry</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div class="seg" id="modeSeg" role="group" aria-label="4P Mode">
+          <button type="button" data-mode="normal" aria-pressed="true">4P Normal</button><button type="button" data-mode="carry" aria-pressed="false">4P Carry</button>
+        </div>
+        <div class="seg" id="viewSeg" role="group" aria-label="Display view">
+          <button type="button" data-view="board" aria-pressed="true">Tier Board</button><button type="button" data-view="table" aria-pressed="false">Full Table</button>
+        </div>
       </div>
     </div>
   </div>
@@ -190,8 +232,8 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
 
 <main class="band" style="padding-top:14px">
   <div class="wrap" style="display:grid;gap:16px">
-    <section class="spotlight hide" id="teamSpotlight" aria-label="Selected team details and sample runs"></section>
-    <section id="rankerMount"><p class="empty">Loading 4P team rankings…</p></section>
+    <section id="rankerMount" aria-label="4P Team Tier List"><p class="empty">Loading 4P team tier list…</p></section>
+    <section class="spotlight hide" id="teamSpotlight" aria-label="Selected team details and sample runs" style="scroll-margin-top:16px"></section>
     <footer>
       Data: <a href="../party/teams-4p.json"><code>teams-4p.json</code></a> · Sample runs show 5 lowroll (P5–P17), 5 median (P44–P56), and 5 highroll (P83–P95) full simulated runs with shared real-game chests &amp; shops · Icons &amp; text: rns.miraheze.org
     </footer>
@@ -295,6 +337,10 @@ let SUITE_PROMISE = null;
 const SHARD_CACHE = new Map(); // "mode/c0-c1" -> { [compKey]: { bad, avg, good } }
 
 let mode = 'normal';
+let view = 'board'; // 'board' | 'table'
+let tierFilter = 'all'; // 'all' | 'S+' | 'S' | 'A' | 'B' | 'C' | 'D' | 'F'
+let expandedTiers = new Set();
+let deepLinkedTeam = false;
 let selectedKey = null;
 let sampleBucket = 'avg'; // 'bad' | 'avg' | 'good'
 let sampleIdx = 0;
@@ -351,10 +397,11 @@ function restoreState() {
   try {
     const sp = new URLSearchParams(location.search);
     const qm = sp.get('mode'); if (qm === 'normal' || qm === 'carry') mode = qm;
+    const qv = sp.get('view'); if (qv === 'board' || qv === 'table') view = qv;
     const qt = sp.get('team');
     if (qt) {
       const parts = qt.split(',').map(s => s.trim().toLowerCase()).filter(k => CLS[k]);
-      if (parts.length === 4) selectedKey = parts.sort().join(',');
+      if (parts.length === 4) { selectedKey = parts.sort().join(','); deepLinkedTeam = true; }
     }
   } catch (e) {}
 }
@@ -362,6 +409,7 @@ function syncUrl() {
   try {
     const u = new URL(location.href);
     if (mode === 'normal') u.searchParams.delete('mode'); else u.searchParams.set('mode', mode);
+    if (view === 'board') u.searchParams.delete('view'); else u.searchParams.set('view', view);
     if (selectedKey) u.searchParams.set('team', selectedKey); else u.searchParams.delete('team');
     history.replaceState(null, '', u);
   } catch (e) {}
@@ -764,11 +812,16 @@ function renderSpotlight() {
   }
 }
 
+function fmtCompactCut(v) {
+  if (v === null || v === undefined) return '< prev';
+  return '≥ ' + (v >= 10000 ? (v / 1000).toFixed(1) + 'k' : fmtNum(v));
+}
+
 function renderRankerTable() {
   const mData = TEAMS_DATA && TEAMS_DATA[mode];
   const idx = TEAM_INDEX[mode];
   if (!mData || !idx.size) {
-    $('rankerMount').innerHTML = '<p class="empty">Loading 4P team rankings…</p>';
+    $('rankerMount').innerHTML = '<p class="empty">Loading 4P team tier list…</p>';
     return;
   }
   const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
@@ -778,10 +831,19 @@ function renderRankerTable() {
   const hasBoss1 = !!mData.hasBoss1;
   if (!hasBoss1 && (rankerSort === 'b1Score' || rankerSort === 'b1Clr')) rankerSort = 'score';
 
-  let rows = [...idx.values()];
-  if (hasDups && !rankerDups) rows = rows.filter(r => !r.isDup);
-  if (rankerInc.length) rows = rows.filter(r => rankerInc.every(c => r.members.includes(c)));
-  if (rankerExc.length) rows = rows.filter(r => rankerExc.every(c => !r.members.includes(c)));
+  let baseRows = [...idx.values()];
+  if (hasDups && !rankerDups) baseRows = baseRows.filter(r => !r.isDup);
+  if (rankerInc.length) baseRows = baseRows.filter(r => rankerInc.every(c => r.members.includes(c)));
+  if (rankerExc.length) baseRows = baseRows.filter(r => rankerExc.every(c => !r.members.includes(c)));
+
+  const tierDefs = (mData.tiers && mData.tiers.length)
+    ? mData.tiers
+    : [['S+', null], ['S', null], ['A', null], ['B', null], ['C', null], ['D', null], ['F', null]];
+  const tierCounts = {};
+  for (const [tn] of tierDefs) tierCounts[tn] = 0;
+  for (const r of baseRows) tierCounts[r.tier] = (tierCounts[r.tier] || 0) + 1;
+
+  let rows = tierFilter === 'all' ? baseRows.slice() : baseRows.filter(r => r.tier === tierFilter);
 
   rows.sort((a, b) => {
     if (rankerSort === 'b1Score') return (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
@@ -792,7 +854,6 @@ function renderRankerTable() {
     return b.score - a.score;
   });
 
-  const shown = rows.slice(0, rankerLimit);
   const incChips = clsByParty.map(k => {
     const ck = CLS[k], st = mData.classes[k];
     const on = rankerInc.includes(k), dis = !on && rankerInc.length >= 3;
@@ -806,6 +867,14 @@ function renderRankerTable() {
         return '<button type="button" class="rchip exc" data-r-exc="' + k + '" aria-pressed="' + on + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
       }).join('') + '</div>'
     : '';
+
+  const tierPillsHtml =
+    '<div class="tier-filter-pills" role="group" aria-label="Filter by tier">' +
+      '<button type="button" class="tfpill" data-r-tier="all" aria-pressed="' + (tierFilter === 'all') + '">All <span>' + fmtNum(baseRows.length) + '</span></button>' +
+      tierDefs.map(([tn]) =>
+        '<button type="button" class="tfpill" data-r-tier="' + tn + '" aria-pressed="' + (tierFilter === tn) + '"><i class="tfdot" style="background:' + TCOL[tn] + '"></i>' + tn + ' <span style="color:var(--faint)">' + fmtNum(tierCounts[tn] || 0) + '</span></button>'
+      ).join('') +
+    '</div>';
 
   const sortDefs = [
     ['score', 'Final DPS'],
@@ -822,36 +891,107 @@ function renderRankerTable() {
       '</div>'
     : '';
 
-  const hasFilter = rankerInc.length > 0 || rankerExc.length > 0 || (hasDups && !rankerDups);
-  const tbody = shown.map((r, i) => {
-    const isSel = r.key === selectedKey;
-    const pills = [...r.members].sort((a, b) => rMap[a] - rMap[b]).map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
-    const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
-    const rankCell = rankerSort === 'score' && !hasFilter
-      ? '<b>#' + r.rank + '</b>'
-      : '<b>#' + (i + 1) + '</b> <span style="font-size:11.5px;color:var(--faint)">(#' + r.rank + ')</span>';
-    const b1Cells = hasBoss1
-      ? '<td style="font-weight:700">' + (r.b1Score != null ? fmtNum(r.b1Score) : '–') + '</td>' +
-        '<td style="color:var(--pos);font-weight:700" title="1st Boss 2-KO clear: ' + (r.b1Clr2 ?? '–') + '% · Final clear: ' + (r.finClr ?? '–') + '%">' + (r.b1Clr != null ? r.b1Clr + '%' : '–') + '</td>'
-      : '';
-    return '<tr class="' + (isSel ? 'cur-team' : '') + '" data-sel-team="' + r.key + '" title="Click to inspect team details &amp; 15 sample runs">' +
-      '<td>' + rankCell + '</td>' +
-      '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
-      '<td><div class="team-pills">' + pills + (isSel ? '<span class="tag-pill tag-carry">Selected</span>' : '') + '</div></td>' +
-      '<td style="font-weight:700;color:var(--ink)">' + fmtNum(r.score) + '</td>' +
-      b1Cells +
-      '<td>' + fmtNum(r.med) + '</td>' +
-      '<td style="color:var(--mute)">' + fmtNum(r.p10) + '–' + fmtNum(r.p90) + '</td>' +
-      '<td style="color:' + synCol + ';font-weight:700">' + sg(r.syn) + '</td>' +
-      '<td style="color:var(--faint)">' + fmtNum(r.n) + '</td>' +
-      '<td><a class="draft-btn" href="../party/?mode=' + mode + '&team=' + r.key + '" data-stop="1">Draft →</a></td>' +
-    '</tr>';
-  }).join('');
+  const hasFilter = rankerInc.length > 0 || rankerExc.length > 0 || (hasDups && !rankerDups) || tierFilter !== 'all';
 
-  const moreBtn = rows.length > shown.length
-    ? '<div style="text-align:center;padding-top:6px"><button type="button" class="btn subtle" data-r-more="1">Show all ' + fmtNum(rows.length) + ' matching teams</button></div>'
-    : '';
-  const b1Heads = hasBoss1 ? '<th>1st Boss</th><th>1st Clr%</th>' : '';
+  let bodyHtml = '';
+  if (!rows.length) {
+    bodyHtml = '<p class="empty">No 4-class teams match those filters.</p>';
+  } else if (view === 'board') {
+    const byTier = {};
+    for (const [tn] of tierDefs) byTier[tn] = [];
+    for (const r of rows) (byTier[r.tier] || (byTier[r.tier] = [])).push(r);
+
+    const visibleTiers = tierFilter === 'all' ? tierDefs : tierDefs.filter(([tn]) => tn === tierFilter);
+    const prevCutOf = (idxT) => idxT > 0 ? tierDefs[idxT - 1][1] : null;
+    const isNarrowFilter = rankerInc.length > 0 || tierFilter !== 'all';
+
+    const boardRowsHtml = visibleTiers.map(([tn, lo]) => {
+      const tIdx = tierDefs.findIndex(x => x[0] === tn);
+      const list = byTier[tn] || [];
+      if (!list.length && tierFilter === 'all') return '';
+      const defCap = isNarrowFilter ? 60 : (tn === 'S+' ? 18 : 12);
+      const isExp = expandedTiers.has(tn) || list.length <= defCap;
+      const shownTier = isExp ? list : list.slice(0, defCap);
+      const cutLabel = lo !== null ? fmtCompactCut(lo) : (prevCutOf(tIdx) != null ? '< ' + (prevCutOf(tIdx) >= 10000 ? (prevCutOf(tIdx) / 1000).toFixed(1) + 'k' : fmtNum(prevCutOf(tIdx))) : 'Low');
+
+      const chipsHtml = shownTier.map(r => {
+        const isSel = r.key === selectedKey;
+        const sortedMembers = [...r.members].sort((a, b) => rMap[a] - rMap[b]);
+        const icos = sortedMembers.map(k => clsIco(k, 23)).join('');
+        const names = sortedMembers.map(k => CLS[k].name).join(' + ');
+        const subMetric = rankerSort === 'syn'
+          ? 'syn ' + sg(r.syn)
+          : (rankerSort === 'med'
+            ? 'med ' + fmtNum(r.med)
+            : (rankerSort === 'p90'
+              ? 'p90 ' + fmtNum(r.p90)
+              : (hasBoss1 && (rankerSort === 'b1Score' || rankerSort === 'b1Clr') && r.b1Score != null
+                ? 'B1 ' + fmtNum(r.b1Score) + (r.b1Clr != null ? ' · ' + r.b1Clr + '%' : '')
+                : (hasBoss1 && r.b1Clr != null ? 'B1 ' + r.b1Clr + '% · ' + sg(r.syn) : 'syn ' + sg(r.syn)))));
+        const tip = '#' + r.rank + ' (' + r.tier + ') · ' + names + ' · Final ' + fmtNum(r.score) + ' DPS · Med ' + fmtNum(r.med) + ' · Synergy ' + sg(r.syn) + ' · Click to inspect 15 sample runs';
+        return '<button type="button" class="tchip' + (isSel ? ' cur-team' : '') + '" data-sel-team="' + r.key + '" title="' + esc(tip) + '">' +
+          '<span class="tchip-icos">' + icos + '</span>' +
+          '<span class="tchip-meta">' +
+            '<span class="tchip-top"><span class="tchip-rk">#' + r.rank + '</span><span class="tchip-dps">' + fmtNum(r.score) + '</span></span>' +
+            '<span class="tchip-sub">' + esc(subMetric) + '</span>' +
+          '</span>' +
+        '</button>';
+      }).join('');
+
+      const rem = list.length - shownTier.length;
+      const moreChip = rem > 0
+        ? '<button type="button" class="tmore" data-t-exp="' + tn + '">+ ' + fmtNum(rem) + ' more in ' + tn + '</button>'
+        : (list.length > defCap && expandedTiers.has(tn)
+          ? '<button type="button" class="tmore" data-t-col="' + tn + '">Collapse ' + tn + '</button>'
+          : '');
+
+      return '<div class="trow">' +
+        '<div class="tlab" style="background:' + TCOL[tn] + '"><span>' + tn + '</span><span class="tcut">' + cutLabel + '</span><span class="tcnt">' + fmtNum(list.length) + '</span></div>' +
+        '<div class="tcells">' + (chipsHtml || '<span class="empty">None matching filter</span>') + moreChip + '</div>' +
+      '</div>';
+    }).join('');
+
+    bodyHtml =
+      '<div class="tboard">' +
+        '<div class="tboard-head">' +
+          '<span class="tboard-head-title">' + modeLabel + ' Team Tier Board <span style="font-family:Karla,sans-serif;font-size:13px;font-weight:500;color:var(--mute)">(' + fmtNum(rows.length) + ' teams)</span></span>' +
+          '<span class="tboard-sub">Click any 4-class team tile to inspect full stats, best 1-swaps &amp; 15 sample runs below</span>' +
+        '</div>' +
+        boardRowsHtml +
+      '</div>';
+  } else {
+    const shown = rows.slice(0, rankerLimit);
+    const tbody = shown.map((r, i) => {
+      const isSel = r.key === selectedKey;
+      const pills = [...r.members].sort((a, b) => rMap[a] - rMap[b]).map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
+      const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
+      const rankCell = rankerSort === 'score' && !hasFilter
+        ? '<b>#' + r.rank + '</b>'
+        : '<b>#' + (i + 1) + '</b> <span style="font-size:11.5px;color:var(--faint)">(#' + r.rank + ')</span>';
+      const b1Cells = hasBoss1
+        ? '<td style="font-weight:700">' + (r.b1Score != null ? fmtNum(r.b1Score) : '–') + '</td>' +
+          '<td style="color:var(--pos);font-weight:700" title="1st Boss 2-KO clear: ' + (r.b1Clr2 ?? '–') + '% · Final clear: ' + (r.finClr ?? '–') + '%">' + (r.b1Clr != null ? r.b1Clr + '%' : '–') + '</td>'
+        : '';
+      return '<tr class="' + (isSel ? 'cur-team' : '') + '" data-sel-team="' + r.key + '" title="Click to inspect team details &amp; 15 sample runs">' +
+        '<td>' + rankCell + '</td>' +
+        '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
+        '<td><div class="team-pills">' + pills + (isSel ? '<span class="tag-pill tag-carry">Selected</span>' : '') + '</div></td>' +
+        '<td style="font-weight:700;color:var(--ink)">' + fmtNum(r.score) + '</td>' +
+        b1Cells +
+        '<td>' + fmtNum(r.med) + '</td>' +
+        '<td style="color:var(--mute)">' + fmtNum(r.p10) + '–' + fmtNum(r.p90) + '</td>' +
+        '<td style="color:' + synCol + ';font-weight:700">' + sg(r.syn) + '</td>' +
+        '<td style="color:var(--faint)">' + fmtNum(r.n) + '</td>' +
+        '<td><a class="draft-btn" href="../party/?mode=' + mode + '&team=' + r.key + '" data-stop="1">Draft →</a></td>' +
+      '</tr>';
+    }).join('');
+
+    const moreBtn = rows.length > shown.length
+      ? '<div style="text-align:center;padding-top:6px"><button type="button" class="btn subtle" data-r-more="1">Show all ' + fmtNum(rows.length) + ' matching teams</button></div>'
+      : '';
+    const b1Heads = hasBoss1 ? '<th>1st Boss</th><th>1st Clr%</th>' : '';
+    bodyHtml = '<div class="scroll"><table class="tb"><thead><tr><th>Rank</th><th>Tier</th><th>4-Class Team</th><th>Final DPS</th>' + b1Heads + '<th>Median</th><th>P10 – P90</th><th>Synergy</th><th>Runs</th><th></th></tr></thead><tbody>' + tbody + '</tbody></table></div>' + moreBtn;
+  }
 
   $('rankerMount').innerHTML =
     '<div class="ranker-wrap">' +
@@ -860,26 +1000,29 @@ function renderRankerTable() {
           '<span class="tr-lab">Must include (' + rankerInc.length + '/3):</span>' +
           incChips +
           '<button type="button" class="btn subtle" style="margin-left:auto" data-r-toggle-exc="1">' + (showRankerExc || rankerExc.length ? 'Hide exclude' : 'Exclude classes') + '</button>' +
-          ((rankerInc.length || rankerExc.length) ? '<button type="button" class="btn subtle" data-r-clear="1">Clear</button>' : '') +
+          ((rankerInc.length || rankerExc.length || tierFilter !== 'all') ? '<button type="button" class="btn subtle" data-r-clear="1">Clear</button>' : '') +
         '</div>' +
         excRowHtml +
+        '<div class="rfilter-row">' +
+          '<span class="tr-lab">Tier:</span>' +
+          tierPillsHtml +
+        '</div>' +
         '<div class="rfilter-row" style="justify-content:space-between">' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tr-lab">Sort by:</span><div class="seg" role="group" aria-label="Sort teams">' + sortBtns + '</div>' + dupToggleHtml + '</div>' +
           '<span style="font-size:12.5px;color:var(--faint)">' + fmtNum(rows.length) + ' / ' + fmtNum(idx.size) + ' teams · ' + modeLabel + ' avg ' + fmtNum(mData.grandMean) + ' DPS · ' + fmtNum(mData.uniqueRuns) + ' runs</span>' +
         '</div>' +
       '</div>' +
-      (shown.length
-        ? '<div class="scroll"><table class="tb"><thead><tr><th>Rank</th><th>Tier</th><th>4-Class Team</th><th>Final DPS</th>' + b1Heads + '<th>Median</th><th>P10 – P90</th><th>Synergy</th><th>Runs</th><th></th></tr></thead><tbody>' + tbody + '</tbody></table></div>' + moreBtn
-        : '<p class="empty">No 4-class teams match those include/exclude filters.</p>') +
+      bodyHtml +
     '</div>';
 }
 
 function renderAll() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
   const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
-  document.title = modeLabel + ' Team Ranker & Sample Runs — Rabbit and Steel';
-  renderSpotlight();
+  document.title = modeLabel + ' Team Tier List — Rabbit and Steel';
   renderRankerTable();
+  renderSpotlight();
 }
 
 // Events
@@ -887,6 +1030,14 @@ $('modeSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === mode) return;
   mode = b.dataset.mode;
   sampleIdx = 0;
+  expandedTiers.clear();
+  syncUrl();
+  renderAll();
+});
+
+$('viewSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === view) return;
+  view = b.dataset.view;
   syncUrl();
   renderAll();
 });
@@ -918,6 +1069,25 @@ document.addEventListener('click', e => {
     $('teamSpotlight').scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
+  const rTier = e.target.closest('[data-r-tier]');
+  if (rTier) {
+    tierFilter = rTier.dataset.rTier;
+    rankerLimit = 100;
+    renderRankerTable();
+    return;
+  }
+  const tExp = e.target.closest('[data-t-exp]');
+  if (tExp) {
+    expandedTiers.add(tExp.dataset.tExp);
+    renderRankerTable();
+    return;
+  }
+  const tCol = e.target.closest('[data-t-col]');
+  if (tCol) {
+    expandedTiers.delete(tCol.dataset.tCol);
+    renderRankerTable();
+    return;
+  }
   const rInc = e.target.closest('[data-r-inc]');
   if (rInc) {
     const k = rInc.dataset.rInc;
@@ -942,7 +1112,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-r-clear]')) {
-    rankerInc = []; rankerExc = []; rankerLimit = 100;
+    rankerInc = []; rankerExc = []; tierFilter = 'all'; rankerLimit = 100;
     renderRankerTable();
     return;
   }
@@ -987,6 +1157,9 @@ Promise.all([
   }
   indexTeamsData(td);
   renderAll();
+  if (deepLinkedTeam) {
+    $('teamSpotlight').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 });
 }
 </script>

@@ -30,13 +30,30 @@ header.band{padding-bottom:18px;background:radial-gradient(1100px 280px at 85% -
 .section-links a{color:var(--mute);text-decoration:none}
 .section-links a:hover{color:var(--lilac);text-decoration:underline}
 .hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.hero-card{display:block;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#251b3a 0%,#1b1428 100%);border:1px solid var(--lilac);border-radius:16px;padding:20px 22px;transition:transform .12s ease,background .12s ease}
-.hero-card:hover{transform:translateY(-2px);background:linear-gradient(135deg,#2e2248 0%,#221a33 100%)}
-.hero-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:24px;font-weight:700;letter-spacing:-.015em;color:var(--lilac);margin-bottom:6px}
-.hero-desc{color:var(--mute);margin:0}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.pill{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;font-weight:500;transition:border-color .12s ease,background .12s ease}
-.pill:hover{border-color:var(--lilac);background:#33264d}
+.hero-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#251b3a 0%,#1b1428 100%);border:1px solid var(--line);border-radius:16px;padding:18px 20px;transition:transform .12s ease,background .12s ease,border-color .12s ease}
+.hero-card:hover{transform:translateY(-2px);border-color:var(--lilac);background:linear-gradient(135deg,#2e2248 0%,#221a33 100%)}
+.hero-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hero-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:22px;font-weight:700;letter-spacing:-.015em;color:var(--lilac);margin:0;line-height:1.15}
+.hero-desc{color:var(--mute);margin:0;font-size:15px}
+.tier-strip{display:inline-flex;align-items:center;gap:3px;flex:none}
+.ts{display:inline-grid;place-items:center;min-width:21px;height:19px;padding:0 4px;border-radius:5px;font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:11px;line-height:1;color:#1a1224}
+.tier-showcase{background:linear-gradient(135deg,#261c3d 0%,#1a1328 100%);border:1px solid #6b529c;border-radius:18px;padding:20px 22px;display:grid;gap:14px}
+.ts-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 16px}
+.ts-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ts-title{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:26px;font-weight:700;letter-spacing:-.015em;color:var(--ink);margin:0;line-height:1.1}
+.ts-sub{color:var(--mute);font-size:15px;margin:4px 0 0}
+.ts-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13.5px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .12s ease,color .12s ease}
+.seg button[aria-pressed=true]{background:#33264d;color:var(--ink);box-shadow:inset 0 0 0 1px var(--lilac)}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+.cls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cls-card{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:rgba(22,16,34,.72);border:1px solid var(--line);border-radius:12px;padding:9px 11px;transition:border-color .12s ease,background .12s ease,transform .12s ease}
+.cls-card:hover{border-color:var(--lilac);background:#2f234a;transform:translateY(-1px)}
+.cls-card-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cls-card-name{font-family:"Fraunces",Georgia,serif;font-optical-sizing:auto;font-size:15.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cls-card-hint{font-size:11.5px;color:var(--faint);white-space:nowrap}
+.cls-card:hover .cls-card-hint{color:var(--lilac)}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .cico{display:inline-block;flex:none;vertical-align:middle;background-image:url(loot/class-icons.png);background-repeat:no-repeat;background-size:1400% 100%;background-position:calc(var(--ci,0) * 100% / 13) 0;border-radius:50%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -75,55 +92,161 @@ footer a{color:var(--mute)}
 <header class="band">
   <div class="wrap">
     <h1>Rabbit and Steel Tools</h1>
-    <p class="sub">1-player Hard item and gem tier lists from the trained run solver, single-target gem &amp; loot DPS calculators for 14 classes, and Reloaded II mods for Rabbit &amp; Steel.</p>
+    <p class="sub">Expected-DPS item &amp; gem tier lists for all 14 characters, 4-player class &amp; team tier lists, party draft &amp; chest splitter, end-of-run seed analyzer, single-target DPS calculators, and Reloaded II mods for Rabbit &amp; Steel.</p>
   </div>
 </header>
 
 <main class="band" style="padding-top:12px">
   <div class="wrap">
-    <section>
-      <h2>Tier Lists</h2>
+    <section aria-label="Character Item and Gem Tier Lists">
+      <div class="tier-showcase">
+        <div class="ts-head">
+          <div>
+            <div class="ts-title-row">
+              <h2 class="ts-title">Item &amp; Gem Tier Lists</h2>
+              <span class="tier-strip" aria-hidden="true"><span class="ts" style="background:#ffe066">S+</span><span class="ts" style="background:#ff9f7a">S</span><span class="ts" style="background:#ffc78f">A</span><span class="ts" style="background:#d9ef93">B</span><span class="ts" style="background:#a6dcff">C</span><span class="ts" style="background:#bfaeee">D</span><span class="ts" style="background:#8f84aa">F</span></span>
+            </div>
+            <p class="ts-sub">Pick a character to open their S+ to F chest item &amp; shop gem tier list (Solo &amp; 4P Normal).</p>
+          </div>
+          <div class="ts-controls">
+            <div class="seg" id="tierTabSeg" role="group" aria-label="Default tier list tab">
+              <button type="button" data-ttab="items" aria-pressed="true">Items</button><button type="button" data-ttab="gems" aria-pressed="false">Gems</button>
+            </div>
+            <a class="btn" id="openTierBoardBtn" href="tier-list/">Open Board &rarr;</a>
+          </div>
+        </div>
+        <div class="cls-grid" id="charTierGrid">
+          <a class="cls-card" data-tier-cls="ancient" href="tier-list/?class=ancient">
+            <span class="cico" style="width:34px;height:34px;--ci:1" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Ancient</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="spellsword" href="tier-list/?class=spellsword">
+            <span class="cico" style="width:34px;height:34px;--ci:0" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Spellsword</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="shadow" href="tier-list/?class=shadow">
+            <span class="cico" style="width:34px;height:34px;--ci:5" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Shadow</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="hammermaid" href="tier-list/?class=hammermaid">
+            <span class="cico" style="width:34px;height:34px;--ci:11" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Hammermaid</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="dancer" href="tier-list/?class=dancer">
+            <span class="cico" style="width:34px;height:34px;--ci:6" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Dancer</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="grenadier" href="tier-list/?class=grenadier">
+            <span class="cico" style="width:34px;height:34px;--ci:8" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Grenadier</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="druid" href="tier-list/?class=druid">
+            <span class="cico" style="width:34px;height:34px;--ci:3" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Druid</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="wizard" href="tier-list/?class=wizard">
+            <span class="cico" style="width:34px;height:34px;--ci:12" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Wizard</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="defender" href="tier-list/?class=defender">
+            <span class="cico" style="width:34px;height:34px;--ci:2" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Defender</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="pyromancer" href="tier-list/?class=pyromancer">
+            <span class="cico" style="width:34px;height:34px;--ci:4" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Pyromancer</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="sniper" href="tier-list/?class=sniper">
+            <span class="cico" style="width:34px;height:34px;--ci:13" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Sniper</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="assassin" href="tier-list/?class=assassin">
+            <span class="cico" style="width:34px;height:34px;--ci:7" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Assassin</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="bruiser" href="tier-list/?class=bruiser">
+            <span class="cico" style="width:34px;height:34px;--ci:9" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Bruiser</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+          <a class="cls-card" data-tier-cls="heavyblade" href="tier-list/?class=heavyblade">
+            <span class="cico" style="width:34px;height:34px;--ci:10" aria-hidden="true"></span>
+            <span class="cls-card-body">
+              <span class="cls-card-name">Heavyblade</span>
+              <span class="cls-card-hint" data-tier-hint>Item &amp; Gem Tiers &rarr;</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4-Player Tier Lists &amp; Tools</h2>
       <div class="hero-grid">
-        <a class="hero-card" href="tier-list/">
-          <div class="hero-title">Item Tier Lists</div>
-          <p class="hero-desc">S+ to F chest item board for Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, and Heavyblade, ranked by expected final-build DPS gain over a blank item and filterable by slot, gem, teammates, and early vs. late chests.</p>
-        </a>
-        <a class="hero-card" href="tier-list/?tab=gems">
-          <div class="hero-title">Gem Tier Lists</div>
-          <p class="hero-desc">S+ to F shop gem upgrade board across all 14 classes, ranked by expected final-build DPS added into an empty slot with per-shop, swapping, and build-synergy breakdowns.</p>
-        </a>
-        <a class="hero-card" href="party/">
-          <div class="hero-title">4P Party Draft &amp; Chest Splitter</div>
-          <p class="hero-desc">Enter your 4-class party (4P Normal or 4P Carry) to see comp-adjusted side-by-side tier lists, optimal 1–5 item chest loot splits, team DPS rating, and Carry survival/noob targets.</p>
+        <a class="hero-card" href="class-tier-list/">
+          <div class="hero-head">
+            <div class="hero-title">4P Class Tier List</div>
+            <span class="tier-strip" aria-hidden="true"><span class="ts" style="background:#ffe066">S+</span><span class="ts" style="background:#ff9f7a">S</span><span class="ts" style="background:#ffc78f">A</span><span class="ts" style="background:#d9ef93">B</span><span class="ts" style="background:#a6dcff">C</span><span class="ts" style="background:#bfaeee">D</span></span>
+          </div>
+          <p class="hero-desc">All 14 classes ranked S+ to D from the 1,001-team final-DPS dataset (4P Normal &amp; 4P Carry), with party-DPS deltas, personal DPS vs team-lift, S+ share, and top synergy breakdowns.</p>
         </a>
         <a class="hero-card" href="team-ranker/">
-          <div class="hero-title">4P Team Ranker &amp; Sample Runs</div>
-          <p class="hero-desc">Rank all 4-class teams (distinct &amp; duplicate comps) by Final Party DPS and 1st Boss Farrah clear rate, with 5 bad, 5 average, and 5 good sample runs showing chests, shops, and individual DPS.</p>
+          <div class="hero-head">
+            <div class="hero-title">4P Team Tier List</div>
+            <span class="tier-strip" aria-hidden="true"><span class="ts" style="background:#ffe066">S+</span><span class="ts" style="background:#ff9f7a">S</span><span class="ts" style="background:#ffc78f">A</span><span class="ts" style="background:#d9ef93">B</span><span class="ts" style="background:#a6dcff">C</span><span class="ts" style="background:#bfaeee">D</span><span class="ts" style="background:#8f84aa">F</span></span>
+          </div>
+          <p class="hero-desc">S+ to F tier list of all 4-class teams (distinct &amp; duplicate comps) by Final Party DPS and 1st Boss Farrah clear rate, with 5 bad, 5 average, and 5 good sample runs showing chests, shops, and individual DPS.</p>
         </a>
-        <a class="hero-card" href="class-tier-list/">
-          <div class="hero-title">4P Class Tier List</div>
-          <p class="hero-desc">All 14 classes ranked S+ to D from the 1,001-team final-DPS dataset (4P Normal &amp; 4P Carry), with concrete party-DPS deltas, personal DPS vs team-lift, S+ share, and top synergy breakdowns.</p>
+        <a class="hero-card" href="party/">
+          <div class="hero-head">
+            <div class="hero-title">4P Party Draft &amp; Chest Splitter</div>
+          </div>
+          <p class="hero-desc">Enter your 4-class party (4P Normal or 4P Carry) to see comp-adjusted side-by-side tier lists, optimal 1–5 item chest loot splits, team DPS rating, and Carry survival/noob targets.</p>
         </a>
         <a class="hero-card" href="seed-extractor/">
-          <div class="hero-title">ur dps sucks lol</div>
+          <div class="hero-head">
+            <div class="hero-title">ur dps sucks lol</div>
+          </div>
           <p class="hero-desc">Drop an end-of-run screenshot (Kingdom, Extra, True Random, Chaotic Random, or Chosen Start) to pull the exact seed and see how hard the trained 4P V4 bots gap your party on the exact same loot.</p>
         </a>
-      </div>
-      <div class="pills">
-        <a class="pill" href="tier-list/?class=ancient"><span class="cico" style="width:22px;height:22px;--ci:1" aria-hidden="true"></span>Ancient</a>
-        <a class="pill" href="tier-list/?class=spellsword"><span class="cico" style="width:22px;height:22px;--ci:0" aria-hidden="true"></span>Spellsword</a>
-        <a class="pill" href="tier-list/?class=shadow"><span class="cico" style="width:22px;height:22px;--ci:5" aria-hidden="true"></span>Shadow</a>
-        <a class="pill" href="tier-list/?class=hammermaid"><span class="cico" style="width:22px;height:22px;--ci:11" aria-hidden="true"></span>Hammermaid</a>
-        <a class="pill" href="tier-list/?class=dancer"><span class="cico" style="width:22px;height:22px;--ci:6" aria-hidden="true"></span>Dancer</a>
-        <a class="pill" href="tier-list/?class=grenadier"><span class="cico" style="width:22px;height:22px;--ci:8" aria-hidden="true"></span>Grenadier</a>
-        <a class="pill" href="tier-list/?class=druid"><span class="cico" style="width:22px;height:22px;--ci:3" aria-hidden="true"></span>Druid</a>
-        <a class="pill" href="tier-list/?class=wizard"><span class="cico" style="width:22px;height:22px;--ci:12" aria-hidden="true"></span>Wizard</a>
-        <a class="pill" href="tier-list/?class=defender"><span class="cico" style="width:22px;height:22px;--ci:2" aria-hidden="true"></span>Defender</a>
-        <a class="pill" href="tier-list/?class=pyromancer"><span class="cico" style="width:22px;height:22px;--ci:4" aria-hidden="true"></span>Pyromancer</a>
-        <a class="pill" href="tier-list/?class=sniper"><span class="cico" style="width:22px;height:22px;--ci:13" aria-hidden="true"></span>Sniper</a>
-        <a class="pill" href="tier-list/?class=assassin"><span class="cico" style="width:22px;height:22px;--ci:7" aria-hidden="true"></span>Assassin</a>
-        <a class="pill" href="tier-list/?class=bruiser"><span class="cico" style="width:22px;height:22px;--ci:9" aria-hidden="true"></span>Bruiser</a>
-        <a class="pill" href="tier-list/?class=heavyblade"><span class="cico" style="width:22px;height:22px;--ci:10" aria-hidden="true"></span>Heavyblade</a>
       </div>
     </section>
 
@@ -300,5 +423,27 @@ footer a{color:var(--mute)}
     </footer>
   </div>
 </main>
+<script>
+(function(){
+  var seg = document.getElementById('tierTabSeg');
+  var openBtn = document.getElementById('openTierBoardBtn');
+  if (!seg) return;
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('[data-ttab]');
+    if (!b) return;
+    var tab = b.dataset.ttab;
+    seg.querySelectorAll('[data-ttab]').forEach(function(btn){
+      btn.setAttribute('aria-pressed', btn.dataset.ttab === tab ? 'true' : 'false');
+    });
+    if (openBtn) openBtn.href = tab === 'gems' ? 'tier-list/?tab=gems' : 'tier-list/';
+    document.querySelectorAll('[data-tier-cls]').forEach(function(a){
+      var cls = a.dataset.tierCls;
+      a.href = tab === 'gems' ? ('tier-list/?class=' + cls + '&tab=gems') : ('tier-list/?class=' + cls);
+      var hint = a.querySelector('[data-tier-hint]');
+      if (hint) hint.innerHTML = tab === 'gems' ? 'Gem Tier List &rarr;' : 'Item Tier List &rarr;';
+    });
+  });
+})();
+</script>
 </body>
 </html>
