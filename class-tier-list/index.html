@@ -154,7 +154,7 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <div class="seg" id="modeSeg" role="group" aria-label="4P Mode">
-          <button type="button" data-mode="normal" aria-pressed="true">4P Normal</button><button type="button" data-mode="carry" aria-pressed="false">4P Carry</button>
+          <button type="button" data-mode="normal" aria-pressed="true">4P Normal</button><button type="button" data-mode="carry" aria-pressed="false">4P Carry</button><button type="button" data-mode="carry-b1" aria-pressed="false">4P Carry · 1st Boss</button>
         </div>
         <div class="seg" id="viewSeg" role="group" aria-label="View mode">
           <button type="button" data-view="cards" aria-pressed="true">Tier Breakdown</button><button type="button" data-view="table" aria-pressed="false">Metrics Table</button>
@@ -186,6 +186,15 @@ const TIER_DEFS = [
   { t: 'C',  minPct: -5.0, label: '≥ −5%', desc: 'Below-average 4P party DPS — needs heavy buff support to reach S+' },
   { t: 'D',  minPct: -1e9, label: '< −5%', desc: 'Zero S+ teams — heavy drag on 4P final party DPS' },
 ];
+const TIER_DEFS_B1 = [
+  { t: 'S+', minPct: 3.0, label: '≥ +3%', desc: 'Early-game Farrah kings — zero Bottom-100 comps, dominate S+ 1st Boss clears' },
+  { t: 'S',  minPct: 1.8, label: '≥ +1.8%', desc: 'Elite Area 1 multipliers & top Farrah clear anchors' },
+  { t: 'A',  minPct: 0.6, label: '≥ +0.6%', desc: 'Strong above-average Area 1 damage & consistency' },
+  { t: 'B',  minPct: -0.5, label: '≥ −0.5%', desc: 'Mid-pack at Area 1 — scaling carries that ramp later or steady clears' },
+  { t: 'C',  minPct: -1.8, label: '≥ −1.8%', desc: 'Below-average Area 1 Farrah DPS — needs early buff support' },
+  { t: 'D',  minPct: -1e9, label: '< −1.8%', desc: 'Weakest Area 1 Farrah DPS — heavy early-game drag' },
+];
+const tierDefsFor = m => m === 'carry-b1' ? TIER_DEFS_B1 : TIER_DEFS;
 const CLS = {
   ancient: { name: 'Ancient', col: 'var(--opal)' },
   spellsword: { name: 'Spellsword', col: 'var(--sapphire)' },
@@ -214,14 +223,14 @@ const sg = (x, d = 0) => {
   const n = Math.abs(x) < 0.5 * 10 ** -d ? 0 : x;
   return (n >= 0 ? '+' : '−') + (d ? Math.abs(n).toFixed(d) : Math.round(Math.abs(n)).toLocaleString('en-US'));
 };
-const tierForPct = pct => {
-  for (const td of TIER_DEFS) if (pct >= td.minPct) return td.t;
+const tierForPct = (pct, defs = TIER_DEFS) => {
+  for (const td of defs) if (pct >= td.minPct) return td.t;
   return 'D';
 };
 
 let RAW = null;
 const ANALYZED = {};
-let mode = 'normal'; // 'normal' | 'carry'
+let mode = 'normal'; // 'normal' | 'carry' | 'carry-b1'
 let view = 'cards';  // 'cards' | 'table'
 let sortCol = 'teamDelta';
 let sortDir = -1;
@@ -229,7 +238,7 @@ let sortDir = -1;
 function restoreState() {
   try {
     const sp = new URLSearchParams(location.search);
-    const m = sp.get('mode'); if (m === 'normal' || m === 'carry') mode = m;
+    const m = sp.get('mode'); if (m === 'normal' || m === 'carry' || m === 'carry-b1') mode = m;
     const v = sp.get('view'); if (v === 'cards' || v === 'table') view = v;
   } catch (e) {}
 }
@@ -348,7 +357,143 @@ function analyzeMode(data, m) {
   };
 }
 
+function analyzeCarryBoss1(data) {
+  const md = data.carry;
+  const teams = md.teams
+    .map(t => {
+      const members = t[0].split(',');
+      const isDup = members[0] === members[1] || members[1] === members[2] || members[2] === members[3];
+      return {
+        key: t[0],
+        members,
+        isDup,
+        score: t[7],      // 1st Boss Farrah KO-weighted DPS
+        finScore: t[1],   // Final Boss Carry DPS
+        b1Clr: t[8],      // 1st Boss KO-weighted clear %
+        finClr: t[9],
+        b1Clr2: t[10],    // 1st Boss 2-KO clear %
+        n: t[6],
+      };
+    })
+    .filter(t => !t.isDup && t.score != null)
+    .sort((a, b) => b.score - a.score || (b.b1Clr ?? -1) - (a.b1Clr ?? -1) || b.finScore - a.finScore)
+    .map((t, i) => ({ ...t, rank: i + 1 }));
+
+  const grandMean = teams.reduce((a, t) => a + t.score, 0) / (teams.length || 1);
+  const sPlusCut = teams[Math.min(teams.length - 1, Math.floor(teams.length * 0.03))].score;
+  const sCut = teams[Math.min(teams.length - 1, Math.floor(teams.length * 0.12))].score;
+  const nSPlus = teams.filter(t => t.score >= sPlusCut).length;
+  const nSAndUp = teams.filter(t => t.score >= sCut).length;
+
+  const clsMean = {};
+  for (const c of CLS_KEYS) {
+    const w = teams.filter(t => t.members.includes(c));
+    clsMean[c] = w.reduce((a, t) => a + t.score, 0) / (w.length || 1);
+  }
+  const b1Pairs = {};
+  for (let i = 0; i < CLS_KEYS.length; i++) {
+    for (let j = i + 1; j < CLS_KEYS.length; j++) {
+      const a = CLS_KEYS[i], b = CLS_KEYS[j];
+      const w = teams.filter(t => t.members.includes(a) && t.members.includes(b));
+      const mp = w.reduce((s, t) => s + t.score, 0) / (w.length || 1);
+      // Exact 4-of-14 additive expectation: mu + (13/12)*((mean_a - mu) + (mean_b - mu))
+      const expected = grandMean + (13 / 12) * ((clsMean[a] - grandMean) + (clsMean[b] - grandMean));
+      b1Pairs[[a, b].sort().join(',')] = [mp - expected, mp, w.length];
+    }
+  }
+
+  const rows = CLS_KEYS.map(c => {
+    const withC = teams.filter(t => t.members.includes(c));
+    const withoutC = teams.filter(t => !t.members.includes(c));
+    const meanWith = withC.reduce((a, t) => a + t.score, 0) / withC.length;
+    const meanWithout = withoutC.reduce((a, t) => a + t.score, 0) / withoutC.length;
+    const teamDelta = meanWith - meanWithout;
+    const teamDeltaPct = (teamDelta / grandMean) * 100;
+    const b1Clr = withC.reduce((a, t) => a + (t.b1Clr ?? 100), 0) / withC.length;
+    const b1ClrWithout = withoutC.reduce((a, t) => a + (t.b1Clr ?? 100), 0) / withoutC.length;
+    const b1ClrDelta = b1Clr - b1ClrWithout;
+    const b1Clr2 = withC.reduce((a, t) => a + (t.b1Clr2 ?? 100), 0) / withC.length;
+    const avgRank = withC.reduce((a, t) => a + t.rank, 0) / withC.length;
+    const sPlus = withC.filter(t => t.score >= sPlusCut).length;
+    const sAndUp = withC.filter(t => t.score >= sCut).length;
+    const top50 = withC.filter(t => t.rank <= 50).length;
+    const top100 = withC.filter(t => t.rank <= 100).length;
+    const bot100 = withC.filter(t => t.rank > teams.length - 100).length;
+    const st = md.classes[c];
+
+    const pairs = [];
+    for (const o of CLS_KEYS) {
+      if (o === c) continue;
+      const pk = [c, o].sort().join(',');
+      if (b1Pairs[pk]) pairs.push({ o, coef: b1Pairs[pk][0], mean: b1Pairs[pk][1], n: b1Pairs[pk][2] });
+    }
+    pairs.sort((a, b) => b.coef - a.coef);
+
+    return {
+      c,
+      name: CLS[c].name,
+      col: CLS[c].col,
+      tier: tierForPct(teamDeltaPct, TIER_DEFS_B1),
+      meanWith,
+      meanWithout,
+      teamDelta,
+      teamDeltaPct,
+      selfMean: st.selfMean,
+      selfDelta: 0,
+      supportLift: 0,
+      b1Mean: meanWith,
+      b1Clr,
+      b1ClrDelta,
+      b1Clr2,
+      finClr: st.finClr ?? null,
+      avgRank,
+      sPlus,
+      sAndUp,
+      top50,
+      top100,
+      bot100,
+      best: withC[0],
+      worst: withC[withC.length - 1],
+      topTeams: withC.slice(0, 3),
+      pairs,
+      bestPairs: pairs.slice(0, 2),
+      worstPair: pairs[pairs.length - 1],
+      posPairCount: pairs.filter(p => p.coef > 0).length,
+    };
+  }).sort((a, b) => b.teamDelta - a.teamDelta);
+
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  [...rows].sort((a, b) => b.b1Clr - a.b1Clr || b.teamDelta - a.teamDelta).forEach((r, i) => { r.clrRank = i + 1; });
+
+  const distinctNs = teams.map(t => t.n).filter(n => n > 0).sort((a, b) => a - b);
+  const distinctRunsPerComp = distinctNs.length ? distinctNs[Math.floor(distinctNs.length / 2)] : 0;
+
+  return {
+    mode: 'carry-b1',
+    grandMean,
+    hasBoss1: true,
+    hasDuplicates: !!md.hasDuplicates,
+    uniqueRuns: md.uniqueRuns,
+    distinctRunsPerComp,
+    topTeam: teams[0] || null,
+    avgSelf: 0,
+    nSPlus,
+    nSAndUp,
+    totalTeams: teams.length,
+    rows,
+    byClass: new Map(rows.map(r => [r.c, r])),
+  };
+}
+
 function archetypeOf(r, m) {
+  if (m === 'carry-b1') {
+    if (r.teamDeltaPct >= 3.0) return ['Area 1 Farrah King', 'pos'];
+    if (r.teamDeltaPct >= 1.8) return ['Elite Early Anchor', 'pos'];
+    if (r.teamDeltaPct >= 0.6) return ['Strong Area 1 Pick', 'pos'];
+    if (r.teamDeltaPct >= -0.5) return ['Mid-Pack / Scaling', 'warn'];
+    if (r.teamDeltaPct >= -1.8) return ['Slow Area 1 Start', 'warn'];
+    return ['Area 1 Liability', 'neg'];
+  }
   if (m === 'normal') {
     if (r.teamDelta >= 800 && r.selfDelta >= 300) return ['Apex Carry + Multiplier', 'pos'];
     if (r.supportLift >= 600 && r.selfDelta < 0) return ['Party Force Multiplier', 'pos'];
@@ -367,29 +512,35 @@ function archetypeOf(r, m) {
 
 function buildReasons(r, an, otherAn) {
   const isNormal = an.mode === 'normal';
+  const isB1 = an.mode === 'carry-b1';
   const next = an.rows[r.rank];
   const prev = r.rank > 1 ? an.rows[r.rank - 2] : null;
   const sPlusPct = Math.round((r.sPlus / an.nSPlus) * 100);
-  const modeName = isNormal ? '4P Normal' : '4P Carry';
-  const otherModeName = isNormal ? '4P Carry' : '4P Normal';
+  const modeName = isB1 ? '4P Carry (1st Boss)' : (isNormal ? '4P Normal' : '4P Carry (Final)');
+  const otherModeName = isB1 ? '4P Carry (Final)' : (isNormal ? '4P Carry' : '4P Normal');
   const other = otherAn && otherAn.byClass.get(r.c);
 
-  // Bullet 1: Team DPS impact & top-comp representation
+  const dFmt = isB1 ? sg(r.teamDelta, 1) : sg(r.teamDelta);
   let leadNote = '';
   if (r.rank === 1 && next) {
-    leadNote = ' — beating #2 ' + next.name + ' by <b>+' + fmtNum(r.teamDelta - next.teamDelta) + ' DPS</b>';
+    leadNote = ' — beating #2 ' + next.name + ' by <b>+' + (isB1 ? (r.teamDelta - next.teamDelta).toFixed(1) : fmtNum(r.teamDelta - next.teamDelta)) + ' DPS</b>';
   } else if (r.rank === 14 && prev) {
-    leadNote = ' — trailing #13 ' + prev.name + ' by <b>−' + fmtNum(prev.teamDelta - r.teamDelta) + ' DPS</b>';
+    leadNote = ' — trailing #13 ' + prev.name + ' by <b>−' + (isB1 ? (prev.teamDelta - r.teamDelta).toFixed(1) : fmtNum(prev.teamDelta - r.teamDelta)) + ' DPS</b>';
   }
   const verb = r.teamDelta >= 0 ? 'Adds' : 'Costs';
-  const b1 = verb + ' <b>' + sg(r.teamDelta) + ' Party DPS (' + sg(r.teamDeltaPct, 1) + '%)</b> vs teams without ' + r.name +
+  const metricLabel = isB1 ? '1st Boss (Farrah) DPS' : 'Party DPS';
+  const b1 = verb + ' <b>' + dFmt + ' ' + metricLabel + ' (' + sg(r.teamDeltaPct, 1) + '%)</b> vs teams without ' + r.name +
     ' (avg <b>' + fmtNum(r.meanWith) + '</b> DPS, avg comp rank <b>#' + Math.round(r.avgRank) + '</b> vs #501 field average)' + leadNote + '. ' +
     'Appears in <b>' + r.sPlus + '/' + an.nSPlus + ' S+ teams (' + sPlusPct + '%)</b>, <b>' + r.top50 + '/50</b> Top-50, <b>' + r.top100 + '/100</b> Top-100, and <b>' + r.bot100 + '/100</b> Bottom-100 comps ' +
     '(random baseline is 28.6%), with a <b>#' + r.best.rank + '</b> ceiling (<b>' + fmtNum(r.best.score) + '</b>) and <b>#' + r.worst.rank + '</b> floor (<b>' + fmtNum(r.worst.score) + '</b>).';
 
-  // Bullet 2: Personal DPS vs Party Amplification + cross-mode shift
   let b2 = '';
-  if (isNormal) {
+  if (isB1) {
+    const clrWord = r.b1ClrDelta >= 0.08
+      ? 'top-tier Farrah clear consistency'
+      : (r.b1ClrDelta <= -0.08 ? 'noticeably higher Area 1 wipe risk' : 'near-average Farrah clear rate');
+    b2 = 'Averages <b>' + r.b1Clr.toFixed(2) + '%</b> KO-weighted 1st Boss clear rate (<b>#' + r.clrRank + '/14</b>, ' + sg(r.b1ClrDelta, 2) + '% vs teams without) — ' + clrWord + '.';
+  } else if (isNormal) {
     const liftWord = r.supportLift >= 600
       ? 'massive party amplification'
       : (r.supportLift >= 150 ? 'positive party-wide utility'
@@ -412,13 +563,13 @@ function buildReasons(r, an, otherAn) {
     }
   }
 
-  // Bullet 3: Pairwise synergies
   const bp1 = r.bestPairs[0], bp2 = r.bestPairs[1], wp = r.worstPair;
+  const pDec = isB1 ? 1 : 0;
   const synPhrase = r.posPairCount === 0
     ? 'Has <b>0/13</b> positive pairwise synergies (every partner pair scores below additive expectations)'
-    : 'Posts <b>' + r.posPairCount + '/13</b> positive pairwise synergies';
-  const b3 = synPhrase + ': best with <b>' + CLS[bp1.o].name + ' (' + sg(bp1.coef) + ')</b> and <b>' + CLS[bp2.o].name + ' (' + sg(bp2.coef) + ')</b>; ' +
-    'weakest pairing is <b>' + CLS[wp.o].name + ' (' + sg(wp.coef) + ')</b>.';
+    : 'Posts <b>' + r.posPairCount + '/13</b> positive ' + (isB1 ? '1st Boss ' : '') + 'pairwise synergies';
+  const b3 = synPhrase + ': best with <b>' + CLS[bp1.o].name + ' (' + sg(bp1.coef, pDec) + ')</b> and <b>' + CLS[bp2.o].name + ' (' + sg(bp2.coef, pDec) + ')</b>; ' +
+    'weakest pairing is <b>' + CLS[wp.o].name + ' (' + sg(wp.coef, pDec) + ')</b>.';
 
   return [b1, b2, b3];
 }
@@ -426,7 +577,26 @@ function buildReasons(r, an, otherAn) {
 function renderTakeaways(an, otherAn) {
   const el = $('takeaways');
   const isNormal = an.mode === 'normal';
+  const isB1 = an.mode === 'carry-b1';
   const top = an.rows[0], runner = an.rows[1];
+
+  if (isB1) {
+    const anc = an.byClass.get('ancient');
+    const ancFin = otherAn.byClass.get('ancient');
+    const dnc = an.byClass.get('dancer');
+    const dncFin = otherAn.byClass.get('dancer');
+    const bot = an.rows[13], wiz = an.byClass.get('wizard');
+    el.classList.remove('hide');
+    el.innerHTML =
+      '<div class="tk-card"><div class="tk-k">1. Early Farrah Kings: ' + top.name + ' &amp; ' + runner.name + '</div><div class="tk-v">' +
+        '<b>' + top.name + '</b> (' + sg(top.teamDelta, 1) + ' DPS, <b>' + top.sPlus + '/' + an.nSPlus + ' S+</b>) and <b>' + runner.name + '</b> (' + sg(runner.teamDelta, 1) + ' DPS, <b>' + runner.b1Clr.toFixed(2) + '%</b> #1 clear rate, <b>' + runner.sPlus + '/' + an.nSPlus + ' S+</b>) both post <b>0/100 Bottom-100</b> Area 1 comps.</div></div>' +
+      '<div class="tk-card"><div class="tk-k">2. Scaling Carries vs Early Spikes</div><div class="tk-v">' +
+        'With only 3 chests + 1 shop at Farrah, <b>Ancient</b> drops from <b>#' + ancFin.rank + '</b> (Final) to <b>#' + anc.rank + ' (' + anc.tier + ')</b> at 1st Boss, while <b>Dancer</b> jumps from <b>#' + dncFin.rank + '</b> to <b>#' + dnc.rank + ' (' + dnc.tier + ')</b> — and the #1 Farrah comp (' + fmtNum(an.topTeam.score) + ' DPS, <b>100% clear</b>) runs without Ancient.</div></div>' +
+      '<div class="tk-card"><div class="tk-k">3. Area 1 Danger Zone (D Tier)</div><div class="tk-v">' +
+        '<b>' + bot.name + '</b> (' + sg(bot.teamDelta, 1) + ' DPS, <b>' + bot.b1Clr.toFixed(2) + '%</b> lowest clear, <b>' + bot.bot100 + '/100</b> Bot-100) and <b>' + wiz.name + '</b> (<b>' + wiz.sPlus + '/' + an.nSPlus + ' S+</b>, <b>' + wiz.top50 + '/50</b> Top-50) struggle most to carry Farrah before late-game items arrive.</div></div>';
+    return;
+  }
+
   const topSelf = [...an.rows].sort((a, b) => b.selfMean - a.selfMean)[0];
   const liftSorted = [...an.rows].sort((a, b) => b.supportLift - a.supportLift);
   const lift1 = liftSorted[0], lift2 = liftSorted[1];
@@ -464,8 +634,10 @@ function renderTakeaways(an, otherAn) {
 }
 
 function renderTierBoard(an) {
-  const modeLabel = an.mode === 'normal' ? '4P Normal' : '4P Carry';
-  const rowsHtml = TIER_DEFS.map(td => {
+  const isB1 = an.mode === 'carry-b1';
+  const modeLabel = isB1 ? '4P Carry · 1st Boss (Farrah)' : (an.mode === 'normal' ? '4P Normal' : '4P Carry (Final Boss)');
+  const defs = tierDefsFor(an.mode);
+  const rowsHtml = defs.map(td => {
     const members = an.rows.filter(r => r.tier === td.t);
     if (!members.length) return '';
     const pills = members.map(r =>
@@ -473,7 +645,7 @@ function renderTierBoard(an) {
         clsIco(r.c, 26) +
         '<span class="crk">#' + r.rank + '</span>' +
         '<span>' + esc(r.name) + '</span>' +
-        '<span class="cdel ' + (r.teamDelta >= 0 ? 'pos' : 'neg') + '">' + sg(r.teamDelta) + '</span>' +
+        '<span class="cdel ' + (r.teamDelta >= 0 ? 'pos' : 'neg') + '">' + (isB1 ? sg(r.teamDelta, 1) : sg(r.teamDelta)) + '</span>' +
       '</a>'
     ).join('');
     return '<div class="trow"><div class="tlab" style="background:' + TCOL[td.t] + '"><span>' + td.t + '<span class="tcut">' + td.label + '</span></span></div><div class="tcells">' + pills + '</div></div>';
@@ -483,7 +655,7 @@ function renderTierBoard(an) {
     '<div class="tboard">' +
       '<div class="tboard-head">' +
         '<h2>' + modeLabel + ' Class Tier Board</h2>' +
-        '<span class="tboard-sub">Click any class to jump to its numbers · Badge = Party DPS Δ vs teams without that class · Mode avg: ' + fmtNum(an.grandMean) + ' DPS (' + fmtNum(an.uniqueRuns) + ' unique runs)</span>' +
+        '<span class="tboard-sub">Click any class to jump to its numbers · Badge = ' + (isB1 ? '1st Boss (Farrah) DPS Δ' : 'Party DPS Δ') + ' vs teams without that class · Mode avg: ' + fmtNum(an.grandMean) + ' DPS (' + fmtNum(an.uniqueRuns) + ' unique runs)</span>' +
       '</div>' +
       rowsHtml +
     '</div>';
@@ -491,7 +663,13 @@ function renderTierBoard(an) {
 
 function renderCards(an, otherAn) {
   const isNormal = an.mode === 'normal';
-  const html = TIER_DEFS.map(td => {
+  const isB1 = an.mode === 'carry-b1';
+  const defs = tierDefsFor(an.mode);
+  const rankerMode = isB1 ? 'carry' : an.mode;
+  const rankerExtra = isB1 ? '&sort=b1Score' : '';
+  const pDec = isB1 ? 1 : 0;
+
+  const html = defs.map(td => {
     const members = an.rows.filter(r => r.tier === td.t);
     if (!members.length) return '';
     const cards = members.map(r => {
@@ -501,19 +679,28 @@ function renderCards(an, otherAn) {
         const mates = t.members.filter(x => x !== r.c)
           .sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank)
           .map(x => CLS[x].name.slice(0, 4)).join('·');
-        const url = '../team-ranker/?mode=' + an.mode + '&team=' + t.key;
+        const url = '../team-ranker/?mode=' + rankerMode + rankerExtra + '&team=' + t.key;
         const sortedMembers = [...t.members].sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank);
         return '<a class="team-chip" href="' + url + '" title="Inspect #' + t.rank + ' (' + sortedMembers.map(x => CLS[x].name).join(' + ') + ') sample runs in 4P Team Tier List"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
       }).join('');
 
-      const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.o, 18) + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
-      const wp = '<span class="syn-pill neg">' + clsIco(r.worstPair.o, 18) + esc(CLS[r.worstPair.o].name) + ' <b>' + sg(r.worstPair.coef) + '</b></span>';
+      const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.o, 18) + esc(CLS[p.o].name) + ' <b>' + sg(p.coef, pDec) + '</b></span>').join('');
+      const wp = '<span class="syn-pill neg">' + clsIco(r.worstPair.o, 18) + esc(CLS[r.worstPair.o].name) + ' <b>' + sg(r.worstPair.coef, pDec) + '</b></span>';
       const delCls = r.teamDelta >= 0 ? 'pos' : 'neg';
       const liftCls = r.supportLift >= 0 ? 'pos' : 'neg';
+      const oth = otherAn && otherAn.byClass.get(r.c);
 
-      const m2 = isNormal
-        ? '<div class="mbox"><div class="mbox-k">Personal / Lift</div><div class="mbox-v">' + fmtNum(r.selfMean) + ' <span class="' + liftCls + '" style="font-size:13.5px">(' + sg(r.supportLift) + ')</span></div><div class="mbox-s">Self #' + r.selfRank + '/14 · Lift #' + r.liftRank + '/14</div></div>'
-        : '<div class="mbox"><div class="mbox-k">Carry Self DPS</div><div class="mbox-v">' + fmtNum(r.selfMean) + '</div><div class="mbox-s">#' + r.selfRank + '/14 at 75% uptime</div></div>';
+      const m1 = '<div class="mbox"><div class="mbox-k">' + (isB1 ? 'Avg 1st Boss DPS' : 'Avg Team DPS') + '</div><div class="mbox-v">' + fmtNum(r.meanWith) + '</div><div class="mbox-s ' + delCls + '">' + (isB1 ? sg(r.teamDelta, 1) : sg(r.teamDelta)) + ' (' + sg(r.teamDeltaPct, 1) + '%) vs without</div></div>';
+      const m2 = isB1
+        ? '<div class="mbox"><div class="mbox-k">1st Boss Clear %</div><div class="mbox-v pos">' + r.b1Clr.toFixed(2) + '%</div><div class="mbox-s ' + (r.b1ClrDelta >= 0 ? 'pos' : 'neg') + '">#' + r.clrRank + '/14 · ' + sg(r.b1ClrDelta, 2) + '% vs without</div></div>'
+        : (isNormal
+          ? '<div class="mbox"><div class="mbox-k">Personal / Lift</div><div class="mbox-v">' + fmtNum(r.selfMean) + ' <span class="' + liftCls + '" style="font-size:13.5px">(' + sg(r.supportLift) + ')</span></div><div class="mbox-s">Self #' + r.selfRank + '/14 · Lift #' + r.liftRank + '/14</div></div>'
+          : '<div class="mbox"><div class="mbox-k">Carry Self DPS</div><div class="mbox-v">' + fmtNum(r.selfMean) + '</div><div class="mbox-s">#' + r.selfRank + '/14 at 75% uptime</div></div>');
+      const m6 = isB1
+        ? '<div class="mbox"><div class="mbox-k">Carry Final Rank</div><div class="mbox-v">#' + (oth ? oth.rank : '–') + ' <span style="font-size:13px;color:var(--faint)">(' + (oth ? oth.tier : '') + ')</span></div><div class="mbox-s">Bot100 ' + r.bot100 + ' · Final ' + (oth ? fmtNum(oth.meanWith) : '–') + '</div></div>'
+        : (r.b1Mean != null
+          ? '<div class="mbox"><div class="mbox-k">1st Boss (Farrah)</div><div class="mbox-v">' + fmtNum(r.b1Mean) + (r.b1Clr != null ? ' <span class="pos" style="font-size:13.5px">' + r.b1Clr + '%</span>' : '') + '</div><div class="mbox-s">#' + r.b1Rank + '/14 · Bot100 ' + r.bot100 + '</div></div>'
+          : '<div class="mbox"><div class="mbox-k">Bottom 100</div><div class="mbox-v ' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '/100</div><div class="mbox-s">Median party ' + fmtNum(r.partyMed) + '</div></div>');
 
       return '<article class="ccard' + (r.tier === 'S+' ? ' is-splus' : '') + '" id="cls-' + r.c + '">' +
         '<div class="ccard-top">' +
@@ -525,24 +712,22 @@ function renderCards(an, otherAn) {
           '</div>' +
           '<div class="ccard-links">' +
             '<a class="btn-link" href="../tier-list/?mode=4p-normal&class=' + r.c + '">Item Tier List →</a>' +
-            '<a class="btn-link" href="../team-ranker/?mode=' + an.mode + '&team=' + r.best.key + '">Best Team (#' + r.best.rank + ') →</a>' +
+            '<a class="btn-link" href="../team-ranker/?mode=' + rankerMode + rankerExtra + '&team=' + r.best.key + '">Best ' + (isB1 ? '1st Boss ' : '') + 'Team (#' + r.best.rank + ') →</a>' +
           '</div>' +
         '</div>' +
         '<div class="mgrid">' +
-          '<div class="mbox"><div class="mbox-k">Avg Team DPS</div><div class="mbox-v">' + fmtNum(r.meanWith) + '</div><div class="mbox-s ' + delCls + '">' + sg(r.teamDelta) + ' (' + sg(r.teamDeltaPct, 1) + '%) vs without</div></div>' +
+          m1 +
           m2 +
-          '<div class="mbox"><div class="mbox-k">Avg Comp Rank</div><div class="mbox-v">#' + Math.round(r.avgRank) + '</div><div class="mbox-s">of 1,001 (avg #501)</div></div>' +
+          '<div class="mbox"><div class="mbox-k">Avg ' + (isB1 ? 'B1 ' : '') + 'Comp Rank</div><div class="mbox-v">#' + Math.round(r.avgRank) + '</div><div class="mbox-s">of 1,001 (avg #501)</div></div>' +
           '<div class="mbox"><div class="mbox-k">S+ &amp; Top 50</div><div class="mbox-v">' + r.sPlus + '/' + an.nSPlus + ' S+</div><div class="mbox-s">' + r.top50 + '/50 Top 50 · ' + r.top100 + '/100 Top 100</div></div>' +
           '<div class="mbox"><div class="mbox-k">Ceiling / Floor</div><div class="mbox-v">#' + r.best.rank + ' / #' + r.worst.rank + '</div><div class="mbox-s">' + fmtNum(r.best.score) + ' – ' + fmtNum(r.worst.score) + '</div></div>' +
-          (r.b1Mean != null
-            ? '<div class="mbox"><div class="mbox-k">1st Boss (Farrah)</div><div class="mbox-v">' + fmtNum(r.b1Mean) + (r.b1Clr != null ? ' <span class="pos" style="font-size:13.5px">' + r.b1Clr + '%</span>' : '') + '</div><div class="mbox-s">#' + r.b1Rank + '/14 · Bot100 ' + r.bot100 + '</div></div>'
-            : '<div class="mbox"><div class="mbox-k">Bottom 100</div><div class="mbox-v ' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '/100</div><div class="mbox-s">Median party ' + fmtNum(r.partyMed) + '</div></div>') +
+          m6 +
         '</div>' +
         '<ul class="reasons">' + reasons.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
         '<div class="ccard-foot">' +
-          '<span class="flab">Best partners:</span>' + bp +
+          '<span class="flab">Best ' + (isB1 ? 'B1 ' : '') + 'partners:</span>' + bp +
           '<span class="flab">Worst:</span>' + wp +
-          '<span class="flab" style="margin-left:auto">Top 3 teams:</span>' + topTeamsHtml +
+          '<span class="flab" style="margin-left:auto">Top 3 ' + (isB1 ? '1st Boss ' : '') + 'teams:</span>' + topTeamsHtml +
         '</div>' +
       '</article>';
     }).join('');
@@ -558,6 +743,9 @@ function renderCards(an, otherAn) {
 
 function renderTable(an, otherAn) {
   const isNormal = an.mode === 'normal';
+  const isB1 = an.mode === 'carry-b1';
+  const rankerMode = isB1 ? 'carry' : an.mode;
+  const rankerExtra = isB1 ? '&sort=b1Score' : '';
   const rows = [...an.rows];
   const keyOf = (r, c) => {
     if (c === 'name') return r.name;
@@ -577,16 +765,16 @@ function renderTable(an, otherAn) {
     ['teamDelta', 'Rank'],
     ['tier', 'Tier'],
     ['name', 'Class'],
-    ['meanWith', 'Avg Team DPS'],
+    ['meanWith', isB1 ? 'Avg 1st Boss DPS' : 'Avg Team DPS'],
     ['teamDelta', 'Δ vs Without'],
-    ['selfMean', isNormal ? 'Self DPS' : 'Carry Self DPS'],
-    isNormal ? ['supportLift', 'Team-Lift'] : ['otherRank', 'Normal Rank'],
+    isB1 ? ['b1Clr', '1st Boss Clr%'] : ['selfMean', isNormal ? 'Self DPS' : 'Carry Self DPS'],
+    isB1 ? ['otherRank', 'Carry Final'] : (isNormal ? ['supportLift', 'Team-Lift'] : ['otherRank', 'Normal Rank']),
     ['avgRank', 'Avg Comp Rank'],
     ['sPlus', 'S+ (/' + an.nSPlus + ')'],
     ['top50', 'Top 50'],
     ['top100', 'Top 100'],
     ['bot100', 'Bot 100'],
-    ['bestRank', 'Best Comp'],
+    ['bestRank', isB1 ? 'Best B1 Comp' : 'Best Comp'],
   ];
 
   const th = ([k, lab], idx) => {
@@ -600,6 +788,9 @@ function renderTable(an, otherAn) {
     const oth = otherAn.byClass.get(r.c);
     const delCls = r.teamDelta >= 0 ? 'pos' : 'neg';
     const liftCls = r.supportLift >= 0 ? 'pos' : 'neg';
+    const col5Cell = isB1
+      ? '<td class="pos" style="font-weight:700">' + r.b1Clr.toFixed(2) + '% <span style="font-size:11.5px;color:var(--faint)">(#' + r.clrRank + ')</span></td>'
+      : '<td>' + fmtNum(r.selfMean) + ' <span style="font-size:11.5px;color:var(--faint)">(#' + r.selfRank + ')</span></td>';
     const extraCell = isNormal
       ? '<td class="' + liftCls + '" style="font-weight:700">' + sg(r.supportLift) + '</td>'
       : '<td>#' + oth.rank + ' <span style="color:var(--faint)">(' + oth.tier + ')</span></td>';
@@ -608,15 +799,15 @@ function renderTable(an, otherAn) {
       '<td><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
       '<td><a class="tcls" href="#cls-' + r.c + '" data-jump-card="' + r.c + '">' + clsIco(r.c, 22) + esc(r.name) + '</a></td>' +
       '<td style="font-weight:700">' + fmtNum(r.meanWith) + '</td>' +
-      '<td class="' + delCls + '" style="font-weight:700">' + sg(r.teamDelta) + ' <span style="font-size:11.5px;opacity:.8">(' + sg(r.teamDeltaPct, 1) + '%)</span></td>' +
-      '<td>' + fmtNum(r.selfMean) + ' <span style="font-size:11.5px;color:var(--faint)">(#' + r.selfRank + ')</span></td>' +
+      '<td class="' + delCls + '" style="font-weight:700">' + (isB1 ? sg(r.teamDelta, 1) : sg(r.teamDelta)) + ' <span style="font-size:11.5px;opacity:.8">(' + sg(r.teamDeltaPct, 1) + '%)</span></td>' +
+      col5Cell +
       extraCell +
       '<td>#' + Math.round(r.avgRank) + '</td>' +
       '<td style="font-weight:700">' + r.sPlus + '</td>' +
       '<td>' + r.top50 + '</td>' +
       '<td>' + r.top100 + '</td>' +
       '<td class="' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '</td>' +
-      '<td><a href="../team-ranker/?mode=' + an.mode + '&team=' + r.best.key + '">#' + r.best.rank + ' · ' + fmtNum(r.best.score) + '</a></td>' +
+      '<td><a href="../team-ranker/?mode=' + rankerMode + rankerExtra + '&team=' + r.best.key + '">#' + r.best.rank + ' · ' + fmtNum(r.best.score) + '</a></td>' +
     '</tr>';
   }).join('');
 
@@ -626,17 +817,25 @@ function renderTable(an, otherAn) {
 function renderAll() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
-  const modeLabel = mode === 'normal' ? '4P Normal' : '4P Carry';
+  const isB1 = mode === 'carry-b1';
+  const modeLabel = isB1 ? '4P Carry · 1st Boss (Farrah)' : (mode === 'normal' ? '4P Normal' : '4P Carry');
   document.title = modeLabel + ' Class Tier List — Rabbit and Steel';
-  $('lede').textContent = modeLabel + ' · All 14 classes ranked from the 1,001-team final-DPS sheet, with concrete numbers for every placement.';
+  $('lede').textContent = isB1
+    ? '4P Carry · 1st Boss (Farrah, P1+P2) — all 14 classes ranked by Area 1 Boss KO-weighted DPS & clear rate across all 1,001 distinct teams.'
+    : modeLabel + ' · All 14 classes ranked from the 1,001-team final-DPS sheet, with concrete numbers for every placement.';
 
   if (!RAW) return;
+  if (mode === 'carry-b1' && !ANALYZED['carry-b1']) mode = 'carry';
   const an = ANALYZED[mode];
-  const otherAn = ANALYZED[mode === 'normal' ? 'carry' : 'normal'];
+  const otherAn = mode === 'carry-b1' ? ANALYZED.carry : ANALYZED[mode === 'normal' ? 'carry' : 'normal'];
   const runsNote = fmtNum(an.uniqueRuns) + ' simulated runs' + (an.distinctRunsPerComp ? ' (' + fmtNum(an.distinctRunsPerComp) + ' runs/distinct comp)' : '') + (an.hasDuplicates ? '; duplicate-class comps available in 4P Team Tier List' : '');
+  const tierRule = isB1
+    ? 'S+ ≥ +3.0%, S ≥ +1.8%, A ≥ +0.6%, B ≥ −0.5%, C ≥ −1.8%, D &lt; −1.8% (1st Boss Farrah KO-weighted DPS vs teams without that class).'
+    : 'S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.';
+  const trLink = isB1 ? '../team-ranker/?mode=carry&sort=b1Score' : ('../team-ranker/?mode=' + an.mode);
   $('footNote').innerHTML =
-    'Ranked from <a href="../team-ranker/?mode=' + an.mode + '"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps · ' + runsNote + '). ' +
-    'Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.';
+    'Ranked from <a href="' + trLink + '"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps · ' + runsNote + '). ' +
+    'Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal ' + (isB1 ? '1st Boss DPS' : 'party-DPS') + ' gain vs teams without that class (% of mode average): ' + tierRule;
   renderTierBoard(an);
   renderTakeaways(an, otherAn);
   if (view === 'cards') renderCards(an, otherAn);
@@ -647,6 +846,8 @@ function renderAll() {
 $('modeSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === mode) return;
   mode = b.dataset.mode;
+  sortCol = 'teamDelta';
+  sortDir = -1;
   syncUrl();
   renderAll();
 });
@@ -684,6 +885,7 @@ fetch('../party/teams-4p.json')
     RAW = data;
     ANALYZED.normal = analyzeMode(data, 'normal');
     ANALYZED.carry = analyzeMode(data, 'carry');
+    if (data.carry && data.carry.hasBoss1) ANALYZED['carry-b1'] = analyzeCarryBoss1(data);
     renderAll();
   })
   .catch(() => {
