@@ -187,7 +187,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="mute">Each line was checked against the game's own ability data (<code>reference/game-data/abilities/assassin.txt</code> in the repo).</p>
     <ul class="rules mute">
       <li>A blank gem field keeps the base value and effect: Swift Cut gems but Opal keep the 15% Shadowstep reset (Opal resets Assassinate instead, 50%), Opal and Sapphire Knife Juggle the Shadowstep reset, Shadowstep gems but Ruby and Emerald keep Vanish.</li>
-      <li>Knife Juggle's "5 seconds or less" is under 6 s in the game (less than 5.999 s left).</li>
+      <li>Knife Juggle's "less than 6 seconds" is less than 5.999 s left in the game (the in-game text says 5 seconds or less).</li>
       <li>Assassinate's reset gives back one use at once (game code). It works whenever a use is missing, whatever the time left on the recharge. If that fills both uses the recharge stops and the next use starts a full one; otherwise the recharge keeps running.</li>
       <li>Opal Assassinate has one use on a plain 10 s cooldown (game data: a gcd-type cooldown), so a reset needs more than 0.6 s left and lands 0.1 s later, like Shadowstep's.</li>
       <li>Garnet Swift Cut's "slightly luckier" is 10 luck.</li>
@@ -199,8 +199,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Opal Knife Juggle fires every time Assassinate (after it, so without its Vanish) or Shadowstep (with Vanish) is used, and when loot with a cooldown activates. It has no hidden cooldown and ignores its own use even when loot adds a Secondary cooldown (game code: <code>tcond_hb_not_self</code>).</li>
       <li>Sapphire Knife Juggle counts every damage instance except its own knives (the clone, Burns and loot count). Every 10th gives it one throw; it holds one at most and throws it once its 1 s hidden cooldown and any loot-added Secondary cooldown are over. The throw counts as an attack (consuming Vanish and Blackstrike) and as a Secondary use for loot.</li>
       <li>One Charge or Supercharge per ability, spent by its next cast, except Emerald Swift Cut, which holds up to 3 Charges. Ruby Swift Cut gains Supercharge from every Shadowstep; Ruby Shadowstep Supercharges Assassinate. Non-Opal Assassinate skips spending stock if loot reduces its cooldown to 0.</li>
-      <li>Off-GCD abilities fit inside a GCD, 0.15 s from the last ability. Everything is ready at the pull except Emerald Knife Juggle's shield (uses loot-modified Secondary cooldown, base 5 s, shortened by cooldown cuts, and grants invulnerability + Secondary use when triggered with "Ghost on hit"); Sapphire Knife Juggle can't throw in the first second.</li>
-      <li>One target, always in range, no cast times, movement, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+      <li>Off-GCD abilities fit inside a GCD, 0.15 s from the last ability. Everything is ready at the pull except Emerald Knife Juggle's shield, which starts the fight on 5 s; after that it runs the Secondary's cooldown with loot's changes (25 s; cooldown cuts shorten it, resets don't touch it), never less than the 2 s of invulnerability it gives. With "Get hit when … ready" it triggers as soon as it is up, and counts as invulnerability and a Secondary use for loot. Sapphire Knife Juggle can't throw in the first second.</li>
+      <li>Loot that reacts to an ability use fires before that attack ends Vanish, Ghost and the "next attack" buffs (game code: one step, the buffs end last), so its hits still get them; a buff loot gives on that use is for the next attack; "a % chance succeeded" comes after. Opal Shadowstep's clone borrows Assassinate's strength, so Jester's Hat (abilities that deal no damage) doesn't fire on it.</li>
+      <li>One target, always in range, no cast times, potions or ally buffs; no prolonged-fight crit growth. You move 85% of the fight at the character's speed (Assassin: 2.79 rabbitleaps a second), which only loot that counts distance moved reads; effects that need you to stand still work as if you did. The Loot section's "keep moving" switch turns the movement off. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
   <details class="more"><summary>How sure is this?</summary>
@@ -208,7 +209,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li><b>Wiki numbers:</b> every value and gem text checked by script against the Assassin page, no mismatches. The luck maths matches the System page's table, with and without Pointed Ring.</li>
       <li><b>Simulation:</b> a separately written simulator, in whole milliseconds, matched it exactly in 2,592 fights without procs (four rotations), and within noise in 4,680 random comparisons (worst z 3.07).</li>
       <li><b>Rotation:</b> on the top 15 with procs off, a beam search found more on six builds (Ruby / Garnet / Ruby / Ruby 5.4%, Sapphire / Sapphire / Ruby / Ruby 5.0%, Emerald / Garnet / Opal / Opal 2.8%, Ruby / Garnet / Opal / Ruby 1.5%, two under 0.3%), the same on three, and less on six (up to 3.7%; it keeps only 100 states, so it is a lower bound). On 110 sampled builds (120 s fights) the search is ahead by 0.2% on average (median 0), by over 2% on 12 and over 5% on three (Ruby / Garnet / Sapphire / Emerald 8.8%).</li>
-      <li><b>Loot:</b> 42 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Loot:</b> 62 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
       <li><b>Not checked in game:</b> the timings and rules read from the game's data and code (resets, locks, hidden cooldowns, Burn, the clone, Knife Juggle).</li>
     </ul>
   </details>
@@ -261,10 +262,10 @@ const DESC = {
     sapphire: 'Damage is reduced, but deals damage more times.',
     ruby: 'Damage, size, and GCD are greatly increased, and only hits once. Gains Supercharge when you use your Defensive.',
     garnet: 'You become slightly luckier at all times.',
-    emerald: 'Using this ability no longer breaks Vanish. Gains Charge when you gain a buff.' },
-  S: { none: 'Deals 50 damage 3 times to targeted enemy from a range. If your Defensive has 5 seconds or less on its cooldown, it will reset instantly.',
+    emerald: 'Using this ability no longer breaks Vanish. Gains Charge when you gain a buff, up to 3 stocks.' },
+  S: { none: 'Deals 50 damage 3 times to targeted enemy from a range. If your Defensive has less than 6 seconds on its cooldown, it will reset instantly.',
     opal: 'No longer a usable ability, instead only activating when any ability or loot with a cooldown activates.',
-    sapphire: 'Deals slightly more damage. This ability no longer has a GCD, and can\'t be manually activated. Instead, it activates automatically every 10 times you deal damage.',
+    sapphire: 'Deals slightly more damage. This ability no longer has a GCD, and can\'t be manually activated. Instead, it activates automatically every 10 times you deal damage, not counting its own hits.',
     ruby: 'Deals more damage and has a larger radius, but only hits once. No longer has a GCD, and gains a cooldown of 12 seconds. Will now always reset your Defensive.',
     garnet: 'Resets your Special and Defensive and gives you a brief boost to movement speed. No longer deals damage. GCD is reduced, and now has a cooldown of 5 seconds.',
     emerald: 'No longer a usable ability, and no longer deals damage. Whenever you would take damage, this ability will instead shield you and grant you Ghost (3s). This effect has a cooldown of 25 seconds, starts battle on a 5 second cooldown, and cannot be reset. All other abilities, loot and debuffs deal 20 more damage.' },
@@ -334,6 +335,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
   if (s && s.v !== 2) opt.noCrit = true; // crits off became the default
@@ -618,6 +620,7 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [

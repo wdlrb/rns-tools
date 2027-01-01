@@ -145,6 +145,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="band" style="background:var(--bg2)"><div class="wrap">
   <h2>Rules and assumptions</h2>
+  <p class="mute">One target, always in reach; no cast time, potions or ally buffs. You move 85% of the fight at the Heavyblade's speed (7.2 px a frame, 2.16 rabbitleaps a second), which only loot that counts distance moved reads; effects that need you to stand still work as if you did, at twice the game's time (Ruby Spinning Leap resets after 6 s, not 3 s). The Loot section's "keep moving" switch turns the movement off.</p>
   <details class="more"><summary>How a hit is worked out</summary>
     <ol class="rules mute">
       <li><b>Strength</b> = listed damage × (1 + Emerald Shadow Barrier's +15% on all four ability slots + loot %) × (1 + buffs: Super +30%, Flash-Str +150% on Full Moon, plus loot buffs) × level (+1% per level above 1).</li>
@@ -155,9 +156,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <details class="more"><summary>Charges, stocks, and gem interactions</summary>
     <ul class="rules mute">
       <li><b>Dark Wave Charges &amp; Supercharges:</b> Dark Wave grants 1 Charge (×1.5, max 1) to Primary and Special (Ruby Dark Wave grants Supercharge ×2.0, max 1; Emerald Dark Wave is oGCD with a 3 s CD / 1 s hidden CD and charges Special only). Even 0-damage Sapphire and Ruby Dark Wave are attack slots and consume attack-only buffs such as Flash-Str.</li>
-      <li><b>Full Moon gems:</b> Opal uses <code>stockGcd</code> (4 uses, 0.8 s GCD, 5 s cooldown refilling all 4 uses). Garnet triggers an automatic delayed Full Moon (+0.6 s) every 4th manual ability use across all four slots (snapshotting any active Primary Charge without consuming it, and firing Primary use-proc loot).</li>
+      <li><b>Full Moon gems:</b> Opal uses <code>stockGcd</code> (4 uses, 0.8 s GCD, 5 s cooldown refilling all 4 uses). Garnet triggers an automatic delayed Full Moon (about 0.7 s after the use) every 4th manual ability use across all four slots (snapshotting any active Primary Charge without consuming it, and firing Primary use-proc loot).</li>
       <li><b>Dark Wave gems:</b> Opal instantly resets Spinning Leap when it is resettable and has under 3 s left on its cooldown (running after on-use loot triggers). Garnet starts with 2 uses (<code>stockOnly</code>), gains +1 use every 3 other manual ability uses, and grants brief invulnerability plus a bullet erase.</li>
-      <li><b>Spinning Leap gems:</b> Every Spinning Leap grants invulnerability. Base (2), Opal (3), Sapphire (3), and Garnet (2) are <code>stockGcd</code>; Ruby and Emerald are single-use GCD cooldowns. Opal consumes all available uses at once, hitting once per use spent (all hits share one Charge). Ruby leaps and resets its 12 s cooldown after 3 s of standing still (active on the stationary dummy). Garnet applies Flash-Str (+150% Primary damage, 5 s) after a 0.1 s delay so it does not consume its own buff.</li>
+      <li><b>Spinning Leap gems:</b> Every Spinning Leap grants invulnerability. Base (2), Opal (3), Sapphire (3), and Garnet (2) are <code>stockGcd</code>; Ruby and Emerald are single-use GCD cooldowns. Opal consumes all available uses at once, hitting once per use spent (all hits share one Charge). Ruby leaps and resets its 12 s cooldown 6 s after its last leap: the game asks for 3 s of standing still, and the calculator counts standing still at twice the game's time, because a real fight doesn't let you stand for every window. Garnet applies Flash-Str (+150% Primary damage, 5 s) after a 0.1 s delay so it does not consume its own buff.</li>
       <li><b>Shadow Barrier gems:</b> oGCD, granting invulnerability once per cast; all except Ruby erase projectiles. Opal deals 1 Defensive hit equal to Spinning Leap's base strength (not an attack). Sapphire holds 2 uses (15 s recharge, 1 s hidden CD). Ruby grants 3 Supercharges (×2.0) to Full Moon. Garnet has a 40% base chance to grant Super (+30% damage, 5 s, 125 ms delay) and fires <code>onProc</code>. Emerald adds +15% to all four ability damage brackets.</li>
     </ul>
   </details>
@@ -294,6 +295,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -306,7 +308,7 @@ function statLine(slot, g) {
     parts.push('<b>' + t.dmg + '</b> damage', 'GCD <b>' + sec(t.gcd) + '</b>');
     if (t.cd) parts.push('cooldown <b>' + sec(t.cd) + '</b>');
     if (t.stock) parts.push('<b>' + t.stock + '</b> uses');
-    if (t.every) parts.push('auto-hits every <b>' + t.every + '</b> casts (+0.6 s)');
+    if (t.every) parts.push('auto-hits every <b>' + t.every + '</b> casts (+0.7 s)');
   }
   if (slot.k === 'S') {
     const t = E.SECONDARY[g];
@@ -324,7 +326,7 @@ function statLine(slot, g) {
     parts.push('<b>' + t.dmg + (t.hits > 1 ? ' × ' + t.hits : '') + '</b> damage', 'GCD <b>' + sec(t.gcd) + '</b>', 'cooldown <b>' + sec(t.cd) + '</b>');
     if (t.stock) parts.push('<b>' + t.stock + '</b> uses');
     if (t.spendAll) parts.push('spends all uses (1 hit/use)');
-    if (t.still) parts.push('resets after <b>' + sec(t.still) + '</b> still');
+    if (t.still) parts.push('resets after <b>' + sec(t.still) + '</b> still (counted as <b>' + sec(2 * t.still) + '</b>)');
     if (t.flash) parts.push('grants <b>Flash-Str</b> (' + sec(t.flash) + ')');
   }
   if (slot.k === 'D') {
@@ -615,12 +617,13 @@ lootUI = RNS_LOOT_UI.mount({
   el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT,
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [
     'Every Spinning Leap and Shadow Barrier grants invulnerability (plus Garnet Dark Wave); all Shadow Barriers except Ruby erase projectiles (plus Garnet Dark Wave).',
-    'Garnet Full Moon fires an automatic delayed sweep (+0.6 s) every 4th manual ability cast, triggering Primary use-proc loot.',
+    'Garnet Full Moon fires an automatic delayed sweep (+0.7 s) every 4th manual ability cast, triggering Primary use-proc loot.',
     'Opal Shadow Barrier deals Special\'s base strength as a Defensive hit (not an attack, so it does not consume Flash-Str or Vanish).',
     'Emerald Shadow Barrier adds +15% to all four ability damage brackets (not loot hits or debuffs).'
   ]

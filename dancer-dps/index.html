@@ -165,7 +165,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Twirling Rose gives Falling Petal 2 Charges (at most 2), and Falling Petal gives Twirling Rose 2. Opal and Emerald Twirling Rose and Emerald Falling Petal give 4 (at most 4); Opal Twirling Rose also Supercharges Lily Blossom (one at most). Each use spends one.</li>
       <li>Every Twirling Rose and every pressed Falling Petal rolls Lily Blossom's chance (30%, Garnet 50%) after it is used. Emerald Falling Petal fires by itself and doesn't roll. Sapphire Lily Blossom starts with no uses and holds up to 5; each successful roll adds 1 to 3.</li>
       <li>Opal Falling Petal resets Lily Blossom whenever it is used with a Charge; Garnet Falling Petal, used with a Charge, has a 40% chance to reset Golden Grace (not Ruby's or Garnet's, which can't be reset, though cooldown cuts still shorten them).</li>
-      <li>Emerald Twirling Rose can only follow Lily Blossom: any other use, the automatic Emerald Falling Petal included, crosses it out until the next Lily Blossom, and it starts the fight crossed out.</li>
+      <li>Emerald Twirling Rose can only follow Lily Blossom: any other use, the automatic Emerald Falling Petal included, crosses it out until the next Lily Blossom, and it starts the fight crossed out. With Opal Lily Blossom the automatic Petal's cooldown is cut to nothing, so it fires every second (its hidden cooldown), always inside Lily Blossom's 1.2 s GCD: Emerald Twirling Rose is then only usable under Haste.</li>
       <li>Ruby Lily Blossom's Burn stores the hit's damage and bursts for it 3 s after it lands (firing debuff-expiry loot like Painter's Beret and Artist Smock); a new one can't land while one is still on.</li>
     </ul>
   </details>
@@ -180,24 +180,24 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Ruby Lily Blossom while its Burn is still on: use it anyway (no Burn), or hold it and fill with Rose or Petal, or hold it, fill, and wait out the end when a filler would run past the moment the Burn frees up.</li>
       <li>No Twirling Rose or Falling Petal whose GCD would still run when Lily Blossom comes off cooldown: wait for Lily Blossom instead (unless the Opal Rose before it is wanted).</li>
     </ul>
-    <p class="mute">Game code timing: a reset lands 100 ms after the proc, and only when more than 0.6 s are left; neither a reset nor a cut brings an ability back within its hidden cooldown of its last use (0.3 s with a GCD, 0.7 s without, 1 s for Ruby Twirling Rose, 1.5 s for Emerald Falling Petal); two pressed abilities are at least 0.15 s apart. Haste ×0.8 GCD, GCD at least 0.3 s (System page).</p>
+    <p class="mute">Game code timing: a reset lands 100 ms after the proc, and only when more than 0.6 s are left; neither a reset nor a cut brings an ability back within its hidden cooldown of its last use (0.3 s with a GCD, 0.7 s without, 1 s for Ruby Twirling Rose and for Emerald Falling Petal, as for every ability that fires by itself: its definition lists 1.5 s, but the game sets 1 s right after each automatic use); two pressed abilities are at least 0.15 s apart. Haste ×0.8 GCD, GCD at least 0.3 s (System page).</p>
   </details>
   <details class="more"><summary>Where the game text is silent</summary>
     <ul class="rules mute">
       <li>Charges (game code): a stronger kind replaces what a slot holds, the same kind adds up to the source's maximum, a weaker kind is lost. Emerald Twirling Rose can't hold any.</li>
-      <li>Garnet Twirling Rose's chance rolls once per use: one hit of 60 to all enemies, never charged.</li>
-      <li>Sapphire Falling Petal's two more hits come 0.75 and 1 s after the use; Ruby Falling Petal's hits per buff 0.6 s after it. Both take their strength and buffs at the use and are never charged.</li>
+      <li>Garnet Twirling Rose's chance rolls once per use: one hit of 60 to all enemies, never charged. Loot reads an ability's listed hit count, so it still counts as a hit of a two-hit ability (Darkglass Spear and the like divide by 2).</li>
+      <li>Sapphire Falling Petal's two more hits come 0.75 and 1 s after the use; Ruby Falling Petal's hits per buff start 0.6 s after it, 0.125 s apart. Both take their strength and buffs at the use and are never charged.</li>
       <li>Ruby Falling Petal counts each buff kind on you (Warcry, Haste 2, Vanish, Rabbitluck and loot's), and each stack of a stacking one.</li>
       <li>Vanish ends after any Primary, Secondary or Special cast (including 0-damage Opal Twirling Rose), so that use's own delayed hits keep it; Golden Grace is not an attack and doesn't end it.</li>
       <li>Opal Lily Blossom's −4 s applies to every ability and loot cooldown (including unresettable Ruby and Garnet Golden Grace: Lily Blossom's 8 s becomes 4 s, Golden Grace's 15 s becomes 11 s) and turns off every % chance, gems' and loot's.</li>
       <li>Sapphire Lily Blossom gains uses and Ruby resets, as the in-game text says; the executable agrees (an older reading of the game data had swapped them).</li>
-      <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+      <li>One target, always in reach, no cast time, potions or ally buffs. You move 85% of the fight at the character's speed (8.6 px a frame, 2.58 rabbitleaps a second), which only loot that counts distance moved reads; effects that need you to stand still work as if you did. The Loot section's "keep moving" switch turns the movement off; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
   <details class="more"><summary>How sure is this?</summary>
     <ul class="rules mute" id="sure">
       <li><b>Game numbers:</b> every value and gem text checked by script against the Dancer wiki page, which is written from the game's own data and text; the hidden cooldowns against the System page's list. The luck maths matches the System page's table.</li>
-      <li><b>Rotation:</b> fixed rules plus the options above, searched per build. A look-ahead search over every choice (beam search, % chances off) beat the rules by 0.6% on average over 110 sampled builds (60 s fights; median 0.5%, worst 4.1%, Garnet / Ruby / Emerald / Opal); with % chances off nothing in a Dancer fight is random, so the search plays the same fight as the rules.</li>
+      <li><b>Rotation:</b> fixed rules plus the options above, searched per build. A look-ahead search over every choice (beam search, % chances off) beat the rules by 0.6% on average over 110 sampled builds (60 s fights; median 0.6%, worst 4.1%, Garnet / Ruby / Emerald / Opal); with % chances off nothing in a Dancer fight is random, so the search plays the same fight as the rules.</li>
       <li><b>Engine:</b> matches a separately written simulator on 62,208 seeded fights exactly, and on 264 random comparisons within chance (worst z 2.4).</li>
       <li><b>Loot:</b> scripted checks of how the abilities meet loot. No item has been measured in game.</li>
       <li><b>Not checked in game:</b> the calls under "Where the game text is silent".</li>
@@ -338,6 +338,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && s.opt.movement.keepMoving === false) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -674,6 +675,7 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [

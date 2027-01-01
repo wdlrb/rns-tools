@@ -178,17 +178,18 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>A field's hits land one interval apart, the first one interval after the cast. A summon fires on the same timing, and each shot hits 0.5 s after it is fired (Opal Lat Life; base, Opal, Sapphire and Emerald Summon Spirit). Ruby Summon Spirit explodes 2 s after the cast; Garnet Summon Spirit's lightning hits as it fires (game code). Hits due after the fight ends don't count.</li>
       <li>Only one field at a time (base, Sapphire, Ruby and Garnet Lat Life): a new cast removes the old field and its remaining hits. Opal Lat Life's summons and Summon Spirits overlap freely (game code: only the fields end the caster's older one).</li>
       <li>Emerald Lat Life's Decay lands 125 ms after the hit and ticks on each whole second of the fight until its 10 s are up. It is one status with at most 2 stacks: a second adds its strength and ends with the first; with 2 on, Lat Life deals its 40 and adds nothing. Loot's Decays are statuses of their own (game code).</li>
-      <li>Sapphire Dimi Life "also activates when you use any ability": with every ability use, Dimi Life's own too, so each press hits 90 twice (game code: hotbarUsedProcDelayed with tcond_hb_self_weapon, true for all four abilities). Its 90 has the buffs of the use and lands 0.6 s later. It is a Primary use for loot but not an ability use: no Garnet roll, and Vanish stays on.</li>
+      <li>Sapphire Dimi Life "also activates when you use any ability": with every ability use, Dimi Life's own too, so each press hits 90 twice (game code: hotbarUsedProcDelayed with tcond_hb_self_weapon, true for all four abilities). Its 90 has the buffs of the use and lands 0.6 s later. It is a Primary use for loot but not an ability use: no Garnet roll, and Vanish stays on. Loot that makes Dimi Life unusable (Righthand Cast) stops presses only, so these extra activations keep firing (game code).</li>
       <li>Garnet Dimi Life rolls 50% for 120 more, 0.3 s later; only if that succeeds, 50% again for 120 more at 0.6 s, the wiki's 25% overall (game code). Luck raises each roll.</li>
       <li>Emerald Dimi Life hits twice only with "more than 3 rabbitleaps" on (Fight settings); then Ruby Nature's Blessing's damage around you misses. In the game the second hit lands 125 ms after the first, with the same strength; the page counts both at once.</li>
-      <li>Ruby Nature's Blessing deals 3 × Dimi Life's base strength (1,500 with Ruby Dimi Life; game code <code>strCalc6</code>: 3 × Primary's base strength after loot %/flat/overrides, before buffs and level). Standing still the whole fight, it gains a use every 8 s of the fight, full or not (game code: each second standing still counts); that isn't a cooldown, so loot doesn't change it.</li>
+      <li>Ruby Nature's Blessing deals 3 × Dimi Life's base strength (1,500 with Ruby Dimi Life; game code <code>strCalc6</code>: 3 × Primary's base strength after loot %/flat/overrides, before buffs and level). In the game it gains a use every 8 s of standing still, full or not (game code: each second standing still counts). The page counts a use every 16 s of the fight, twice the game's 8 s: a modelling choice for a real fight, where you can't stand still all the time. That isn't a cooldown, so loot doesn't change it. Jester's Hat doesn't fire on it: its strength is borrowed from Dimi Life, so it is not a "deals no damage" ability (game code).</li>
       <li>Opal and Garnet Nature's Blessing's 5 s is a wait between uses, and nothing is gained when it ends (System page; game code: for their kind of uses the wait counts in the time left before a use). Opal gains a use every 4 activations of anything else with a cooldown: Opal Lat Life, Summon Spirit and loot, not its own use (game code). Garnet rolls 15% on every ability use while loot could reset it: a use missing, or more than 0.6 s of its wait left (game code). Both start full (game code).</li>
       <li>A loot reset on a gemmed Nature's Blessing gives a use back at once while one is missing; with every use there, it needs more than 0.6 s of the wait left. Either way Opal's and Garnet's wait becomes 100 ms; the 1 s hidden cooldown still holds (game code: their uses are a stock). Emerald's can't be reset. On Ruby Summon Spirit, whose 3 uses are a stock too, a reset gives all 3 back at once; that fills it, so its recharge stops and the next use starts a full 9 s one (game code: stockIncrease=3).</li>
       <li>Sapphire Nature's Blessing gains a use every 20 damage instances: every hit, field or summon hit and Decay tick, loot's included (game code: all damage goes through the one counter).</li>
       <li>Vanish ends on any attack (Dimi Life, Lat Life, Summon Spirit; not Nature's Blessing, nor Sapphire Dimi Life's extra activation), so it boosts one cast: all of a field's or summon's hits, if that cast is one.</li>
       <li>Base Nature's Blessing grants 3 s of Flutterstep. Ruby Dimi Life grants invulnerability after Summon Spirit (and clears invulnerability on Defensive); loot that reacts to invulnerability counts it.</li>
       <li>Emerald Nature's Blessing only activates when you would be hit: never on a dummy. Emerald Summon Spirit's 24 s can't be changed by loot, but loot can still reset it (game code).</li>
-      <li>One target, always in reach, standing still, no cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+      <li>Movement: you keep moving 85% of the fight at Druid's speed (7.9 px/frame, 2.37 rabbitleaps a second; gems and loot that change speed are not counted), so loot that counts distance moved works by default; loot that needs you to stand still is unchanged, and Ruby Nature's Blessing keeps its use every 16 s. The "keep moving" switch in the Loot section turns this off (standing still all fight).</li>
+      <li>One target, always in reach, no cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
   <details class="more"><summary>Buffs and Decay</summary>
@@ -199,9 +200,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ul class="rules mute" id="sure">
       <li><b>Wiki numbers:</b> 200 values and every gem text checked by script against the Druid page and the Status Effects, System and Damage Calculation pages, no mismatches. The luck maths matches the System page's table.</li>
       <li><b>Simulation:</b> a separately written 5 ms tick simulator matched it exactly in 27,216 fights (seven rotations, near and far), and within noise in 288 random comparisons.</li>
-      <li><b>Rotation:</b> with procs off, a beam search came within 2.4% of these rules on each of the top 15 builds (ahead by up to 2.4% on six, behind by up to 2.2% on nine). Over 110 sampled builds the rules did 1.3% better on average; the search at most 2.1% better (120 s fights).</li>
-      <li><b>Loot:</b> 37 scripted checks of how the abilities meet loot (snapshots, Decay per source, Haste 2 with loot Haste, fixed and resettable cooldowns, resets that give uses), all passing; an item that does nothing changes no build. No item has been measured in game.</li>
-      <li><b>Not measured in game:</b> nothing yet; where the wiki is silent, the page follows the game code. The top builds all lean on Ruby Dimi Life's 500 and Ruby Nature's Blessing's 3 × 500 every 8 s: the game code agrees with both, and they are still the first to check in game.</li>
+      <li><b>Rotation:</b> with procs off, a beam search came within 2.9% of these rules on each of the top 15 builds (ahead by up to 1.5% on eight, behind by up to 2.9% on seven). Over 110 sampled builds the rules did 1.3% better on average; the search at most 2.1% better (120 s fights).</li>
+      <li><b>Loot:</b> 42 scripted checks of how the abilities meet loot (snapshots, Decay per source, Haste 2 with loot Haste, fixed and resettable cooldowns, resets that give uses, unusable slots, the listed hit count), all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Not measured in game:</b> nothing yet; where the wiki is silent, the page follows the game code. The top builds all lean on Ruby Dimi Life's 500 and Ruby Nature's Blessing's 3 × 500, counted every 16 s (the game gives a use every 8 s of standing still; the page doubles that for a real fight): the game code agrees with both strengths, and they are still the first to check in game.</li>
     </ul>
   </details>
   <details class="more"><summary>The wiki numbers used</summary>
@@ -343,6 +344,7 @@ try {
     if ('far' in s.opt) opt.far = !!s.opt.far;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -385,7 +387,7 @@ function statLine(slot, g) {
       if (t.gain === 'cd') parts.push('cooldown <b>' + sec(t.cd) + '</b>');
       if (t.gain === 'cdAct') parts.push('a use every <b>' + t.every + '</b> cooldowns activated', '<b>' + sec(t.cd) + '</b> between uses');
       if (t.gain === 'dmg') parts.push('a use every <b>' + t.every + '</b> damage instances');
-      if (t.gain === 'still') parts.push('a use every <b>' + sec(t.every) + '</b> standing still');
+      if (t.gain === 'still') parts.push('a use every <b>' + sec(t.every) + '</b> standing still, counted here every <b>' + sec(t.every * E.CONST.STILL_MULT) + '</b>');
       if (t.gain === 'chance') parts.push('<b>' + t.uses + '</b> uses', '<b>' + pct(t.chance) + '</b> per ability use to gain one', '<b>' + sec(t.cd) + '</b> between uses');
       if (t.buff === 'flutterstep') parts.push('Flutterstep for <b>' + sec(t.time) + '</b>');
       if (t.buff === 'haste2') parts.push('Haste for <b>' + sec(t.time) + '</b> (GCDs <b>× ' + E.CONST.HASTE + '</b>)');
@@ -707,13 +709,14 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   works: id => !!(opt.far && E.ITEMS[id].far),
   notes: [
     'Nature\'s Blessing gives invulnerability and erases projectiles on every use (Base also grants 3 s of Flutterstep; Emerald never activates here). Ruby Dimi Life right after Summon Spirit gives invulnerability (and clears invulnerability on Defensive); Garnet Summon Spirit erases projectiles.',
-    'Fields, summons and Decay take loot\'s % bonuses and buffs when cast (snapshot), like Warcry and Vanish; their hits count as hits of that ability for loot.',
-    'Loot that changes cooldowns reaches Opal Lat Life, Summon Spirit and Nature\'s Blessing, but not Emerald Summon Spirit or Emerald Nature\'s Blessing; Ruby Nature\'s Blessing\'s 8 s of standing still isn\'t a cooldown.',
+    'Fields, summons and Decay take loot\'s % bonuses and buffs when cast (snapshot), like Warcry and Vanish; their hits count as hits of that ability for loot. Emerald Lat Life\'s Decay is Lat Life\'s debuff: it takes loot\'s Secondary % and buffs for the Secondary too (game code).',
+    'Loot that changes cooldowns reaches Opal Lat Life, Summon Spirit and Nature\'s Blessing, but not Emerald Summon Spirit or Emerald Nature\'s Blessing; Ruby Nature\'s Blessing\'s use for standing still (8 s in the game, counted every 16 s here) isn\'t a cooldown.',
     'Loot that resets or charges your Special resets or charges Summon Spirit (Emerald too: it can be reset); a Charge or Omegacharge multiplies all its hits. Repeat resets Summon Spirit after each use (game data), like any reset. A reset gives uses back at once while one is missing: all 3 on Ruby Summon Spirit, which fills it, so its recharge stops and the next use starts a full one; one on a gemmed Nature\'s Blessing, whose wait (Opal, Garnet) becomes 100 ms.',
     'Emerald Lat Life\'s Decay is its own status: loot\'s Decays don\'t count towards its 2 stacks. Sapphire Dimi Life fires with every ability use, so "when you use your Primary" loot triggers on those too. Opal Nature\'s Blessing counts loot cooldowns that activate, not its own use.',
     'Standing more than 3 rabbitleaps away (Fight settings) turns on Sniper\'s Eyeglasses: +30%, added to loot\'s other % bonuses.'

@@ -169,7 +169,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Ruby Strike Command first while it would hit twice.</li>
       <li>Ruby March Command every use, or held for a Supercharge unless full.</li>
     </ul>
-    <p class="mute">Game code timing: a reset lands 100 ms after the proc, and only when more than 0.6 s are left; March Command, which has uses, resets whenever a use is missing and gets its uses at once (if that fills it, its recharge stops, and the next use starts a full one); a cut has no floor; neither brings an ability back within its hidden cooldown of its last use (0.3 s with a GCD, Protect Command 0.7 s, Garnet Protect Command and the automatic Emerald Abyssal Call 1 s, Emerald March Command 1.5 s); two pressed abilities are at least 0.15 s apart, so Protect Command and a GCD ability can't go at the same moment. Haste ×0.8 GCD, GCD at least 0.3 s (System page).</p>
+    <p class="mute">Game code timing: a reset lands 100 ms after the proc, and only when more than 0.6 s are left; March Command, which has uses, resets whenever a use is missing and gets its uses at once (if that fills it, its recharge stops, and the next use starts a full one); a cut has no floor; neither brings an ability back within its hidden cooldown of its last use (0.3 s with a GCD, Protect Command 0.7 s, Garnet Protect Command and the automatic Emerald March Command and Abyssal Call 1 s); two pressed abilities are at least 0.15 s apart, so Protect Command and a GCD ability can't go at the same moment. Haste ×0.8 GCD, GCD at least 0.3 s (System page).</p>
   </details>
   <details class="more"><summary>Where the wiki is silent</summary>
     <ul class="rules mute">
@@ -181,10 +181,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>"Restores a use" gives one back and the recharge keeps running (player-confirmed); with Sapphire March Command, two, up to 3 (confirmed). In the game code it is a reset: the uses come at once, whenever a use is missing after Opal's cut, however close the recharge is to done; if they fill March Command its recharge stops, and the next use starts a full one. Garnet Strike Command's restore is one use at once, and a fill stops the recharge too (game code). A cut bigger than the time left is lost. Opal Protect Command's "all other cooldowns" covers March Command and Abyssal Call.</li>
       <li>Ruby March Command's stocks come only from invulnerability: each Protect Command, or with Emerald Protect Command each Abyssal Call (game code: the pet's invulnerability covers you and counts once per Abyssal Call; its renewals every 0.25 s don't). One per March Command.</li>
       <li>Ruby Strike Command's first attack hits once.</li>
-      <li>Emerald March Command and Abyssal Call fire as soon as available, with no GCD. Emerald March Command first fires 1 s into the fight (game code: its hidden cooldown is held until the fight starts), then at least 1.5 s apart (game data: hiddenCooldown=1500, owner-confirmed; the System page says 1 s).</li>
+      <li>Emerald March Command and Abyssal Call fire as soon as available, with no GCD. Emerald March Command first fires 1 s into the fight (game code: its hidden cooldown is held until the fight starts), then at least 1 s apart (game code: an automatic ability's hidden cooldown is set to 1 s after each use, whatever its definition's 1.5 s says; the System page's value). Loot that makes an ability unusable only blocks presses: the automatic abilities keep firing, and no rotation option holds them.</li>
       <li>Opal Protect Command can't be reset, by abilities or loot (game code); loot's cooldown cuts still reach it. Garnet Protect Command's self-reset is also blocked if loot makes Defensive non-resettable (Kappa Shield).</li>
       <li>At the pull March Command is full and Protect Command ready; Abyssal Call starts on cooldown using its loot-modified length (base 20 s, Ruby 28 s, Emerald 16 s, Sapphire none).</li>
-      <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+      <li>One target, always in reach, no cast time, potions or ally buffs. You move 85% of the fight at the character's speed (2.37 rabbitleaps a second), which only loot that counts distance moved reads; effects that need you to stand still work as if you did. The Loot section's "keep moving" switch turns the movement off; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
   <details class="more"><summary>Garnet Abyssal Call's buffs</summary>
@@ -193,11 +193,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </details>
   <details class="more"><summary>How sure is this?</summary>
     <ul class="rules mute">
-      <li><b>Wiki numbers:</b> 193 values, the buff list and every gem text checked by script against the Ancient page, and the hidden cooldowns against the System page's list. The game data is taken where it differs: Emerald March Command's 1.5 s hidden cooldown (the System page lists 1 s); no other mismatches. The luck maths matches the System page's table.</li>
+      <li><b>Wiki numbers:</b> 193 values, the buff list and every gem text checked by script against the Ancient page, and the hidden cooldowns against the System page's list. No mismatches. The luck maths matches the System page's table.</li>
       <li><b>Simulation:</b> a separately written 10 ms tick simulator matched it exactly in 23,328 fights, and within noise in 2,684 random comparisons.</li>
-      <li><b>Rotation:</b> a beam search beat these rules by 0.56% on average over 110 builds (median 0.2%, worst 9.7% on Emerald / Sapphire / Emerald / Opal at 397 DPS), at most 2.4% on the top 15 (the rules beat it on four). A look-ahead player with the dice on gained 0–1.7% on the 12 top builds; its 1.7% on the #2 comes from a single decision, holding March Command for about a second at 86 s. The top two are 11 DPS apart, so a better rotation for the #2 could swap them; ranks 4 to 9 are within 7 DPS and could reorder.</li>
-      <li><b>Loot:</b> 32 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
-      <li><b>Game code:</b> the cooldown rules (March Command's uses back at once from a reset), Sapphire Abyssal Call's lock, the 0.2 s buff delay, Emerald March Command's 1 s start and 1.5 s hidden cooldown and Opal Protect Command's idle second trigger come from the game's own data and code (game-code audit), not from play. The owner confirmed the game data wins.</li>
+      <li><b>Rotation:</b> a beam search beat these rules by 0.64% on average over 110 builds (median 0.2%, worst 9.7% on Emerald / Sapphire / Emerald / Opal at 397 DPS), at most 2.4% on the top 15 (the rules beat it on four). A look-ahead player with the dice on gained 0–1.7% on the 12 top builds; its 1.7% on the #2 comes from a single decision, holding March Command for about a second at 86 s. The top two are 11 DPS apart, so a better rotation for the #2 could swap them; ranks 4 to 9 are within 7 DPS and could reorder.</li>
+      <li><b>Loot:</b> 37 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Game code:</b> the cooldown rules (March Command's uses back at once from a reset), Sapphire Abyssal Call's lock, the 0.2 s buff delay, Emerald March Command's 1 s start and 1 s hidden cooldown and Opal Protect Command's idle second trigger come from the game's own data and code (game-code audit), not from play. The owner confirmed the game data wins.</li>
       <li><b>Not checked:</b> the calls under "Where the wiki is silent". The biggest: how the Garnet buffs apply (the #1 build relies on them).</li>
     </ul>
   </details>
@@ -270,12 +270,12 @@ const DESC = {
     emerald: 'This ability can\'t be activated, it will now be activated when available.'
   },
   D: {
-    none: 'Commands your pet to jump to your side and protect you, erasing projectiles and granting you brief invulnerability. Restores 1 use of your Secondary when used.',
+    none: 'Commands your pet to jump to your side and protect you, erasing projectiles and granting you brief invulnerability. Restores 1 use of your Secondary when used (2 uses with the Sapphire Secondary).',
     opal: 'Decreases all other cooldowns (including loot) by 3 seconds when used. Can no longer be reset by ability or loot effects.',
     sapphire: 'Cooldown is reduced.',
     ruby: 'No longer restores a usage of your Secondary. All damage you deal increases by 20%.',
     garnet: 'Additionally deals damage to all enemies. Has a 30% chance of instantly resetting itself.',
-    emerald: 'Cooldown is greatly reduced. No longer erases projectiles or grants invulnerability. Instead, your pet will erase projectiles in a radius around it and grant brief invulnerability to all allies whenever you use your Special.'
+    emerald: 'Cooldown is greatly reduced. No longer erases projectiles or grants invulnerability. Instead, your pet will erase projectiles in a radius around it and, within that radius, grant brief invulnerability to all allies whenever you use your Special.'
   }
 };
 // Wiki stat fields: [dmg, gcd, cd, max_uses]; '' = blank on the wiki
@@ -437,6 +437,11 @@ function rotationText(g, r) {
   if (tch.rsec) out.push(p.rsec === 'stock' ? 'Ruby March Command waits for a Supercharge stock unless its uses are full.' : 'Ruby March Command on every use, Supercharged or not.');
   if (tch.trig && p.trig) out.push('An ability goes first when its "when you use it" loot is ready.');
   if (tch.fb) out.push(p.fb === 'wait' ? 'When loot puts the chosen ability on cooldown, the GCD waits for it.' : 'When loot puts the chosen ability on cooldown, the next ability that can be used goes instead.');
+  if (tch.sorrow && p.sorrow) out.push('Strike Command is held while Staff of Sorrow counts down, and goes first when the staff is ready.');
+  if (tch.memoryS && p.memoryS) out.push('March Command is held while Memory Greatsword counts down, and goes first otherwise.');
+  if (tch.spHold && p.spHold) out.push('Abyssal Call is held until Necronomicon\'s Charge or Raindrop Earrings\' Repeat is there for it, and goes on every GCD while Repeat lasts.');
+  if (tch.utensil && p.utensil) out.push('Strike Command or March Command goes first, whichever Tiny Fork or Stirring Spoon is boosting.');
+  if (tch.performer && p.performer) out.push('Abilities follow the order the performer loot (Strongman\'s Bar, Ribboned Staff, Trick Shield) rewards.');
   if (tch.noRepeat && p.noRepeat) out.push('No ability is used twice in a row (Dark Wings).');
   if (tch.dnever && p.dnever) out.push('The Defensive is never used, so loot that ends on it lasts.');
   if (tch.strikeFirst) out.push(p.strikeFirst ? 'With Abyssal Call unusable (Hexed Blindfold), Strike Command goes before March Command.' :
@@ -675,6 +680,7 @@ lootUI = RNS_LOOT_UI.mount({
   el: $('lootwrap'), E, text: window.RNS_ITEM_TEXT,
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),

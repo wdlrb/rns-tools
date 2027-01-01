@@ -9,12 +9,17 @@
      text,          RNS_ITEM_TEXT (loot/item-text.js): id -> [name, chest colour, set, text]
      items(),       the ids picked now;  setItems(ids): store them, save, re-run the page (the section re-renders itself)
      gold(), spent(), setGold(n), setSpent(n): gold carried and loot spent, which some items read
+     movement(), setMovement(m): optional; the page's `opt.movement` (undefined for the engine's default: moving 85% of the
+                    fight at the character's speed) and storing it (undefined, or { keepMoving: false } for standing still),
+                    then save and re-run like setGold. With both, the section shows its "Keep moving" switch; the page
+                    passes `movement` on to the engine with its other options and restores it with them.
      evalWith(ids), the selected build's result ({ dps, se, random }) with these items instead of the picked ones
      current(),     the selected build's result with the picked items (the page's latest evaluate)
      key(),         a string that changes whenever the build, settings or items change
      notes,         class-specific rules for "How loot is simulated" (HTML strings)
      works(id),     optional: true when the page's settings make an item that usually does nothing here work
-                    (the Druid page standing far away: items marked `far`, Sniper's Eyeglasses)
+                    (the Druid page standing far away: items marked `far`, Sniper's Eyeglasses). Items marked `moves`
+                    (move-distance loot) work whenever "Keep moving" is on; the section sees to that itself.
      accent         CSS colour for gains and progress (defaults to the page's --lilac or --moon)
    }) -> { refresh() }: call after the page re-evaluates the selected build. */
 (function (root) {
@@ -39,6 +44,8 @@
     '.lootsec th{color:var(--mute);font-weight:400}.lootsec td.num,.lootsec th.num{text-align:right;font-variant-numeric:tabular-nums}' +
     '.lootsec .sugt .itext{display:block}.lootsec .lsettings{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.lootsec .lsettings .field{flex:0 1 220px}' +
     '.lootsec .field label{display:block;font-size:14px;color:var(--mute)}' +
+    '.lootsec .lcheck{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;font-size:15px;color:var(--ink);cursor:pointer}' +
+    '.lootsec .lcheck input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--lootAccent)}.lootsec .lhint{font-size:13px;color:var(--faint);margin:2px 0 0}' +
     '.lootsec .field input,.lootsec .field select{display:block;width:100%;margin-top:4px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:16px;padding:8px 10px}' +
     '.lootsec .lscroll{overflow-x:auto}.lootsec ul.lrules{padding-left:20px;margin:0}.lootsec ul.lrules li{margin:0 0 6px}' +
     '@media(max-width:980px){.lootsec .loot{grid-template-columns:minmax(0,1fr)}}' +
@@ -57,7 +64,7 @@
     'Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end; Redwhite Ribbon stacks multiplicatively (×1.5 per copy). Flash-Chr, Wavestrike and Tough Gauntlet apply to Primary, Secondary and Special (not Defensive). Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).',
     'A debuff isn\'t refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit (Freeze and Deep Freeze trigger debuff-applied hooks on every stack), and damage over time ticks on the fight\'s whole seconds (game code). Crescentmoon Dagger triggers on Secondary hit; Diamond Shield also counts as gaining invulnerability; Holy Greatsword deals its hit before Smite lands.',
     'Random buffs: Usagi Kamen, Desert Earrings, Butterfly Hairpin, Aquamarine Bracelet and Shield of Smiles draw from the Status Effects list, each buff lasting the item\'s own time (5 s, Aquamarine Bracelet 10 s, Shield of Smiles 8 s).',
-    'Never hit: items that break on hits never break; standing-still items are active on the stationary dummy, while move-distance (rabbitleap) items do not trigger. Bloodflower Brooch is modeled at 75% backstab uptime (3 of every 4 ability uses).',
+    'Never hit: items that break on hits never break. Movement: by default you keep moving for 85% of the fight at the character\'s own speed (7.9 + 0.7 × its speed stat px per frame, 200 px per rabbitleap: 2.37 rabbitleaps a second at speed 0, 2.58 at +1), and move-distance (rabbitleap) items count that distance; standing-still items and abilities work as before, in the time you stand. With "Keep moving" off you never move and rabbitleap items do nothing. Bloodflower Brooch is modeled at 75% backstab uptime (3 of every 4 ability uses).',
     'Carried into debuffs: every buff, as into hits (game code). Burn takes none: it copies its hit.',
     'Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Cooldown cuts shorten running cooldowns even on unresettable slots (only resets, Mermaid Scalemail and Seashell Shield are blocked). Haunted, Obsidian, Timespace and Darkglass base-damage overrides require positive base damage. Repeat resets your Special after each use (game data). Staff of Sorrow: every 30 s. Memory set "set to N s" is literal. Book of Cheats and Red Tanzaku do nothing.',
     'Rainbow Cape\'s copy isn\'t modelled.',
@@ -77,11 +84,13 @@
     el.style.setProperty('--lootAccent', accent);
     el.innerHTML =
       '<h2>Loot</h2>' +
-      '<p class="mute">Your items count everywhere on the page: the result, the timeline and the ranking. Each one\'s share is the DPS lost without it. The target is a stationary dummy, so items that need you to be hit or to move do nothing; Bloodflower Brooch is modeled at 75% backstab uptime.</p>' +
+      '<p class="mute">Your items count everywhere on the page: the result, the timeline and the ranking. Each one\'s share is the DPS lost without it. The target is a dummy that never hits back, so items that need you to be hit do nothing; items that need you to move count while "Keep moving" is on; Bloodflower Brooch is modeled at 75% backstab uptime.</p>' +
       '<div class="loot"><div class="card"><h3 data-r="head">Your loot</h3><ul class="ilist" data-r="mine"></ul>' +
       '<p style="margin:12px 0 0"><button type="button" class="act" data-r="clear">Remove all loot</button></p>' +
       '<div class="lsettings"><div class="field"><label>Gold you carry<input data-r="gold" type="number" min="0" max="999" step="1"></label></div>' +
-      '<div class="field"><label>Loot items spent<input data-r="spent" type="number" min="0" max="20" step="1"></label></div></div></div>' +
+      '<div class="field"><label>Loot items spent<input data-r="spent" type="number" min="0" max="20" step="1"></label></div></div>' +
+      (c.setMovement ? '<label class="lcheck"><input data-r="move" type="checkbox" checked> Keep moving (85% of the fight)</label>' +
+        '<p class="lhint">Move-distance loot counts your rabbitleaps. Off: you stand still the whole fight.</p>' : '') + '</div>' +
       '<div class="card"><h3>Add an item</h3><div class="lootbar">' +
       '<div class="field"><label>Search name, set or effect<input data-r="q" type="search" autocomplete="off" placeholder="e.g. Curse, Haste, Ruins"></label></div>' +
       '<div class="field"><label>Chest colour<select data-r="qc"><option value="">Any colour</option>' +
@@ -98,7 +107,13 @@
       '<ul class="lrules mute" style="margin-top:12px">' + (c.notes || []).concat(RULES).map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' +
       '</div></details>';
     function $(r) { return el.querySelector('[data-r="' + r + '"]'); }
-    function noneTxt(id) { var n = E.ITEMS[id].none; if (n && c.works && c.works(id)) n = null; return n ? 'No damage here: ' + (NONE_PAGE[n] || n) + '.' : ''; }
+    // "Keep moving": on unless the page's movement option turns it off (the engine's default is on).
+    function moving() { var m = c.movement ? c.movement() : null; return !(m && (m.keepMoving === false || m.moving === false)); }
+    function noneTxt(id) {
+      var it = E.ITEMS[id], n = it.none;
+      if (n && (c.works && c.works(id) || it.moves && moving())) n = null;
+      return n ? 'No damage here: ' + (NONE_PAGE[n] || n) + '.' : '';
+    }
     // Item icons: one sprite sheet (loot/icons.png, make-icon-atlas.py), cell i = the i-th item id in numeric order, 20 per row, 64 px.
     // The icon's border is its chest colour.
     var ORDER = Object.keys(IT).map(Number).sort(function (a, b) { return a - b; });
@@ -208,11 +223,20 @@
     $('gold').value = c.gold(); $('spent').value = c.spent();
     $('gold').addEventListener('change', function () { var n = num($('gold').value, 999); $('gold').value = n; sugg = null; work++; renderSuggest(); c.setGold(n); });
     $('spent').addEventListener('change', function () { var n = num($('spent').value, 20); $('spent').value = n; sugg = null; work++; renderSuggest(); c.setSpent(n); });
+    if ($('move')) {
+      $('move').checked = moving();
+      $('move').addEventListener('change', function () {
+        sugg = null; work++; sharesKey = ''; refreshed = false; renderSuggest();
+        c.setMovement($('move').checked ? undefined : { keepMoving: false });
+        if (!refreshed) { renderMine(); renderHits(); }
+      });
+    }
     renderHits();
     return {
       refresh: function () {
         refreshed = true;
         $('gold').value = c.gold(); $('spent').value = c.spent();
+        if ($('move')) $('move').checked = moving();
         if (sugg && sugg.k !== c.key()) { sugg = null; work++; renderSuggest(); }
         renderMine(); renderHits();
       }

@@ -189,10 +189,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Roll &amp; Phalanx counts as gaining invulnerability once, on the roll. The shield that goes up 0.5 s later keeps you invulnerable but is no second gain for your own loot (game code; allies in it do gain it). Opal's Haste 2 comes with the shield and lasts 8 s.</li>
       <li>Emerald Roll &amp; Phalanx has 4 uses at the pull; a use from full starts its 40 s, which gives all 4 back. Loot can't reset it or change its base 40 s cooldown (cooldown cuts still shorten its running timer).</li>
       <li>Emerald Lat Holy first fires 1 s into the fight (its hidden cooldown is held until the fight starts), then every 4 s.</li>
-      <li>Ruby Lat Holy starts with no uses: every 4 uses of other abilities give one, up to 2 (Secondary resets also restore a use; Mermaid Scalemail zeroes stock if loot adds a Secondary cooldown). Sapphire Novi Holy's strikes count.</li>
+      <li>Ruby Lat Holy starts with no uses: every 4 uses of other abilities give one, up to 2 (Secondary resets also restore a use; with a Secondary cooldown from loot, Mermaid Scalemail starts it on 8 s, still with no uses). Sapphire Novi Holy's strikes count.</li>
       <li>Sapphire Lat Holy deals no damage, but still counts as an attack (consuming attack-only buffs like Vanish and Blackstrike).</li>
       <li>Sapphire Novi Holy also fires when loot with a cooldown activates (<code>cdLootProc</code>); its automatic casts do not count as manual attacks or trigger Repeat.</li>
-      <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+      <li>Loot that crosses an ability out (Cultist items, Unsacred Pendant, a locked Special) stops presses only: Emerald Lat Holy and Sapphire Novi Holy keep firing by themselves (game code), and no rotation option holds them.</li>
+      <li>Opal Lat Holy borrows its strength from Novi Holy, so it is not a "deals no damage" ability for Jester's Hat (game code).</li>
+      <li>Movement: you keep moving 85% of the fight at Defender's speed (7.2 px/frame, 2.16 rabbitleaps a second; gems and loot that change speed are not counted), so loot that counts distance moved works by default; loot that needs you to stand still is unchanged. The "keep moving" switch in the Loot section turns this off (standing still all fight).</li>
+      <li>One target, always in reach, no cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
   <details class="more"><summary>How sure is this?</summary>
@@ -338,6 +341,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -674,6 +678,7 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [

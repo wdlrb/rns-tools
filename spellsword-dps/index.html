@@ -136,7 +136,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="band" style="background:var(--bg2)"><div class="wrap">
   <h2>Loot</h2>
-  <p class="mute">Your items count everywhere on the page. Each one's share is the DPS lost without it. The target is a stationary dummy, so items that need you to be hit or to move do nothing; Bloodflower Brooch is modeled at 75% backstab uptime.</p>
+  <p class="mute">Your items count everywhere on the page. Each one's share is the DPS lost without it. The target is a dummy that never hits you, so items that need you to be hit do nothing; you move 85% of the fight unless "Keep moving" is switched off in the fight settings; Bloodflower Brooch is modeled at 75% backstab uptime.</p>
   <div class="loot">
     <div class="card">
       <h3 id="minehead">Your loot</h3>
@@ -171,13 +171,15 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <li>Buffs: Haste 5 s (8 s Chrome Shield, Clockwork Tome); Vanish, Counter, Blackstrike 3 s (Vanish 5 s from Shinobi Tabi); Smite 10 s; Elegy 8 s (5 s Purification Rod); Rabbitluck 5 s; Super 8 s; Ghost 3 s; Flow, Flash, Flash-Chr, Wavestrike, Quickdraw, Repeat 5 s; Dragonskin +40% for 10 s; Tranquility 3 s. A buff gained again keeps the later end; Redwhite Ribbon stacks multiplicatively (×1.5 per copy). Flash-Chr, Wavestrike and Tough Gauntlet apply to Primary, Secondary and Special (not Defensive). Items that fire by themselves every N s start the fight on that cooldown; Aquamarine Bracelet and Handmade Charm first fire about 1 s in (game code).</li>
           <li>A debuff isn't refreshed while it lasts. "Stackable" means from different items; Decay stacks twice from one. "Applies" is per hit. Debuffs land 125 ms after their hit (Freeze and Deep Freeze trigger debuff-applied hooks on every stack), and damage over time ticks on the fight's whole seconds (game code). Crescentmoon Dagger triggers on Secondary hit; Diamond Shield also counts as gaining invulnerability; Holy Greatsword deals its hit before Smite lands.</li>
           <li>Random buffs: Garnet Novi Dark uses the Ancient page's pool; Usagi Kamen, Desert Earrings, Butterfly Hairpin, Aquamarine Bracelet and Shield of Smiles draw from the Status Effects list, each buff lasting the item's own time (5 s, Aquamarine Bracelet 10 s, Shield of Smiles 8 s).</li>
-          <li>Novi Dark gives invulnerability once per use and erases projectiles once per hit (twice with Darkspell). Artist Smock copies of Emerald Poisonhex also copy its DoT ticks (125 ms delay).</li>
+          <li>Novi Dark gives invulnerability once per use and erases projectiles once per hit (twice with Darkspell). An Artist Smock copy of Emerald Poisonhex lands 125 ms later and ticks at the strength the Poisonhex was placed with, times your debuff bonus again (game code); Poisonhex itself takes Novi Dark's own % bonuses.</li>
+          <li>Loot reads an ability's listed hit count, never the hits a use deals (game code). Sword Thrust, Siphon Spell, Magicked Fleche and Novi Dark are listed (x2) or more, so Shadow Bracelet counts them and Old Bonnet doesn't, with or without Darkspell, and Obsidian Rod, Timespace Dagger and Darkglass Spear split their strength over the listed hits even when one lands. Ruby and Emerald Siphon Spell and Ruby Magicked Fleche are listed once.</li>
+          <li>Loot that makes an ability unusable (Lefthand Cast, Unsacred Pendant) only stops you pressing it: the automatic Emerald Siphon Spell still fires (game code), and no rotation option holds it back.</li>
           <li>Repeat resets Magicked Fleche after each use, like Heaven's Codex (game data).</li>
-          <li>Never hit: items that break on hits never break; standing-still items are active on the stationary dummy, while move-distance (rabbitleap) items do not trigger. Bloodflower Brooch is modeled at 75% backstab uptime (3 of every 4 ability uses).</li>
+          <li>Never hit: items that break on hits never break. Movement: you move 85% of the fight at Spellsword's speed (Fast: 8.6 px a frame, 2.58 rabbitleaps a second, so about 2.19 a second over the fight), which only loot that counts distance moved reads (Crane Katana, Falconfeather Dagger, Tornado Staff, Cloud Guard, Hermes Bow, Talon Charm, Beach Sandals); standing-still items and effects work as if you stood still. "Keep moving" in the fight settings switches the movement off. Bloodflower Brooch is modeled at 75% backstab uptime (3 of every 4 ability uses).</li>
           <li>Carried into debuffs: every buff, as into hits (game code). Burn takes none: it copies its hit.</li>
-          <li>Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Cooldown cuts shorten running cooldowns even on unresettable slots (only resets, Mermaid Scalemail and Seashell Shield are blocked). Haunted, Obsidian, Timespace and Darkglass base-damage overrides require positive base damage. Staff of Sorrow: every 30 s. Memory set "set to N s" is literal, so Memory Greatsword and Staff of Sorrow never fire. Book of Cheats and Red Tanzaku do nothing.</li>
+          <li>Stoneskin adds no damage. Cooldowns (game code): no 1 s floor; loot cooldowns run 0.1 s short; nothing fires again within its hidden cooldown (1 s for items that fire by themselves, 0.5 s for others); a reset lands 20 ms later, and only with more than 0.6 s left. Cooldown cuts shorten running cooldowns even on unresettable slots (only resets, Mermaid Scalemail and Seashell Shield are blocked). Haunted, Obsidian, Timespace and Darkglass base-damage overrides require positive base damage. Staff of Sorrow: every 30 s. Memory set "set to N s" is literal: a Sword Thrust sets Staff of Sorrow's cooldown to 7 s and a Siphon Spell sets Memory Greatsword's to 6 s, so they only fire in a rotation that then leaves that ability alone until they do (a rotation option, tried for every build); with the automatic Emerald Siphon Spell (every 4 s) Memory Greatsword never fires. Book of Cheats and Red Tanzaku do nothing.</li>
           <li>Gold and spent loot come from the settings. Rainbow Cape's copy isn't modelled.</li>
-          <li>Loot adds rotation options, tried for every build: Siphon Spell as the filler; an ability first when its "when you use" loot is ready, or while a timed bonus favours it; letting Magicked Fleche uses go to waste; and when loot puts the choice on cooldown, waiting for it or taking another. Loot that ends on Novi Dark adds "never use Novi Dark"; Dark Wings adds "never repeat an ability".</li>
+          <li>Loot adds rotation options, tried for every build: Siphon Spell as the filler; an ability first when its "when you use" loot is ready, or while a timed bonus favours it; letting Magicked Fleche uses go to waste; and when loot puts the choice on cooldown, waiting for it or taking another. Loot that ends on Novi Dark adds "never use Novi Dark"; Dark Wings adds "never repeat an ability". Single items add their own: holding Sword Thrust for Staff of Sorrow or Siphon Spell for Memory Greatsword once it is counting down; holding Magicked Fleche for Necronomicon's reset or Raindrop Earrings' Repeat (and using it every GCD during Repeat); taking the filler Tiny Fork or Stirring Spoon currently favours; and a Siphon Spell right before the ability a Performers item rewards (Strongman's Bar, Ribboned Staff, Trick Shield). The choice is listed under the result.</li>
         </ul>
       </div>
     </div>
@@ -195,6 +197,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="field"><label for="gold">Gold you hold (Royal Staff, Queen's Crown)</label><input id="gold" type="number" min="0" max="999" step="1" value="0"></div>
     <div class="field"><label for="spent">Spent loot (Fanciful Book, Apple Plate)</label><input id="spent" type="number" min="0" max="20" step="1" value="0"></div>
     <div class="field" style="grid-column:span 2"><label class="check"><input id="crit" type="checkbox"> Count critical hits</label></div>
+    <div class="field" style="grid-column:span 2"><label class="check"><input id="move" type="checkbox" checked> Keep moving (85% of the fight; only loot that counts distance moved reads it)</label></div>
   </div>
 </div></section>
 
@@ -254,7 +257,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Opal Siphon Spell's extra hit (80, +5 Darkspell) snapshots on each debuff landing (using Secondary base/GCD/sure-crit and firing on-hit loot) and lands 125 ms later, so twice after a Novi Dark that hits twice (game code), and gets it; it spends no Supercharge. Garnet Novi Dark never triggers it.</li>
       <li>Garnet Novi Dark's buff: one of the Ancient page's 11, equally likely, for 8 s, after its hits. "Smite 4" and the like count as one stack.</li>
       <li>Smite, Counter, Vanish, Blackstrike and Antihex raise all damage but Poisonhex. Flash-Chr and Wavestrike raise Primary, Secondary and Special (not Defensive Novi Dark); Novi Dark and Opal Siphon Spell's extra hit aren't attacks, Emerald's automatic Siphon Spell is.</li>
-      <li>Novi Dark is ready and Magicked Fleche full at the pull (Emerald Magicked Fleche starts on cooldown if loot gives it one). One target, every hit lands, no potions, allies or movement, no prolonged-fight crit growth.</li>
+      <li>Novi Dark is ready and Magicked Fleche full at the pull (Emerald Magicked Fleche starts on cooldown if loot gives it one). One target, every hit lands, no potions or allies, no prolonged-fight crit growth. You move 85% of the fight at Spellsword's speed (Fast, 2.58 rabbitleaps a second), which only loot that counts distance moved reads; effects that need you to stand still work as if you did. "Keep moving" in the fight settings turns the movement off.</li>
     </ul>
   </details>
   <details class="more"><summary>Garnet Novi Dark's buffs</summary>
@@ -266,7 +269,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li><b>Wiki numbers:</b> 227 values and every gem and buff text checked by script against the saved wiki pages, no mismatches. The luck maths matches the System page's table.</li>
       <li><b>Simulation:</b> a separately written 5 ms tick simulator matched it exactly in 19,440 fights, and within noise in 2,128 random comparisons.</li>
       <li><b>Rotation:</b> a beam search beat these rules by 0.1–2.8% on the 10 best builds (1.3% on average), mostly through timing the rules don't attempt. The top two don't change.</li>
-      <li><b>Loot:</b> 86 hand-worked checks (<code>check-items.js</code>). No item has been measured in game.</li>
+      <li><b>Loot:</b> 98 hand-worked checks (<code>check-items.js</code>). No item has been measured in game.</li>
       <li><b>Not checked:</b> the calls under "Where the wiki is silent" that the game data doesn't settle. Settled by the game data: Novi Dark spending 1 Darkspell, Ruby Sword Thrust Supercharging from 0 (it checks Darkspell before spending, 6 or less), Ruby Siphon Spell's ×4 on its strength (so Supercharge doubles it), and Siphon Spell's one gain per cast.</li>
     </ul>
   </details>
@@ -317,7 +320,7 @@ const DESC = {
   P: {
     none: 'Deals 90 damage to an area infront of you. Hits twice when you have Darkspell.',
     opal: 'Deals more damage and hits more times, but now consumes 2 Darkspell.',
-    sapphire: 'GCD is reduced. You will be unaffected by any loot or abilities that change movement speed.',
+    sapphire: 'GCD is reduced. You will be unaffected by any loot or abilities that change movement speed, except brief speed boosts (Winged Cap, Thief\'s Coat, Ninja Robe, Shinobi Tabi).',
     ruby: 'Hits more times, but now consumes 3 Darkspell and has a longer GCD. If this ability leaves you with 3 Darkspell or less, Supercharge your Secondary.',
     garnet: 'Charge your Special once, up to maximum of 3 times.',
     emerald: 'No longer consumes Darkspell. Range is increased.'
@@ -375,7 +378,9 @@ const IT = window.RNS_ITEM_TEXT; // id -> [name, chest colour, set, text]
 const IDS = Object.keys(IT).map(Number).filter(id => E.ITEMS[id]);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NONE_PAGE = { 'the run model adds the copy': 'copies another item; not modelled on this page', 'gold or XP: counted by the run model': 'gold or XP only' };
-const noneTxt = id => { const n = E.ITEMS[id].none; return n ? 'No damage here: ' + (NONE_PAGE[n] || n) + '.' : ''; };
+// "Keep moving" (opt.movement undefined: the engine's default, moving 85% of the fight) makes the move-distance items count.
+const moving = () => !(opt.movement && (opt.movement.keepMoving === false || opt.movement.moving === false));
+const noneTxt = id => { const it = E.ITEMS[id], n = it.moves && moving() ? null : it.none; return n ? 'No damage here: ' + (NONE_PAGE[n] || n) + '.' : ''; };
 // Item icons: one sprite sheet (loot/icons.png, make-icon-atlas.py): cell i = the i-th item id in numeric order, 20 per row. The ring is the chest colour.
 const ICON_ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b), ICON_SHEET = (/\/classes\/[^/]+\/[^/]+-dps\//.test(location.pathname) ? '../../../loot/' : /-dps\//.test(location.pathname) ? '../loot/' : '') + 'icons.png';
 const dot = (id, px = 40) => { const i = ICON_ORDER.indexOf(id);
@@ -427,6 +432,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && IT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -528,6 +534,11 @@ function rotationText(g, r) {
   if (tch.fb) out.push('Loot: when the choice above is on a cooldown from loot, ' +
     (p.fb === 'wait' ? 'wait for it.' : p.fb === 'sp' ? 'Sword Thrust, else Magicked Fleche, else Siphon Spell.' : 'Sword Thrust, else Siphon Spell, else Magicked Fleche.'));
   if (tch.noRepeat && p.noRepeat) out.push('Loot: never use the same ability twice in a row (Dark Wings).');
+  if (tch.sorrow && p.sorrow) out.push('Loot: once Staff of Sorrow is counting down its 7 s, no Sword Thrust until it fires.');
+  if (tch.memoryS && p.memoryS) out.push('Loot: once Memory Greatsword is counting down its 6 s, no Siphon Spell until it fires.');
+  if (tch.spHold && p.spHold) out.push('Loot: Magicked Fleche waits for Necronomicon\'s reset or Raindrop Earrings\' Repeat, and goes first on every GCD while Repeat lasts.');
+  if (tch.utensil && p.utensil) out.push('Loot: the filler is whichever of Sword Thrust and Siphon Spell Tiny Fork or Stirring Spoon favours right now.');
+  if (tch.performer && p.performer) out.push('Loot: a Siphon Spell goes right before the ability your Performers item rewards (Strongman\'s Bar: Sword Thrust; Ribboned Staff: Magicked Fleche; Trick Shield: Novi Dark, which waits for it).');
   return out;
 }
 function renderSelected() {
@@ -831,7 +842,7 @@ $('more').addEventListener('click', () => { shown += 20; renderRanking(); });
 
 // ---- loot ----
 let shares = {}, sharesKey = '', sugg = null;
-const stateKey = () => keyOf(gems) + '|' + opt.items.join(',') + '|' + [opt.T, opt.level, opt.luck, opt.runs, opt.noCrit, opt.gold, opt.spent].join(',');
+const stateKey = () => keyOf(gems) + '|' + opt.items.join(',') + '|' + [opt.T, opt.level, opt.luck, opt.runs, opt.noCrit, opt.gold, opt.spent, moving()].join(',');
 const itemHead = id => dot(id) + '<div><span class="iname">' + esc(IT[id][0]) + '</span><span class="iset">' + esc(IT[id][2]) + ' set</span>';
 function lootChanged() {
   save(); sugg = null; renderSuggest(); renderSelected(); renderHits();
@@ -885,7 +896,7 @@ function renderHits() {
 }
 // Best item to add: every item that can deal damage here, added to the current gems and loot.
 function runSuggest() {
-  const cands = IDS.filter(id => !opt.items.includes(id) && !E.ITEMS[id].none);
+  const cands = IDS.filter(id => !opt.items.includes(id) && !noneTxt(id));
   const o = Object.assign({}, opt, { items: opt.items.slice() }), k = stateKey(), g = Object.assign({}, gems);
   const base = E.evaluate(g, o), out = [];
   const tasks = []; for (let i = 0; i < cands.length; i += 2) tasks.push({ kind: 'eval', items: cands.slice(i, i + 2).map((id, j) => ({ i: i + j, g, loot: o.items.concat(id) })) });
@@ -950,7 +961,7 @@ function buildDataTable() {
 // ---- settings ----
 function bindSettings() {
   $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs); $('crit').checked = !opt.noCrit;
-  $('gold').value = opt.gold; $('spent').value = opt.spent;
+  $('gold').value = opt.gold; $('spent').value = opt.spent; $('move').checked = moving();
   function read() {
     opt.T = clamp($('T').value, 10, 600, 120);
     opt.level = Math.round(clamp($('level').value, 1, 99, 1));
@@ -959,12 +970,15 @@ function bindSettings() {
     opt.noCrit = !$('crit').checked;
     opt.gold = Math.round(clamp($('gold').value, 0, 999, 0));
     opt.spent = Math.round(clamp($('spent').value, 0, 20, 0));
+    const moved = moving();
+    if ($('move').checked) delete opt.movement; else opt.movement = { keepMoving: false };
     $('T').value = opt.T; $('level').value = opt.level; $('luck').value = opt.luck; $('runs').value = String(opt.runs);
     $('gold').value = opt.gold; $('spent').value = opt.spent;
     save(); sugg = null; renderSuggest(); renderSelected();
+    if (moved !== moving()) renderHits(); // the move-distance items' "No damage here" notes
     scheduleRank(350);
   }
-  ['T', 'level', 'luck', 'runs', 'crit', 'gold', 'spent'].forEach(id => $(id).addEventListener('change', read));
+  ['T', 'level', 'luck', 'runs', 'crit', 'gold', 'spent', 'move'].forEach(id => $(id).addEventListener('change', read));
 }
 
 buildLoadout(); buildFilters(); buildDataTable(); bindSettings(); bindLoot(); renderHits();

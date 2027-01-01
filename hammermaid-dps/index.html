@@ -156,10 +156,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ul class="rules mute">
       <li><b>Doublesmash stock &amp; hit delays:</b> <code>stockOnly</code>, max 5 uses, starts the fight at 0 (<code>flags=144</code>). Gains 1 use on every other manual ability cast (Sapphire Rabbitsmash's auto-proc does not grant stock or break Opal Doublesmash's 4-cast streak). Hits land with game-code delays (Base/Opal/Garnet Doublesmash at <code>0.21 × gcd</code>, Sapphire Doublesmash at 0 / 0.25 / 0.50 s, Sapphire Wheel Swing at 0 / 0.18 / 0.36 / 0.54 / 0.72 s; hits due after the fight ends are lost).</li>
       <li><b>Wheel Swing GCD run:</b> oGCD (can be cast during an active GCD), then runs your GCD for 1.5 s (<code>tpat_player_run_gcd</code>, step 5 — unaffected by Haste, Emerald Doublesmash, or Berserk) on Base, Opal, Sapphire, and Ruby. Weaving it right after a long GCD (Emerald Primary 2.0 s, Ruby Special 1.8 s) overlaps and even shortens that GCD! Garnet and Emerald Wheel Swing do not run your GCD.</li>
-      <li><b>Sapphire Rabbitsmash:</b> automatic (not castable), triggers after every other manual ability cast and every cooldown-loot activation (<code>cdLootProc</code> / <code>hb_auto</code>). Does not consume Vanish/Counter/Blackstrike/Wavestrike, and counts as a Primary proc for Primary-reactive loot.</li>
+      <li><b>Sapphire Rabbitsmash:</b> automatic (not castable), triggers after every other manual ability cast and every cooldown-loot activation (<code>cdLootProc</code> / <code>hb_auto</code>). Does not consume Vanish/Counter/Blackstrike/Wavestrike, and counts as a Primary proc for Primary-reactive loot. Loot that crosses out the Primary slot (Righthand Cast) only blocks presses, so it keeps firing (game code).</li>
       <li><b>Opal Step &amp; Swing:</b> 0.6 s GCD (rapid Special stock generation) and sets <code>hbsFlag=128</code>, suppressing all % chance procs on loot and abilities (including Garnet Rabbitsmash, Garnet Doublesmash, and loot procs, even under Rabbitluck).</li>
       <li><b>Ruby Step &amp; Swing &amp; Emerald Doublesmash:</b> Ruby Step &amp; Swing deals 0 damage (making Secondary-borrowing Sapphire Doublesmash and non-Ruby Wheel Swing deal 0 damage; both Ruby Step &amp; Swing and 0-damage Sapphire Doublesmash still count as attacks and consume attack-only buffs) and grants Berserk (5 s, sets all GCDs to 0.8 s at step 4). Emerald Doublesmash is passive: +30% to all 4 ability slots and caps GCDs above 1.0 s down to 1.0 s at step 3 (overriding Metronome Boots, overridden by Berserk/Quickdraw).</li>
       <li><b>Garnet Wheel Swing:</b> pure oGCD, grants Rabbitluck (+100 luck and 100% proc chance for 5 s, making Garnet Doublesmash refund and Charge itself every cast!) and erases bullets; cannot be reset (<code>flags=130</code>), though cooldown reductions like Opal Rabbitsmash's −1 s still reduce it.</li>
+      <li><b>Loot on a use (game code):</b> loot that reacts to a use fires before the use ends Vanish and the "next attack" buffs, so its hits still get them, and a buff it gives stays for the next attack. "A % chance succeeded" from Garnet Rabbitsmash and Garnet Doublesmash comes after their Supercharges, Charge and refunded use. Battlemaiden Armor resets Doublesmash only when loot gives it a cooldown (then a missing use is enough); Spark of Determination only picks it with time left on that cooldown.</li>
+      <li><b>Movement:</b> the player is assumed to be moving 85% of the fight at the character's speed (7.2 px/frame, 2.16 rabbitleaps/s), so loot that counts distance moved counts by default; loot that needs standing still is unchanged. The loot panel's "keep moving" switch turns this off (standing still).</li>
     </ul>
   </details>
   <details class="more"><summary>How the rotation is chosen</summary>
@@ -295,6 +297,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -640,6 +643,7 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [

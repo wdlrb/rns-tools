@@ -160,10 +160,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="mute">Lat Fire's "50(x2)" is two hits, Sapphire Flare Kick's "90(x4)" four. % chances get +1 point per luck, up to double (System page); Garnet Dimi Fire's "slightly luckier" is 10 luck. Random effects are averaged over many fights, shown with ± one standard error.</p>
   </details>
   <details class="more"><summary>How the rotation is chosen</summary>
-    <p class="mute">Dimi Fire and Smokestep have no GCD and go whenever they are ready (Emerald Dimi Fire fires by itself 2 frames after each Lat Fire). Each GCD: Flare Kick when ready, otherwise Lat Fire. A Flare Kick due at the same moment as Dimi Fire goes first, so Dimi Fire's reset can bring it straight back (a reset needs it on cooldown with more than 0.6 s left); under Ghost, Dimi Fire goes first, since it keeps Ghost. Emerald Flare Kick has no GCD and goes whenever ready. Each build also tries these, keeping the best (listed under the result):</p>
+    <p class="mute">Dimi Fire and Smokestep have no GCD and go whenever they are ready (Emerald Dimi Fire fires by itself 2 frames after each Lat Fire). Each GCD: Flare Kick when ready, otherwise Lat Fire. A Flare Kick due at the same moment as Dimi Fire goes first, so Dimi Fire's reset can bring it straight back (a reset needs it on cooldown with more than 0.6 s left); under Ghost, Dimi Fire goes first, since it keeps Ghost. Emerald Flare Kick has no GCD and goes whenever ready. Each build also tries these, keeping the best (listed under the result); when % chances matter, every rotation is screened with 8 fights and the six best are each averaged over all the fights before one is kept:</p>
     <ul class="rules mute">
       <li>Smokestep when ready, or held while it would do nothing.</li>
-      <li>Dimi Fire held while Flare Kick is ready but the GCD is busy, so its reset isn't spent on a ready Flare Kick (Opal Dimi Fire: also while Flare Kick has 0.6 s or less left).</li>
+      <li>Dimi Fire held while Flare Kick is ready but the GCD is busy, so its reset isn't spent on a ready Flare Kick, or also while Flare Kick has 0.6 s or less left (a reset can't land on it then).</li>
       <li>Sapphire or Opal Smokestep: as soon as ready, first when a Flare Kick is about to go, only then, or only once Dimi Fire and Flare Kick are both on cooldown (or both with more than 0.6 s left, so its resets land).</li>
       <li>Under Ghost, Lat Fire (and Dimi Fire, when it would break it) waits while Flare Kick is back before Ghost ends.</li>
       <li>Under Ghost, Flare Kick waits up to 1 s for a Dimi Fire that still fits in.</li>
@@ -181,7 +181,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ul class="rules mute">
       <li>A blank gem field keeps the base value and effect: Sapphire, Ruby and Garnet Dimi Fire keep the 50% reset-and-Charge; every Smokestep but Opal resets Dimi Fire and Charges it (Opal Supercharges both).</li>
       <li>"Gains 2 uses per cooldown" (Sapphire Dimi Fire, Opal Flare Kick, Emerald Smokestep): 2 uses, both back when the cooldown ends or at once on a reset, which needs only a use missing; full again, the recharge stops, and the next use starts a full one (game code). In game: 60 Sapphire Dimi Fires in 101 s; 64 Opal Flare Kicks in 161 s at 321 a use, as here (one use back per reset gives about 51, at 329).</li>
-      <li>An ability holds one charge until its next use; a stronger charge replaces a weaker one, never the other way. Dimi Fire's and Garnet Lat Fire's reset-and-charge need the target resettable (on cooldown with more than 0.6 s left, or with a use missing when it has 2); Smokestep's and Ruby Lat Fire's charge comes regardless (the page's Gameplay Notes and the game's code). Dimi Fire's and Garnet Smokestep's % roll only happens when its reset could land (same odds); Garnet Lat Fire's always rolls, since with loot each success counts as a % chance succeeding, reset or not (game code).</li>
+      <li>An ability holds one charge until its next use; a stronger charge replaces a weaker one, never the other way. Dimi Fire's and Garnet Lat Fire's reset-and-charge need the target resettable (on cooldown with more than 0.6 s left, or with a use missing when it has 2); Smokestep's and Ruby Lat Fire's charge comes regardless (the page's Gameplay Notes and the game's code). Dimi Fire's and Garnet Smokestep's % roll only happens when its reset could land (same odds); Garnet Lat Fire's always rolls, since with loot each success counts as a % chance succeeding, reset or not; loot that reacts to it comes after both of Lat Fire's resets and Omegacharges (game code: it is raised 50 ms later).</li>
       <li>Emerald Dimi Fire is never on cooldown, so Garnet Lat Fire can't Omegacharge it; Smokestep's Charge and Ruby Lat Fire's Supercharge reach it. It fires 2 frames (1/30 s) after each Lat Fire, with the charge and buffs it has then (game code: the Lat Fire's slot raises hotbarUsedProcDelayed 2 frames later), so after Lat Fire has used up Ghost. It isn't pressed: it doesn't end Ghost, roll Garnet Smokestep's reset or need the 0.15 s gap (game code). In game: Smokestep's Charge reaches it, and its +20% counts on its own hits.</li>
       <li>Garnet Flare Kick's second 250 is charged too, and only rolls when Flare Kick is charged. In game: 19 Charged hits from 16 Garnet Flare Kicks.</li>
       <li>Garnet Lat Fire's "+3 s to all cooldowns" covers Dimi Fire, Flare Kick, Smokestep and loot cooldowns. Abyssal Flame's −2 s applies to cooldowns that start while it lasts (Gameplay Notes); it starts 125 ms after the seventh Lat Fire (game code), so not on that Lat Fire's automatic Emerald Dimi Fire, lasts 5 s and restarts on the next seventh Lat Fire. In game: Garnet Lat Fire's +3 s fits the Dimi Fire count (55 in 191 s; about 78 without it), and Abyssal Flame's −2 s too (69 in 135 s).</li>
@@ -191,7 +191,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Opal Lat Fire's −1 s reaches Dimi Fire, Flare Kick (Emerald too), Smokestep and loot cooldowns.</li>
       <li>Emerald Smokestep's hidden cooldown is 1 s (the game's definition and the System page); the other gems' is 0.7 s.</li>
       <li>At the pull every ability is ready; Flare Kick doesn't start on cooldown. Every fireball hits (in game, one Flare Kick of 29 missed in one fight).</li>
-      <li>One target, always in reach, no movement, cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
+      <li>Loot that crosses Dimi Fire out (Righthand Cast; Unsacred Pendant after a use) stops presses only: Emerald Dimi Fire keeps firing by itself after each Lat Fire (game code), and no rotation option holds it.</li>
+      <li>Movement: you keep moving 85% of the fight at Pyromancer's speed (8.6 px/frame, 2.58 rabbitleaps a second; gems and loot that change speed are not counted), so loot that counts distance moved works by default; loot that needs you to stand still is unchanged. The "keep moving" switch in the Loot section turns this off (standing still all fight).</li>
+      <li>One target, always in reach, no cast time, potions or ally buffs; no prolonged-fight crit growth. Loot: see "How loot is simulated" in the Loot section.</li>
     </ul>
   </details>
   <details class="more"><summary>Charges and buffs</summary>
@@ -204,7 +206,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li><b>Simulation:</b> a separately written tick simulator (1/600 s ticks) matched it exactly in 42,768 fights, and within noise in 1,248 random comparisons.</li>
       <li><b>Rotation:</b> with procs off, a beam search beat these rules by 1.0% on average over 91 sampled builds without Garnet Lat Fire (median 0.7%, worst 5.5%; 120 s fights), and by 0–0.6% on the top 10; on four of those the rules did better than the search.</li>
       <li><b>In game:</b> the owner measured 26 builds on a dummy with the game's damage meter: every gem alone, and Ruby Dimi Fire with Emerald or Opal Lat Fire. Against their figure (damage ÷ GCD time: DPS with no idle GCD, as here) this calculator is within 5% on 22 builds (median 1.7%, worst 8%), and its damage per use within 0.9% (median).</li>
-      <li><b>Loot:</b> 58 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
+      <li><b>Loot:</b> 68 scripted checks of how the abilities meet loot, all passing; an item that does nothing changes no build. No item has been measured in game.</li>
       <li><b>Not measured in game:</b> Ghost (Sapphire Smokestep) and Garnet Smokestep. The timing (resets 100 ms later and only with more than 0.6 s left, hidden cooldowns, 0.15 s between uses, buffs 125 ms after the use, delayed hits, Emerald Dimi Fire's shot 2 frames after Lat Fire) comes from the game's code, not from fights. The #2 build (Opal / Ruby / Garnet / Sapphire) leans on Ghost and on Opal Dimi Fire's sure reset. One fight had more Garnet Lat Fire Omegacharges than 25% usually gives (34 of 102).</li>
     </ul>
   </details>
@@ -355,6 +357,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -703,13 +706,14 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; ranking = null; rankByKey = null; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => evalBuild(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt) + '|' + hold4321,
   notes: [
     'Smokestep gives invulnerability and erases projectiles on every use; Sapphire Flare Kick erases them too. Sapphire Smokestep\'s Dimi Fire keeps loot Vanish as well as Ghost.',
     'Emerald Dimi Fire\'s +20% adds up with loot\'s % bonuses and reaches loot hits and debuffs; Abyssal Flame\'s +20% is a buff, and its −2 s reaches loot cooldowns that start during it.',
     'Garnet Lat Fire\'s +3 s and Opal Lat Fire\'s −1 s reach loot cooldowns; Garnet Dimi Fire\'s 10 luck counts for loot chances.',
-    'Emerald Dimi Fire fires 2 frames after every Lat Fire even if loot gives it a cooldown, so "when you use your Primary" loot triggers on each Lat Fire.',
+    'Emerald Dimi Fire fires 2 frames after every Lat Fire even if loot gives it a cooldown or crosses Dimi Fire out (Righthand Cast: only presses are blocked), so "when you use your Primary" loot triggers on each Lat Fire.',
     'Loot that resets your Special resets Flare Kick (not Emerald, which also skips Oni Staff\'s lock; cooldown cuts still shorten it). Nova Crown\'s Charge comes only with its reset (Flare Kick on cooldown with more than 0.6 s left); Necronomicon\'s Charge and Nightingale Gown\'s Omegacharge come regardless, Emerald included.'
   ]
 });

@@ -149,16 +149,18 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ol class="rules mute">
       <li><b>Strength</b> = (listed damage × (1 + Emerald Reload's +40% Primary / Sapphire Take Cover's −30% Special / Ruby Take Cover's +100% Special + loot %) + Sapphire Reload's +30 flat on Primary + loot flat) × (1 + buffs) × level (+1% per level above 1).</li>
       <li>× the charge the use spends (Mixed Bomb takes Charge ×1.5 and Omegacharge ×3 from loot), + active Bleed/Sap.</li>
+      <li>Loot that reads how many times an ability hits reads its listed count, not the hits that land: Pistolshot's with Ruby Reload's extra hit; Mixed Bomb's before Sapphire Take Cover doubles it for Obsidian Rod (the doubled bomb lands twice as many hits of the divided value) and after it for Shadow Bracelet and Old Bonnet.</li>
       <li>× crit: 1 + chance × 0.75 (30% base + 1% per 2 luck, max 60%; off by default), then × (1 + 10% per active Curse).</li>
     </ol>
   </details>
   <details class="more"><summary>Magazine, bombs, and gem interactions</summary>
     <ul class="rules mute">
-      <li><b>Pistolshot &amp; Reload:</b> Pistolshot starts with a full magazine (<code>stockOnly</code>). Reload immediately refills it to maximum capacity (1.5 s GCD, no damage, still counts as an attack so it consumes Vanish/Counter/Blackstrike/Wavestrike). Loot resets on Primary also refill the magazine.</li>
+      <li><b>Pistolshot &amp; Reload:</b> Pistolshot starts with a full magazine (<code>stockOnly</code>). Reload immediately refills it to maximum capacity (1.5 s GCD, no damage, still counts as an attack so it consumes Vanish/Counter/Blackstrike/Wavestrike). Loot resets on Primary also refill the magazine. Reload never hits, so loot that waits for your Secondary to hit (Crescentmoon Dagger) is only fired by Garnet Reload's blasts and is never a reason to Reload.</li>
+      <li><b>Order within a use:</b> loot that fires when you use an ability hits before that use ends Vanish, Counter, Blackstrike and the other one-attack buffs; a buff that loot grants on the use itself stays for the next one. A % chance's own event (Garnet Reload's blast) comes after the blast's strength is set, so what it grants is not in that blast.</li>
       <li><b>Take Cover GCD reset:</b> oGCD, 12 s cooldown (700 ms hidden cooldown), grants invulnerability, erases bullets, and sets GCD to 0.1 s (<code>tpat_player_run_gcd, 100</code>), cutting Reload's 1.5 s GCD (or any long GCD) down to the 0.15 s manual lock.</li>
-      <li><b>Opal Reload &amp; Opal Take Cover:</b> draw from the game's 5-debuff random pool (Curse +10%, Bleed 20, Spark 30/s, Poison 50/s, Ghostflame 325×2; 5 s duration, landing 125 ms after each hit). Opal Reload picks two debuffs at fight start (palette 2 from all 5; palette 3 from the 4 damage debuffs, never Curse); Opal Take Cover rolls a fresh debuff (palette 1, all 5) on every Mixed Bomb hit.</li>
+      <li><b>Opal Reload &amp; Opal Take Cover:</b> draw from the game's 5-debuff random pool (Curse +10%, Bleed 20, Spark 30/s, Poison 50/s, Ghostflame 325×2; 5 s duration, landing 125 ms after each hit). Opal Reload picks two debuffs at fight start (palette 2 from all 5; palette 3 from the 4 damage debuffs, never Curse); Opal Take Cover rolls a fresh debuff (palette 1, all 5) on every Mixed Bomb hit. Each debuff's strength takes its own gem's slot bonuses besides the all-damage and debuff ones: Opal Reload's takes Secondary % and the Secondary's typed buffs (Flow-Dex, Flash-Chr, Wavestrike), Opal Take Cover's takes Defensive %.</li>
       <li><b>Sapphire / Ruby / Garnet / Emerald Reload:</b> Sapphire fixes Primary GCD to 0.5 s at step 3 (overriding Haste, overridden by Metronome Boots/Quickdraw) and adds +30 flat damage (<code>strCalc2</code>, after % bonuses); Ruby adds +0.4 s GCD and +1 hit per shot; Garnet rolls 30% per Primary hit for 200 Secondary damage (125 ms delay, counts as an attack); Emerald adds +40% Primary damage and +2 shots.</li>
-      <li><b>Mixed Bomb &amp; Take Cover gems:</b> Ruby Mixed Bomb throws two bombs (both hit a single target and fire <code>charProc</code> twice: two shields, two Garnet buffs, or two Emerald butterflies). Emerald Mixed Bomb deals its hits over 6 s (<code>6 / hits</code> spacing). Sapphire Take Cover gives −30% Special damage and doubles hits. Ruby Take Cover gives +100% Special damage, +5 s Special cooldown, blocks Special resets, Oni Staff, and Mermaid Scalemail, and creates an invulnerability + erase shield on explosion. Garnet Take Cover grants a 7 s random Garnet buff (200 ms delay). Emerald Take Cover spawns a butterfly firing 5 shots of 80 Defensive damage (0.7 s first hit, 1.4 s spacing).</li>
+      <li><b>Mixed Bomb &amp; Take Cover gems:</b> Ruby Mixed Bomb throws two bombs (both hit a single target and fire <code>charProc</code> twice: two shields, two Garnet buffs, or two Emerald butterflies). Emerald Mixed Bomb deals its hits over 6 s (<code>6 / hits</code> spacing). Sapphire Take Cover gives −30% Special damage and doubles hits. Ruby Take Cover gives +100% Special damage, +5 s Special cooldown, blocks Special resets, Oni Staff, and Mermaid Scalemail's 8 s start (its −2 s still applies), and creates an invulnerability + erase shield on explosion. Garnet Take Cover grants a 7 s random Garnet buff (200 ms delay). Emerald Take Cover spawns a butterfly firing 5 shots of 80 Defensive damage (0.7 s first hit, 1.4 s spacing).</li>
     </ul>
   </details>
   <details class="more"><summary>How the rotation is chosen</summary>
@@ -168,6 +170,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>When the magazine is empty and Mixed Bomb is ready: Mixed Bomb first, or Reload first (so Garnet Take Cover's 7 s buff lands on a full magazine).</li>
       <li>Take Cover timing: hold to cancel Reload's 1.5 s GCD, hold to cancel any long GCD (&ge; 0.7 s), or use immediately (with optional GCD weaving so Take Cover still cancels the preceding GCD).</li>
       <li>Optional waiting for Mixed Bomb when a filler GCD would run past its cooldown, and optional spacing of Opal Mixed Bomb stocks for debuff/buff uptime.</li>
+      <li>All of the options above are tried together (every combination); loot-only options are tuned one at a time from the best of those. For builds with random effects the four best rotations of the quick screen are played in full and the best is kept.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>Movement and standing still</summary>
+    <ul class="rules mute">
+      <li>Movement: you keep moving 85% of the fight at Grenadier's speed (7.9 px/frame, 2.37 rabbitleaps a second; gems and loot that change speed are not counted), so loot that counts distance moved works by default; loot that needs you to stand still is unchanged. The "keep moving" switch in the Loot section turns this off (standing still all fight).</li>
+      <li>Mermaid Scalemail starts every ability that has a cooldown on an 8 s cooldown with its uses emptied: Opal Mixed Bomb's three uses, and Pistolshot's magazine when loot gives Pistolshot a cooldown.</li>
     </ul>
   </details>
   <details class="more"><summary>The game numbers used</summary>
@@ -294,6 +303,7 @@ try {
     if ('noCrit' in s.opt) opt.noCrit = !!s.opt.noCrit;
     if ('gold' in s.opt) opt.gold = Math.round(clamp(s.opt.gold, 0, 999, 0));
     if ('spent' in s.opt) opt.spent = Math.round(clamp(s.opt.spent, 0, 20, 0));
+    if (s.opt.movement && (s.opt.movement.keepMoving === false || s.opt.movement.moving === false)) opt.movement = { keepMoving: false };
     if (Array.isArray(s.opt.items)) opt.items = s.opt.items.map(Number).filter((id, i, a) => E.ITEMS[id] && window.RNS_ITEM_TEXT[id] && a.indexOf(id) === i);
   }
 } catch (e) {}
@@ -377,6 +387,11 @@ function rotationText(g, r) {
   if (tch.trig && p.trig) out.push('Prioritize an ability when its "when you use it" loot is ready.');
   if (tch.fb) out.push(p.fb === 'wait' ? 'When loot puts the chosen ability on cooldown, wait for it.' : 'When loot puts the chosen ability on cooldown, use the next available ability.');
   if (tch.noRepeat && p.noRepeat) out.push('Never use the same ability twice in a row (Dark Wings).');
+  if (tch.sorrow && p.sorrow) out.push('Pistolshot is held while Staff of Sorrow counts down, and goes first when the staff is ready.');
+  if (tch.memoryS && p.memoryS) out.push('Reload is held while Memory Greatsword counts down, and goes first otherwise.');
+  if (tch.spHold && p.spHold) out.push('Mixed Bomb is held until Necronomicon\'s Charge or Raindrop Earrings\' Repeat is there for it, and goes on every GCD while Repeat lasts.');
+  if (tch.utensil && p.utensil) out.push('Pistolshot or Reload goes first, whichever Tiny Fork or Stirring Spoon is boosting.');
+  if (tch.performer && p.performer) out.push('Abilities follow the order the performer loot (Strongman\'s Bar, Ribboned Staff, Trick Shield) rewards.');
   return out.map(esc);
 }
 function renderSelected() {
@@ -607,13 +622,14 @@ lootUI = RNS_LOOT_UI.mount({
   items: () => opt.items, setItems: ids => { opt.items = ids; save(); renderSelected(); scheduleRank(600); },
   gold: () => opt.gold, spent: () => opt.spent,
   setGold: n => { opt.gold = n; save(); renderSelected(); scheduleRank(600); }, setSpent: n => { opt.spent = n; save(); renderSelected(); scheduleRank(600); },
+  movement: () => opt.movement, setMovement: m => { opt.movement = m; save(); renderSelected(); scheduleRank(600); },
   evalWith: ids => E.evaluate(gems, Object.assign({}, opt, { items: ids })),
   current: () => lastR, key: () => keyOf(gems) + '|' + JSON.stringify(opt),
   notes: [
     'Take Cover gives invulnerability, erases bullets, and resets your GCD to 0.1 s on every use.',
     'Pistolshot is stockOnly: loot resets on Primary refill the magazine, and loot cooldowns on Primary must expire before the next shot.',
     'Sapphire Reload fixes Primary GCD to 0.5 s at step 3 (overriding Haste and Twinstar Earrings, overridden by Metronome Boots and Quickdraw).',
-    'Ruby Take Cover blocks loot resets and Mermaid Scalemail on Mixed Bomb, and grants invulnerability + erase on explosion (twice with Ruby Mixed Bomb).'
+    'Ruby Take Cover blocks loot resets and Mermaid Scalemail\'s 8 s start on Mixed Bomb (its −2 s still applies), and grants invulnerability + erase on explosion (twice with Ruby Mixed Bomb).'
   ]
 });
 const miniObs = new IntersectionObserver(es => es.forEach(e => $('mini').classList.toggle('on', !e.isIntersecting)));
