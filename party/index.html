@@ -82,9 +82,10 @@ header.band{padding-bottom:16px;background:radial-gradient(1200px 260px at 82% -
 
 /* Chest screenshot extractor */
 .panel.dragover{border-color:var(--lilac);box-shadow:0 0 0 2px rgba(176,138,245,.32)}
-.chest-drop{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--mute);font-size:13.5px;cursor:pointer;user-select:none;white-space:nowrap;transition:border-color .14s ease,color .14s ease,background .14s ease}
-.chest-drop:hover,.chest-drop:focus-visible,.chest-drop.dragover{border-color:var(--lilac);color:var(--ink);background:rgba(176,138,245,.10);outline:none}
-.chest-drop kbd{font:inherit;font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.chest-drop{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%;min-height:54px;padding:10px 16px;margin-bottom:10px;border:1.5px dashed rgba(210,180,255,.42);border-radius:12px;background:rgba(176,138,245,.06);color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;user-select:none;text-align:center;transition:border-color .14s ease,color .14s ease,background .14s ease}
+.chest-drop:hover,.chest-drop:focus-visible,.chest-drop.dragover{border-color:var(--lilac);color:#fff;background:rgba(176,138,245,.14);outline:none}
+.chest-drop kbd{font:inherit;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--lilac)}
+.chest-drop .drop-sub{font-weight:400;font-size:13px;color:var(--mute)}
 .extract-bar{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(176,138,245,.08);border:1px solid rgba(176,138,245,.28);display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
 .extract-bar.err{background:rgba(242,138,162,.10);border-color:rgba(242,138,162,.42);color:#ffd5de}
 .extract-alt{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;cursor:pointer;transition:border-color .12s ease,background .12s ease}
@@ -303,20 +304,18 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
         </div>
       </div>
     </div>
-    <div class="team-grid" id="teamGrid" aria-label="4-player party composition"></div>
-    <div class="team-rating hide" id="teamRating" aria-label="Team final DPS rating"></div>
   </div>
 </header>
 
-<main class="band" style="padding-top:10px">
+<main class="band" style="padding-top:4px">
   <div class="wrap" style="display:grid;gap:18px">
 
-    <!-- Chest & shop lookup / splitter -->
-    <section class="panel" id="chestPanel" aria-label="Chest and shop lookup and loot splitter">
+    <!-- Chest & shop screenshot reader / lookup / splitter (first at top) -->
+    <section class="panel" id="chestPanel" aria-label="Chest and shop screenshot reader and loot splitter">
       <div class="panel-head">
         <div>
           <h2>Chest &amp; Shop Helper</h2>
-          <div class="panel-sub" id="chestSub">Search chest items, click tiles below, or paste (Ctrl+V) / drop a chest or shop screenshot to auto-detect classes and optimal picks.</div>
+          <div class="panel-sub" id="chestSub">Drop or paste a chest or shop screenshot to auto-detect party classes and optimal picks, or search items manually.</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <label class="tog-pill hide" id="carrySurvWrap" title="Gives Carry slots priority on survival items (+HP, Revive, Shield, Vanish, Invuln, Def) so carries survive">
@@ -325,21 +324,28 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
           <button type="button" class="btn subtle hide" id="clearChestBtn">Clear</button>
         </div>
       </div>
+      <label class="chest-drop" id="chestDrop" tabindex="0" title="Drop a chest or shop screenshot, click to browse, or press Ctrl+V anywhere on the page">
+        <span>Drop a chest or shop screenshot, click to browse, or press</span>
+        <kbd>Ctrl+V</kbd>
+        <span class="drop-sub">Auto-detects 4P classes, chest splits, shop gems, Golden Potion &amp; low-HP (&lt;2) heal</span>
+        <input type="file" id="chestFileIn" accept="image/*" hidden>
+      </label>
       <div class="chest-controls">
         <div class="search-wrap">
-          <input type="search" id="chestSearch" placeholder="Search chest item (e.g. Obsidian Rod, Lullaby Harp, Blue Rose)…" autocomplete="off" aria-label="Search chest items">
+          <input type="search" id="chestSearch" placeholder="Or search chest item manually (e.g. Obsidian Rod, Lullaby Harp, Blue Rose)…" autocomplete="off" aria-label="Search chest items">
           <div class="ac-list" id="acList" role="listbox"></div>
         </div>
-        <label class="chest-drop" id="chestDrop" tabindex="0" title="Drop a chest or shop screenshot, click to browse, or press Ctrl+V anywhere on the page">
-          <span>Drop chest/shop screenshot, browse, or</span>
-          <kbd>Ctrl+V</kbd>
-          <input type="file" id="chestFileIn" accept="image/*" hidden>
-        </label>
       </div>
       <div class="extract-bar hide" id="extractBar" aria-live="polite"></div>
       <div class="extract-preview hide" id="extractPreview"></div>
       <div class="chest-tray" id="chestTray"></div>
       <div class="assign-wrap" id="assignWrap"></div>
+    </section>
+
+    <!-- 4-player party composition & team DPS rating -->
+    <section aria-label="4-player party composition and team rating">
+      <div class="team-grid" id="teamGrid" style="margin-top:0" aria-label="4-player party composition"></div>
+      <div class="team-rating hide" id="teamRating" aria-label="Team final DPS rating"></div>
     </section>
 
     <!-- Carry mode: Noob targets -->
