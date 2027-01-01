@@ -169,7 +169,7 @@ footer{color:var(--faint);font-size:13px;padding-top:10px;border-top:1px solid v
     <section class="takeaways hide" id="takeaways" aria-label="Key findings"></section>
     <section id="mainWrap"></section>
     <footer id="footNote">
-      Ranked from <a href="../team-ranker/"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps from 15,000-decision 4P solver rollouts). Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.
+      Ranked from <a href="../team-ranker/"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps). Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.
     </footer>
   </div>
 </main>
@@ -327,11 +327,17 @@ function analyzeMode(data, m) {
     [...rows].sort((a, b) => (b.b1Mean ?? -1) - (a.b1Mean ?? -1)).forEach((r, i) => { r.b1Rank = i + 1; });
   }
 
+  const distinctNs = teams.map(t => t.n).filter(n => n > 0).sort((a, b) => a - b);
+  const distinctRunsPerComp = distinctNs.length ? distinctNs[Math.floor(distinctNs.length / 2)] : 0;
+
   return {
     mode: m,
     grandMean: md.grandMean,
     hasBoss1,
+    hasDuplicates: !!md.hasDuplicates,
     uniqueRuns: md.uniqueRuns,
+    distinctRunsPerComp,
+    topTeam: teams[0] || null,
     avgSelf,
     nSPlus,
     nSAndUp,
@@ -421,28 +427,39 @@ function renderTakeaways(an, otherAn) {
   const isNormal = an.mode === 'normal';
   const top = an.rows[0], runner = an.rows[1];
   const topSelf = [...an.rows].sort((a, b) => b.selfMean - a.selfMean)[0];
-  const topLift = [...an.rows].sort((a, b) => b.supportLift - a.supportLift)[0];
+  const liftSorted = [...an.rows].sort((a, b) => b.supportLift - a.supportLift);
+  const lift1 = liftSorted[0], lift2 = liftSorted[1];
   const zeroSPlus = an.rows.filter(r => r.sPlus === 0);
 
   let card2 = '';
   if (isNormal) {
     card2 = '<div class="tk-card"><div class="tk-k">Party Multipliers Beat Selfish DPS</div><div class="tk-v">' +
       '<b>' + topSelf.name + '</b> leads personal DPS at <b>' + fmtNum(topSelf.selfMean) + '</b> (#1/14) yet ranks <b>#' + topSelf.rank + '</b> overall (<b>' + sg(topSelf.teamDelta) + '</b> team Δ, <b>' + sg(topSelf.supportLift) + '</b> lift). ' +
-      'Meanwhile <b>' + topLift.name + '</b> (' + sg(topLift.supportLift) + ' lift) and <b>Dancer</b> (+1,109 lift despite #14 personal DPS) sit in S/A.</div></div>';
+      'Meanwhile <b>' + lift1.name + '</b> (' + sg(lift1.supportLift) + ' lift despite #' + lift1.selfRank + ' personal DPS, ' + lift1.tier + ') and <b>' + lift2.name + '</b> (' + sg(lift2.supportLift) + ' lift, #' + lift2.rank + ' ' + lift2.tier + ') anchor top comps.</div></div>';
   } else {
     const gren = an.byClass.get('grenadier');
     const grenNorm = otherAn.byClass.get('grenadier');
+    const topT = an.topTeam;
+    const grenInTop = topT && topT.members.includes('grenadier');
+    const topNote = grenInTop
+      ? ' and powers the <b>#1 Carry team</b> (' + fmtNum(topT.score) + ')'
+      : ' (best Carry comp <b>#' + gren.best.rank + '</b> at ' + fmtNum(gren.best.score) + ')';
     card2 = '<div class="tk-card"><div class="tk-k">Carry Mode Shifts</div><div class="tk-v">' +
-      'With 75/75/25/25 uptimes, <b>Grenadier</b> climbs from <b>#' + grenNorm.rank + '</b> in Normal to <b>#' + gren.rank + '</b> in Carry (<b>' + sg(gren.teamDelta) + '</b> team Δ, <b>' + fmtNum(gren.selfMean) + '</b> Carry Self DPS) and powers the <b>#1 Carry team</b> (11,487).</div></div>';
+      'With 75/75/25/25 uptimes, <b>Grenadier</b> shifts from <b>#' + grenNorm.rank + '</b> in Normal to <b>#' + gren.rank + '</b> in Carry (<b>' + sg(gren.teamDelta) + '</b> team Δ, <b>' + fmtNum(gren.selfMean) + '</b> Carry Self DPS)' + topNote + '.</div></div>';
   }
+
+  const card3 = zeroSPlus.length
+    ? '<div class="tk-card"><div class="tk-k">Bottom Tier Cutoff (0 S+ Teams)</div><div class="tk-v">' +
+        '<b>' + zeroSPlus.map(r => r.name).join(', ') + '</b> each record <b>0/' + an.nSPlus + ' S+ teams</b> and cost <b>' + sg(zeroSPlus[0].teamDelta) + '</b> to <b>' + sg(zeroSPlus[zeroSPlus.length - 1].teamDelta) + '</b> Party DPS, accounting for <b>' + zeroSPlus[zeroSPlus.length - 1].bot100 + '/100</b> Bottom-100 comps on ' + zeroSPlus[zeroSPlus.length - 1].name + '.</div></div>'
+    : '<div class="tk-card"><div class="tk-k">Bottom of the Field</div><div class="tk-v">' +
+        '<b>' + an.rows[13].name + '</b> trails the field at <b>' + sg(an.rows[13].teamDelta) + '</b> Party DPS (<b>' + an.rows[13].bot100 + '/100</b> Bottom-100 comps).</div></div>';
 
   el.classList.remove('hide');
   el.innerHTML =
     '<div class="tk-card"><div class="tk-k">1. Tier of Its Own: ' + top.name + '</div><div class="tk-v">' +
       '<b>' + top.name + '</b> adds <b>' + sg(top.teamDelta) + ' Party DPS</b> (' + sg(top.teamDeltaPct, 1) + '%) — nearly <b>' + (top.teamDelta / runner.teamDelta).toFixed(1) + '×</b> #2 ' + runner.name + ' (' + sg(runner.teamDelta) + ') — appearing in <b>' + top.sPlus + '/' + an.nSPlus + ' S+ teams</b> and <b>' + top.bot100 + '/100</b> Bottom-100 teams.</div></div>' +
     card2 +
-    '<div class="tk-card"><div class="tk-k">Bottom Tier Cutoff (0 S+ Teams)</div><div class="tk-v">' +
-      '<b>' + zeroSPlus.map(r => r.name).join(', ') + '</b> each record <b>0/' + an.nSPlus + ' S+ teams</b> and cost <b>' + sg(zeroSPlus[0].teamDelta) + '</b> to <b>' + sg(zeroSPlus[zeroSPlus.length - 1].teamDelta) + '</b> Party DPS, accounting for <b>' + zeroSPlus[zeroSPlus.length - 1].bot100 + '/100</b> Bottom-100 comps on ' + zeroSPlus[zeroSPlus.length - 1].name + '.</div></div>';
+    card3;
 }
 
 function renderTierBoard(an) {
@@ -483,9 +500,9 @@ function renderCards(an, otherAn) {
         const mates = t.members.filter(x => x !== r.c)
           .sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank)
           .map(x => CLS[x].name.slice(0, 4)).join('·');
-        const url = '../party/?mode=' + an.mode + '&team=' + t.key;
+        const url = '../team-ranker/?mode=' + an.mode + '&team=' + t.key;
         const sortedMembers = [...t.members].sort((a, b) => an.byClass.get(a).rank - an.byClass.get(b).rank);
-        return '<a class="team-chip" href="' + url + '" title="Open #' + t.rank + ' (' + sortedMembers.map(x => CLS[x].name).join(' + ') + ') in Party Draft"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
+        return '<a class="team-chip" href="' + url + '" title="Inspect #' + t.rank + ' (' + sortedMembers.map(x => CLS[x].name).join(' + ') + ') sample runs in Team Ranker"><b>#' + t.rank + '</b> ' + esc(mates) + ' · ' + fmtNum(t.score) + '</a>';
       }).join('');
 
       const bp = r.bestPairs.map(p => '<span class="syn-pill ' + (p.coef >= 0 ? 'pos' : 'neg') + '">' + clsIco(p.o, 18) + esc(CLS[p.o].name) + ' <b>' + sg(p.coef) + '</b></span>').join('');
@@ -507,7 +524,7 @@ function renderCards(an, otherAn) {
           '</div>' +
           '<div class="ccard-links">' +
             '<a class="btn-link" href="../tier-list/?mode=4p-normal&class=' + r.c + '">Item Tier List →</a>' +
-            '<a class="btn-link" href="../party/?mode=' + an.mode + '&team=' + r.best.key + '">Best Team (#' + r.best.rank + ') →</a>' +
+            '<a class="btn-link" href="../team-ranker/?mode=' + an.mode + '&team=' + r.best.key + '">Best Team (#' + r.best.rank + ') →</a>' +
           '</div>' +
         '</div>' +
         '<div class="mgrid">' +
@@ -598,7 +615,7 @@ function renderTable(an, otherAn) {
       '<td>' + r.top50 + '</td>' +
       '<td>' + r.top100 + '</td>' +
       '<td class="' + (r.bot100 <= 10 ? 'pos' : (r.bot100 >= 45 ? 'neg' : '')) + '">' + r.bot100 + '</td>' +
-      '<td><a href="../party/?mode=' + an.mode + '&team=' + r.best.key + '">#' + r.best.rank + ' · ' + fmtNum(r.best.score) + '</a></td>' +
+      '<td><a href="../team-ranker/?mode=' + an.mode + '&team=' + r.best.key + '">#' + r.best.rank + ' · ' + fmtNum(r.best.score) + '</a></td>' +
     '</tr>';
   }).join('');
 
@@ -615,6 +632,10 @@ function renderAll() {
   if (!RAW) return;
   const an = ANALYZED[mode];
   const otherAn = ANALYZED[mode === 'normal' ? 'carry' : 'normal'];
+  const runsNote = fmtNum(an.uniqueRuns) + ' simulated runs' + (an.distinctRunsPerComp ? ' (' + fmtNum(an.distinctRunsPerComp) + ' runs/distinct comp)' : '') + (an.hasDuplicates ? '; duplicate-class comps available in Team Ranker' : '');
+  $('footNote').innerHTML =
+    'Ranked from <a href="../team-ranker/?mode=' + an.mode + '"><code>party/teams-4p.json</code></a> (all 1,001 unique 4-class comps · ' + runsNote + '). ' +
+    'Every class appears in exactly 286 of 1,001 teams (28.6% random baseline). Tiers are assigned by marginal party-DPS gain vs teams without that class (% of mode average): S+ ≥ +8.0%, S ≥ +4.0%, A ≥ +0.8%, B ≥ −2.0%, C ≥ −5.0%, D &lt; −5.0%.';
   renderTierBoard(an);
   renderTakeaways(an, otherAn);
   if (view === 'cards') renderCards(an, otherAn);
