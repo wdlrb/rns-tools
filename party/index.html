@@ -91,6 +91,21 @@ header.band{padding-bottom:16px;background:radial-gradient(1200px 260px at 82% -
 .extract-alt:hover{border-color:var(--gold);background:#33264d}
 .extract-preview{margin-top:10px;padding:8px;border-radius:12px;background:#120c1a;border:1px solid var(--line);overflow:hidden}
 .extract-preview img{display:block;max-width:100%;max-height:280px;width:auto;height:auto;margin:0 auto;border-radius:8px;object-fit:contain}
+.shop-chip{appearance:none;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px 10px 4px 6px;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:border-color .12s ease,background .12s ease}
+.shop-chip:hover{border-color:var(--lilac);background:#33264d}
+.shop-chip.gold{border-color:var(--gold);background:#2e2517;color:var(--gold)}
+.shop-chip.off{border-style:dashed;color:var(--mute);background:transparent}
+.hp-pill{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.hp-pill:hover{border-color:var(--lilac);color:var(--ink)}
+.hp-pill.low{border-color:#d95d7a;background:#3a1928;color:#ffb4c4}
+.shop-list{display:grid;gap:5px}
+.srow{display:grid;grid-template-columns:22px 24px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 7px;border-radius:8px;background:var(--bg2);border:1px solid transparent;font-size:12.5px}
+.srow.buy{border-color:#2c5646;background:#162822}
+.srow.heal{border-color:#8a3552;background:#2f1724;grid-template-columns:22px minmax(0,1fr) auto}
+.srow-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.srow-val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gold-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#332614;border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700;line-height:1;flex:none}
+.heal-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#3d192a;border:1px solid #ff6b8b;color:#ff8ca3;font-size:12px;font-weight:700;line-height:1;flex:none}
 
 /* Assignment results */
 .assign-wrap{margin-top:14px;display:grid;gap:12px}
@@ -296,18 +311,18 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
 <main class="band" style="padding-top:10px">
   <div class="wrap" style="display:grid;gap:18px">
 
-    <!-- Chest lookup & optimal splitter -->
-    <section class="panel" id="chestPanel" aria-label="Chest item lookup and loot splitter">
+    <!-- Chest & shop lookup / splitter -->
+    <section class="panel" id="chestPanel" aria-label="Chest and shop lookup and loot splitter">
       <div class="panel-head">
         <div>
-          <h2>Chest Lookup &amp; Loot Splitter</h2>
-          <div class="panel-sub" id="chestSub">Search items, click tiles below, or paste (Ctrl+V) / drop an in-game chest screenshot to compute the optimal party split.</div>
+          <h2>Chest &amp; Shop Helper</h2>
+          <div class="panel-sub" id="chestSub">Search chest items, click tiles below, or paste (Ctrl+V) / drop a chest or shop screenshot to auto-detect classes and optimal picks.</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <label class="tog-pill hide" id="carrySurvWrap" title="Gives Carry slots priority on survival items (+HP, Revive, Shield, Vanish, Invuln, Def) so carries survive">
             <input type="checkbox" id="carrySurvChk" checked> Carry survival priority
           </label>
-          <button type="button" class="btn subtle hide" id="clearChestBtn">Clear chest</button>
+          <button type="button" class="btn subtle hide" id="clearChestBtn">Clear</button>
         </div>
       </div>
       <div class="chest-controls">
@@ -315,8 +330,8 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
           <input type="search" id="chestSearch" placeholder="Search chest item (e.g. Obsidian Rod, Lullaby Harp, Blue Rose)…" autocomplete="off" aria-label="Search chest items">
           <div class="ac-list" id="acList" role="listbox"></div>
         </div>
-        <label class="chest-drop" id="chestDrop" tabindex="0" title="Drop an in-game chest screenshot, click to browse, or press Ctrl+V anywhere on the page">
-          <span>Drop chest screenshot, browse, or</span>
+        <label class="chest-drop" id="chestDrop" tabindex="0" title="Drop a chest or shop screenshot, click to browse, or press Ctrl+V anywhere on the page">
+          <span>Drop chest/shop screenshot, browse, or</span>
           <kbd>Ctrl+V</kbd>
           <input type="file" id="chestFileIn" accept="image/*" hidden>
         </label>
@@ -1007,8 +1022,165 @@ function itemTagsHtml(c) {
   return out.join('');
 }
 
+const SHOP_GEM_COLORS = ['opal', 'sapphire', 'ruby', 'garnet', 'emerald'];
+const SHOP_SLOT_NAMES = ['Primary', 'Secondary', 'Special', 'Defensive'];
+const SHOP_SLOT_KEYS = ['primary', 'secondary', 'special', 'defensive'];
+const SHOP_TIMINGS = [
+  ['adds', 'Empty slot'],
+  ['s0', 'Shop 1'],
+  ['s1', 'Shop 2'],
+  ['s2', 'Shop 3'],
+  ['s3', 'Shop 4'],
+  ['replacing', 'Swapping'],
+];
+let activeShop = null;
+
+function shopBuyVal(buy, timingKey, isGolden) {
+  if (!buy) return null;
+  if (isGolden) {
+    if (timingKey === 's0') return buy.byShop && buy.byShop[0] != null ? buy.byShop[0] : buy.adds;
+    if (timingKey === 's1') return buy.byShop && buy.byShop[1] != null ? buy.byShop[1] : buy.adds;
+    if (timingKey === 's2' || timingKey === 's3') return null;
+    return buy.adds;
+  }
+  if (timingKey === 'adds') return buy.adds ?? buy.replacing;
+  if (timingKey === 'replacing') return buy.replacing;
+  const si = +timingKey[1];
+  return buy.byShop && buy.byShop[si] != null ? buy.byShop[si] : buy.adds;
+}
+
+function renderShopView() {
+  if (!activeShop) return;
+  const tKey = activeShop.timing || 'adds';
+
+  // Interactive shop tray: 4 clickable gem chips (click cycles color) + Golden Potion toggle
+  const gemChips = activeShop.gems.map((g, idx) => {
+    const colTitle = g.color[0].toUpperCase() + g.color.slice(1);
+    const slotTitle = SHOP_SLOT_NAMES[g.slot];
+    return '<button type="button" class="shop-chip" data-cycle-shop-gem="' + idx + '" title="Click to change ' + slotTitle + ' gem color">' +
+      gemIco(g.color, 20, g.slotName) +
+      '<span>' + esc(colTitle + ' ' + slotTitle) + '</span></button>';
+  }).join('');
+  const goldChip = '<button type="button" class="shop-chip ' + (activeShop.hasGoldenPotion ? 'gold' : 'off') + '" data-toggle-golden="1" title="Toggle Golden Potion in this shop">' +
+    '<span class="gold-ico">◇</span><span>' + (activeShop.hasGoldenPotion ? 'Golden Potion' : '+ Golden Potion') + '</span></button>';
+  $('chestTray').innerHTML = gemChips + goldChip;
+
+  // Build shop option list (4 gems + optional Golden Potion)
+  const shopEntries = activeShop.gems.map(g => ({
+    kind: 'gem',
+    id: g.id,
+    color: g.color,
+    slot: g.slot,
+    slotName: g.slotName,
+    label: g.color[0].toUpperCase() + g.color.slice(1) + ' ' + SHOP_SLOT_NAMES[g.slot],
+  }));
+  if (activeShop.hasGoldenPotion) {
+    shopEntries.push({
+      kind: 'golden',
+      id: 690,
+      label: 'Golden Potion',
+    });
+  }
+
+  const buyMaps = [0, 1, 2, 3].map(p => {
+    const m = new Map();
+    const sd = SLOT_DATA[p];
+    if (sd && sd.buys) {
+      for (const b of sd.buys) m.set(b.id, b);
+    }
+    return m;
+  });
+
+  const timingSeg = '<div class="seg" role="group" aria-label="Shop timing">' +
+    SHOP_TIMINGS.map(([k, lbl]) =>
+      '<button type="button" data-shop-timing="' + k + '" aria-pressed="' + (tKey === k) + '">' + lbl + '</button>'
+    ).join('') + '</div>';
+
+  const cardsHtml = [0, 1, 2, 3].map(p => {
+    const k = team[p], ck = CLS[k];
+    const hpInfo = (activeShop.playerHp && activeShop.playerHp[p]) || { hp: 3, lowHp: false };
+    const lowHp = !!hpInfo.lowHp;
+    const roleTag = mode === 'carry' ? '<span class="tag-pill ' + (roles[p] === 'c' ? 'tag-carry' : 'tag-noob') + '">' + (roles[p] === 'c' ? 'Carry' : 'Noob') + '</span>' : '';
+    const hpBtn = '<button type="button" class="hp-pill' + (lowHp ? ' low' : '') + '" data-toggle-hp="' + p + '" title="Click to toggle low HP (&lt; 2) Full Heal check">' +
+      (lowHp ? (hpInfo.hp <= 0 ? 'KO' : hpInfo.hp + ' HP') + ' · Heal' : hpInfo.hp + ' HP') + '</button>';
+
+    const scored = shopEntries.map(e => {
+      const b = buyMaps[p].get(e.id);
+      const val = shopBuyVal(b, tKey, e.kind === 'golden');
+      return { ...e, val };
+    }).sort((a, b) => (b.val ?? -1e9) - (a.val ?? -1e9));
+
+    const posBuys = scored.filter(x => x.val != null && x.val > 0);
+    const healRow = lowHp
+      ? '<div class="srow heal"><span class="heal-ico">♥</span><span class="srow-name">Full Heal <span style="color:var(--faint);font-weight:400">· ◇5</span></span><span class="srow-val" style="color:#ffb4c4">HP &lt; 2</span></div>'
+      : '';
+
+    const rowsHtml = scored.map(x => {
+      const v = x.val;
+      const isBuy = v != null && v > 0;
+      const t = v != null ? tierOf(v, GEM_TIERS) : null;
+      const icoHtml = x.kind === 'golden'
+        ? '<span class="gold-ico">◇</span>'
+        : gemIco(x.color, 20, x.slotName);
+      const sub = x.kind === 'golden'
+        ? '+5g/fight'
+        : (((GT[k] || {})[x.slotName] || {}).ability || '');
+      const valHtml = v != null
+        ? '<span class="srow-val" style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + '</span>'
+        : '<span class="srow-val" style="color:var(--faint)">—</span>';
+      return '<div class="srow' + (isBuy ? ' buy' : '') + '">' +
+        icoHtml +
+        (t ? '<span class="tbadge" style="background:' + TCOL[t] + '">' + t + '</span>' : '<span></span>') +
+        '<span class="srow-name">' + esc(x.label) + (sub ? ' <span style="color:var(--faint);font-weight:400">· ' + esc(sub) + '</span>' : '') + '</span>' +
+        valHtml +
+      '</div>';
+    }).join('');
+
+    let summary;
+    if (lowHp && posBuys.length) {
+      summary = 'Heal first (HP < 2), then best buy: ' + posBuys[0].label + ' (' + sg(posBuys[0].val) + ')';
+    } else if (lowHp) {
+      summary = 'Buy Full Heal (HP < 2); skip gems and save gold';
+    } else if (posBuys.length) {
+      summary = 'Best buy: ' + posBuys[0].label + ' (' + sg(posBuys[0].val) + ')' + (posBuys.length > 1 ? ' · ' + posBuys.length + ' positive picks' : '');
+    } else {
+      summary = 'No positive buys here — save gold for later shops or levels';
+    }
+
+    return '<div class="acard' + (lowHp || posBuys.length ? ' assigned' : '') + '">' +
+      '<div class="acard-head"><span class="acard-cls">' + clsIco(k, 24) + 'P' + (p + 1) + ' ' + esc(ck.name) + '</span><span style="display:inline-flex;gap:5px;align-items:center">' + roleTag + hpBtn + '</span></div>' +
+      '<div class="shop-list">' + healRow + rowsHtml + '</div>' +
+      '<div class="acard-note">' + esc(summary) + '</div>' +
+    '</div>';
+  }).join('');
+
+  // Compact matrix table for all shop offers across all 4 players
+  const mHead = [0, 1, 2, 3].map(p => '<th><span style="display:inline-flex;align-items:center;gap:5px;justify-content:flex-end">' + clsIco(team[p], 18) + 'P' + (p + 1) + ' ' + esc(CLS[team[p]].name) + '</span></th>').join('');
+  const mRows = shopEntries.map(e => {
+    const icoHtml = e.kind === 'golden' ? '<span class="gold-ico">◇</span>' : gemIco(e.color, 20, e.slotName);
+    const cells = [0, 1, 2, 3].map(p => {
+      const v = shopBuyVal(buyMaps[p].get(e.id), tKey, e.kind === 'golden');
+      if (v == null) return '<td style="color:var(--faint)">—</td>';
+      const isBuy = v > 0;
+      return '<td class="' + (isBuy ? 'assigned-cell' : '') + '" style="color:' + (v >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(v) + (isBuy ? ' ✓' : '') + '</td>';
+    }).join('');
+    return '<tr><td><div class="titem">' + icoHtml + '<span class="tn">' + esc(e.label) + '</span></div></td>' + cells + '</tr>';
+  }).join('');
+
+  $('assignWrap').innerHTML =
+    '<div class="assign-banner"><span class="assign-total">Shop Recommendations · <b>Gems' + (activeShop.hasGoldenPotion ? ' + Golden Potion' : '') + '</b>' +
+      (activeShop.playerHp && activeShop.playerHp.some(h => h && h.lowHp) ? ' · <span style="color:#ffb4c4">Low-HP Heal flagged</span>' : '') +
+      '</span>' + timingSeg + '</div>' +
+    '<div class="assign-cards">' + cardsHtml + '</div>' +
+    '<div class="scroll"><table class="tb"><thead><tr><th>Shop Offer</th>' + mHead + '</tr></thead><tbody>' + mRows + '</tbody></table></div>';
+}
+
 function renderChestTray() {
-  $('clearChestBtn').classList.toggle('hide', chestIds.length === 0);
+  $('clearChestBtn').classList.toggle('hide', chestIds.length === 0 && !activeShop);
+  if (activeShop) {
+    renderShopView();
+    return;
+  }
   if (!chestIds.length) {
     $('chestTray').innerHTML = '';
     $('assignWrap').innerHTML = '';
@@ -1332,6 +1504,7 @@ function renderAutocomplete() {
 
 function addChestItem(id) {
   if (!CATALOG_MAP.has(id)) return;
+  activeShop = null;
   if (chestIds.includes(id)) {
     // Move to front / focus if single-click
     chestIds = [id, ...chestIds.filter(x => x !== id)];
@@ -1488,21 +1661,59 @@ $('acList').addEventListener('click', e => {
   addChestItem(+b.dataset.acId);
 });
 $('chestTray').addEventListener('click', e => {
+  const cyc = e.target.closest('[data-cycle-shop-gem]');
+  if (cyc && activeShop) {
+    const idx = +cyc.dataset.cycleShopGem;
+    const g = activeShop.gems[idx];
+    if (g) {
+      const ci = (SHOP_GEM_COLORS.indexOf(g.color) + 1) % SHOP_GEM_COLORS.length;
+      g.color = SHOP_GEM_COLORS[ci];
+      g.id = 697 + ci * 4 + g.slot;
+      renderShopView();
+    }
+    return;
+  }
+  if (e.target.closest('[data-toggle-golden]') && activeShop) {
+    activeShop.hasGoldenPotion = !activeShop.hasGoldenPotion;
+    renderShopView();
+    return;
+  }
   const b = e.target.closest('[data-rm-chest]'); if (!b) return;
   const id = +b.dataset.rmChest;
   chestIds = chestIds.filter(x => x !== id);
   syncUrl();
   renderChestTray();
 });
+$('assignWrap').addEventListener('click', e => {
+  if (!activeShop) return;
+  const tm = e.target.closest('[data-shop-timing]');
+  if (tm) {
+    activeShop.timing = tm.dataset.shopTiming;
+    renderShopView();
+    return;
+  }
+  const hp = e.target.closest('[data-toggle-hp]');
+  if (hp) {
+    const p = +hp.dataset.toggleHp;
+    const cur = activeShop.playerHp[p] || { hp: 3, lowHp: false };
+    if (cur.lowHp) {
+      activeShop.playerHp[p] = { hp: Math.max(2, cur.origHp || 3), lowHp: false, origHp: cur.origHp };
+    } else {
+      activeShop.playerHp[p] = { hp: 1, lowHp: true, origHp: cur.hp };
+    }
+    renderShopView();
+  }
+});
 $('clearChestBtn').addEventListener('click', () => {
   chestIds = [];
+  activeShop = null;
   lastExtraction = null;
   clearExtractUi();
   syncUrl();
   renderChestTray();
 });
 
-// Chest screenshot extraction (paste Ctrl+V, drag-drop, file browse, or ?img=)
+// Chest & shop screenshot extraction (paste Ctrl+V, drag-drop, file browse, or ?img=)
 let chestExtractor = null;
 let lastExtraction = null;
 let extractPreviewUrl = null;
@@ -1518,23 +1729,47 @@ function clearExtractUi() {
   if (extractPreviewUrl) { URL.revokeObjectURL(extractPreviewUrl); extractPreviewUrl = null; }
 }
 
+function formatDetectedClassesNote(detected) {
+  if (!detected || !Array.isArray(detected)) return '';
+  const hits = [];
+  for (let p = 0; p < 4; p++) {
+    if (detected[p] && detected[p].cls && CLS[detected[p].cls]) hits.push('P' + (p + 1));
+  }
+  if (!hits.length) return '';
+  if (hits.length === 4) return ' · Auto-detected <b>4/4 classes</b>';
+  return ' · Auto-detected <b>' + hits.length + '/4 classes</b> (' + hits.join(', ') + ')';
+}
+
 function renderExtractBar() {
   const bar = $('extractBar');
   if (!lastExtraction) { bar.classList.add('hide'); return; }
   bar.classList.remove('hide', 'err');
-  const { items, elapsedMs } = lastExtraction;
-  // Offer 1-click swap pills for any detected item with a close runner-up (e.g., player badge overlap)
-  const closeAlts = items
-    .filter(it => it.margin < 0.25 && it.top3 && it.top3[1] && chestIds.includes(it.id))
-    .map(it => {
-      const curName = (IT[it.id] && IT[it.id][0]) || ('#' + it.id);
-      const altId = it.top3[1].id;
-      const altName = (IT[altId] && IT[altId][0]) || ('#' + altId);
-      return '<button type="button" class="extract-alt" data-swap-chest="' + it.id + ':' + altId + '" title="Swap ' + esc(curName) + ' → ' + esc(altName) + ' (close match)">' +
-        esc(curName) + ' → ' + esc(altName) + '?</button>';
-    }).join('');
+  const clsNote = formatDetectedClassesNote(lastExtraction.detectedClasses);
+  const { elapsedMs } = lastExtraction;
+  let mainText = '';
+  let closeAlts = '';
+
+  if (lastExtraction.kind === 'shop') {
+    const lowCount = (activeShop && activeShop.playerHp ? activeShop.playerHp.filter(h => h && h.lowHp).length : 0);
+    mainText = '<span>Extracted <b>shop</b> (4 gems' +
+      (lastExtraction.hasGoldenPotion ? ' + Golden Potion' : '') +
+      (lowCount ? ' · ' + lowCount + ' low HP' : '') + ')' + clsNote + ' (' + elapsedMs + ' ms)</span>';
+  } else {
+    const items = lastExtraction.items || [];
+    closeAlts = items
+      .filter(it => it.margin < 0.25 && it.top3 && it.top3[1] && chestIds.includes(it.id))
+      .map(it => {
+        const curName = (IT[it.id] && IT[it.id][0]) || ('#' + it.id);
+        const altId = it.top3[1].id;
+        const altName = (IT[altId] && IT[altId][0]) || ('#' + altId);
+        return '<button type="button" class="extract-alt" data-swap-chest="' + it.id + ':' + altId + '" title="Swap ' + esc(curName) + ' → ' + esc(altName) + ' (close match)">' +
+          esc(curName) + ' → ' + esc(altName) + '?</button>';
+      }).join('');
+    mainText = '<span>Extracted <b>' + items.length + ' chest item' + (items.length === 1 ? '' : 's') + '</b>' + clsNote + ' (' + elapsedMs + ' ms)</span>';
+  }
+
   bar.innerHTML =
-    '<span>Extracted <b>' + items.length + ' item' + (items.length === 1 ? '' : 's') + '</b> from screenshot (' + elapsedMs + ' ms)</span>' +
+    mainText +
     closeAlts +
     '<span style="margin-left:auto;display:inline-flex;gap:6px">' +
       (extractPreviewUrl ? '<button type="button" class="btn subtle" style="padding:3px 9px;font-size:12px" data-toggle-preview="1">' + (showExtractPreview ? 'Hide image' : 'Show image') + '</button>' : '') +
@@ -1543,7 +1778,7 @@ function renderExtractBar() {
   const prev = $('extractPreview');
   if (showExtractPreview && extractPreviewUrl) {
     prev.classList.remove('hide');
-    prev.innerHTML = '<img src="' + extractPreviewUrl + '" alt="Pasted chest screenshot">';
+    prev.innerHTML = '<img src="' + extractPreviewUrl + '" alt="Pasted screenshot">';
   } else {
     prev.classList.add('hide');
     prev.innerHTML = '';
@@ -1553,28 +1788,62 @@ function renderExtractBar() {
 async function processChestImage(img, previewUrl) {
   const bar = $('extractBar');
   bar.classList.remove('hide', 'err');
-  bar.innerHTML = '<span>Reading chest drops from screenshot…</span>';
+  bar.innerHTML = '<span>Reading chest or shop screenshot…</span>';
   try {
     if (!window.RNS_CHEST_EXTRACTOR) {
       await loadScript('./chest-extractor.js', () => window.RNS_CHEST_EXTRACTOR);
     }
-    if (!window.RNS_CHEST_EXTRACTOR) throw new Error('Chest extractor script failed to load.');
+    if (!window.RNS_CHEST_EXTRACTOR) throw new Error('Extractor script failed to load.');
     if (!chestExtractor) {
-      chestExtractor = window.RNS_CHEST_EXTRACTOR.createChestExtractor({ iconsUrl: BASE + 'icons.png' });
+      chestExtractor = window.RNS_CHEST_EXTRACTOR.createChestExtractor({
+        iconsUrl: BASE + 'icons.png',
+        shopAtlasUrl: './shop-hud-atlas.png',
+        classIconsUrl: BASE + 'class-icons.png',
+      });
     }
     await chestExtractor.init();
     const res = chestExtractor.extractFromImage(img);
-    if (!res.items.length) {
+    if (res.kind !== 'shop' && (!res.items || !res.items.length)) {
       bar.classList.add('err');
-      bar.innerHTML = '<span>No chest items detected in that image. Try a screenshot of the in-game chest loot screen.</span>';
+      bar.innerHTML = '<span>No chest items or shop offers detected in that image. Try an in-game chest or shop screenshot.</span>';
       return;
     }
+
+    // Apply any confidently recognized 4P party classes before computing splits / shop picks
+    let teamChanged = false;
+    if (Array.isArray(res.detectedClasses)) {
+      for (let p = 0; p < 4; p++) {
+        const det = res.detectedClasses[p];
+        if (det && det.cls && CLS[det.cls] && team[p] !== det.cls) {
+          team[p] = det.cls;
+          teamChanged = true;
+        }
+      }
+    }
+
     if (extractPreviewUrl && extractPreviewUrl !== previewUrl) URL.revokeObjectURL(extractPreviewUrl);
     extractPreviewUrl = previewUrl || null;
     lastExtraction = res;
-    chestIds = res.items.map(x => x.id);
-    syncUrl();
-    renderChestTray();
+
+    if (res.kind === 'shop') {
+      chestIds = [];
+      activeShop = {
+        gems: res.gems.map(g => ({ ...g })),
+        hasGoldenPotion: !!res.hasGoldenPotion,
+        playerHp: (res.playerHp || [null, null, null, null]).map(h => h ? { ...h } : { hp: 3, lowHp: false }),
+        timing: 'adds',
+      };
+    } else {
+      activeShop = null;
+      chestIds = res.items.map(x => x.id);
+    }
+
+    if (teamChanged) {
+      await refreshTeam();
+    } else {
+      syncUrl();
+      renderChestTray();
+    }
     renderExtractBar();
   } catch (err) {
     bar.classList.remove('hide');
