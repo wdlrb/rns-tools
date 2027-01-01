@@ -184,6 +184,9 @@ function xpForLevel(targetLv) {
   return lo;
 }
 
+const CHEST_PICKUP_FIGHTS = [1, 2, 6, 10, 14, 18];
+const RAINBOW_CAPE = 661;
+
 function buildHumanState(model, h, levelOverride, noBreakables) {
   const b = model.start(20, { noBreakables: !!noBreakables });
   b.gems = {
@@ -192,15 +195,40 @@ function buildHumanState(model, h, levelOverride, noBreakables) {
     Sp: (h.gems && h.gems.Sp) || 'none',
     D: (h.gems && h.gems.D) || 'none',
   };
-  b.items = (h.items || []).filter(x => Number.isInteger(x) && x > 0);
+  // Reconstruct items + chest pickup timestamps (`at`) + Rainbow Cape (661) copies faithfully
+  const rawItems = Array.isArray(h.items) ? h.items : [];
+  const items = [];
+  const at = [];
+  let prevId = null;
+  let prevAt = 0;
+  for (let ci = 0; ci < rawItems.length; ci++) {
+    const id = rawItems[ci];
+    if (!Number.isInteger(id) || id <= 0) continue;
+    const pickupFight = CHEST_PICKUP_FIGHTS[ci] ?? 18;
+    items.push(id);
+    at.push(pickupFight);
+    if (id === RAINBOW_CAPE && prevId !== null) {
+      // Rainbow Cape adds a working copy of the previous item inheriting its pickup fight
+      items.push(prevId);
+      at.push(prevAt);
+    } else {
+      prevId = id;
+      prevAt = pickupFight;
+    }
+  }
+  b.items = items;
+  b.at = at;
   b.fights = Ec.FIGHTS.length;
   b.xp = xpForLevel(levelOverride != null ? levelOverride : (h.level || 45));
   b.gold = 40;
+  b.regenBought = true;
   return b;
 }
 
+const FINAL_EVAL_RUNS = 16;
+
 function evalSoloDps(model, build, T) {
-  return model.value(build, null, T);
+  return model.value(build, null, T, { runs: FINAL_EVAL_RUNS });
 }
 
 async function runComparison(req, onProgress) {
@@ -270,13 +298,29 @@ async function runComparison(req, onProgress) {
   const rc = playRes.checkpoints.constraints;
   const finT = rc.finalT;
   const finReqDps = rc.finalReqDps;
-  const modelFin = playRes.checkpoints.final;
   const modelBoss1 = playRes.checkpoints.boss1 || null;
   const modelBuilds = playRes.builds;
   const runLog = playRes.runLog;
 
-  onProgress('Evaluating human team builds on the same engine…');
-  const exactEvalFn = (m, b, a, T, ev) => m.value(b, a, T, ev);
+  onProgress('Evaluating human & bot final builds (16-run average)…');
+  const exactEvalFn = (m, b, a, T, ev) => m.value(b, a, T, { ...(ev || {}), runs: FINAL_EVAL_RUNS });
+
+  // Re-evaluate Model final builds at FINAL_EVAL_RUNS so both sides share identical variance-reduced precision
+  const modelFin = PR.evalCheckpoint(comp, modelBuilds, compModels, {
+    evalFn: exactEvalFn,
+    fightsCount: Ec.FIGHTS.length,
+    T: finT,
+    reqDps: finReqDps,
+    mode: isCarry ? 'carry' : 'normal',
+    carryMode: isCarry,
+    focusIdx: 0,
+    coCarryIdx: isPubCarry && comp.length >= 2 ? 1 : null,
+    noBreakables,
+    weights: koWeights,
+    koDeadFracs,
+    skipZeroWeightKo: !isCarry,
+    regenShop1: true,
+  });
 
   // 1. Evaluate Humans at their exact screenshot levels
   const humanBuildsActual = humans.map((h, p) => buildHumanState(compModels[p], h, h.level || runLog.lv[p], noBreakables));
@@ -316,6 +360,7 @@ async function runComparison(req, onProgress) {
 
   // Solo un-aura'd DPS for aura lift display
   const humanSolo = humanBuildsActual.map((b, p) => evalSoloDps(compModels[p], b, finT));
+  const humanSoloEq = humanBuildsEqLv.map((b, p) => evalSoloDps(compModels[p], b, finT));
   const modelSolo = modelBuilds.map((b, p) => evalSoloDps(compModels[p], b, finT));
 
   // Build final player summaries
@@ -323,6 +368,7 @@ async function runComparison(req, onProgress) {
     const sim = humanEvalActual.dps[p] || 0;
     const eqSim = humanEvalEqLv.dps[p] || 0;
     const solo = humanSolo[p] || 0;
+    const eqSolo = humanSoloEq[p] || 0;
     return {
       seat: p,
       cls: h.cls,
@@ -333,6 +379,7 @@ async function runComparison(req, onProgress) {
       equalLevelSimDps: Math.round(eqSim),
       soloDps: Math.round(solo),
       auraLift: Math.round(sim - solo),
+      equalLevelAuraLift: Math.round(eqSim - eqSolo),
       gems: { ...humanBuildsActual[p].gems },
       items: humanBuildsActual[p].items.slice(),
     };

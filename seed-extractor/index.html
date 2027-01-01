@@ -731,10 +731,13 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         roastHtml = `<div class="roast-banner ${verdictCls}"><span>${esc(verdict)}</span><span class="roast-sub">${esc(verdictSub)}</span></div>`;
       }
 
+      const squadLabel = cand.itemTotal > 0
+        ? `Your Squad (Simulated · ${useEq ? 'Same Levels' : 'Screenshot Levels'})`
+        : `Baseline (Manual Seed · ${useEq ? 'Same Levels' : 'Lv 45 / No Gems'})`;
       scoreHtml = `
         <div class="scoreboard">
           <div class="metric-card">
-            <span class="metric-lab">Your Squad (Simulated · ${useEq ? 'Same Levels' : 'Screenshot Levels'})</span>
+            <span class="metric-lab">${squadLabel}</span>
             <div class="metric-val">${fmt(hDps)} <span style="font-size:14px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></div>
             <span class="metric-sub">${s.humans.maxDpsSum > 0 ? `In-game max DPS sum: <b>${fmt(s.humans.maxDpsSum)}</b> · ` : ''}Enrage bar: ${fmt(s.finalReqDps)}</span>
           </div>
@@ -889,7 +892,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
             </div>
             <div class="side-meta">
               <span>Lv ${useEq ? mp.level : hp.level}${hp.maxDps != null ? ` · max <b>${fmt(hp.maxDps)}</b>` : ''}</span>
-              <span>aura ${hp.auraLift >= 0 ? '+' : ''}${fmt(hp.auraLift)}</span>
+              <span>aura ${(useEq ? (hp.equalLevelAuraLift ?? hp.auraLift) : hp.auraLift) >= 0 ? '+' : ''}${fmt(useEq ? (hp.equalLevelAuraLift ?? hp.auraLift) : hp.auraLift)}</span>
             </div>
             <div class="gems-row">${hGems}</div>
             <div class="items-row">${hItems || '<span style="font-size:12px;color:var(--faint)">Empty pockets</span>'}</div>

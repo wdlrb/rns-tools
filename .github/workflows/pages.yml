@@ -38,6 +38,10 @@ jobs:
             mkdir -p _site/class-tier-list
             cp -r class-tier-list/* _site/class-tier-list/
           fi
+          if [ -d seed-extractor ]; then
+            mkdir -p _site/seed-extractor
+            cp -r seed-extractor/* _site/seed-extractor/
+          fi
           if [ -d mods ]; then
             mkdir -p _site/mods
             cp -r mods/* _site/mods/
