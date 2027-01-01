@@ -330,7 +330,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
 <script src="../loot/item-text.js"></script>
 <script src="./rnssp-wasm.js"></script>
-<script src="./extractor.js"></script>
+<script src="./extractor.js?v=3"></script>
 <script>
 (() => {
   'use strict';
@@ -474,7 +474,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
   function ensureWorker() {
     if (simWorker) return simWorker;
-    simWorker = new Worker('./sim-worker.js');
+    simWorker = new Worker('./sim-worker.js?v=3');
     return simWorker;
   }
 
@@ -1103,10 +1103,12 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         const gSel = $('editorMount').querySelector(`.ed-gem[data-p="${pi}"][data-slot="${sl}"]`);
         if (gSel) gSel.value = (p.gems && p.gems[sl]) || 'none';
       });
+      const resolvedRow = cand && cand.resolvedItemsByPlayer && cand.resolvedItemsByPlayer[pi];
       for (let si = 0; si < 6; si++) {
         const iSel = $('editorMount').querySelector(`.ed-item[data-p="${pi}"][data-slot="${si}"]`);
-        const val = (cand && cand.resolvedItemsByPlayer && cand.resolvedItemsByPlayer[pi] && cand.resolvedItemsByPlayer[pi][si])
-          || (p.items[si] && !p.items[si].empty ? p.items[si].id : '');
+        const val = resolvedRow
+          ? (resolvedRow[si] || '')
+          : (p.items[si] && !p.items[si].empty ? p.items[si].id : '');
         if (iSel) iSel.value = val ? String(val) : '';
       }
     });
