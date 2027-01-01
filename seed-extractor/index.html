@@ -100,6 +100,13 @@ select.inp{padding:5px 8px;cursor:pointer}
 .route-node{padding:2px 8px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);font-weight:600}
 .route-node.extra-area{border-color:#2d6153;color:#a7f3d0}
 .route-arr{color:var(--faint)}
+.roast-banner{padding:10px 14px;border-radius:11px;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(255,107,145,.11);border:1px solid rgba(255,107,145,.38);color:#ffd0dd}
+.roast-banner.clean{background:rgba(126,226,168,.11);border-color:rgba(126,226,168,.4);color:#c7f7db}
+.roast-banner.mid{background:rgba(255,200,107,.10);border-color:rgba(255,200,107,.38);color:#ffe4b5}
+.roast-sub{font-size:12.5px;font-weight:500;color:var(--mute)}
+.seat-tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.seat-tag.sold{border-color:#7d3349;color:var(--neg);background:#331823}
+.seat-tag.cooked{border-color:#2e5c4a;color:var(--pos);background:#172e26}
 
 .scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding-top:12px;border-top:1px solid rgba(210,180,255,.14)}
 .metric-card{background:rgba(22,17,33,.65);border:1px solid var(--line);border-radius:12px;padding:11px 14px;display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
@@ -213,7 +220,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     <div class="top-row">
       <div>
         <h1>ur dps sucks lol</h1>
-        <p class="sub">Paste or drop any Rabbit &amp; Steel end-of-run screenshot (Random Kingdom, Random Extra, True Random, Chaotic Random, or Chosen Start) to extract the exact seed and see how much more DPS the trained 4P V4 models get on the exact same run.</p>
+        <p class="sub">Drop your end-of-run receipt (Kingdom, Extra, True Random, Chaotic Random, or Chosen Start) so we can pull the exact seed and show you how badly the bots would've cooked on the same loot.</p>
       </div>
       <div class="controls-row">
         <div class="seg" id="modeSeg" role="group" aria-label="Model Mode">
@@ -237,12 +244,12 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload or paste an end-of-run screenshot">
         <input type="file" id="fileInput" accept="image/*" class="hide">
         <div>
-          <div class="drop-title">Drop an end-of-run screenshot, click to browse, or press <span class="drop-kbd">Ctrl+V</span></div>
-          <div class="drop-sub">100% in-browser · Auto-detects Random Kingdom, Random Extra, True Random, Chaotic Random &amp; Chosen Starts (1P–4P, any resolution)</div>
+          <div class="drop-title">Drop the evidence, click to browse, or smash <span class="drop-kbd">Ctrl+V</span></div>
+          <div class="drop-sub">Runs locally in your browser · Snitches on 1P–4P runs across Kingdom, Extra, True, Chaotic &amp; Chosen starts (no excuses)</div>
         </div>
       </div>
       <div class="manual-box">
-        <label for="manualSeed">Or simulate any seed directly</label>
+        <label for="manualSeed">Or audit a seed directly</label>
         <div class="manual-row">
           <select id="manualRoute" class="inp" style="width:auto;min-width:136px" aria-label="Manual seed route mode">
             <option value="kingdom">Random Kingdom</option>
@@ -259,9 +266,9 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
             <option value="aurum">Chosen: Atelier Aurum</option>
           </select>
           <input id="manualSeed" class="inp" type="number" min="0" max="4294967295" placeholder="e.g. 13751" style="width:108px">
-          <button id="manualGo" type="button" class="btn primary">Load</button>
+          <button id="manualGo" type="button" class="btn primary">Roast it</button>
         </div>
-        <div style="font-size:12px;color:var(--faint)">Powered by <code>rnssp 0.2.4</code> WASM — matches every seed in Kingdom, Extra, True &amp; Chaotic Random.</div>
+        <div style="font-size:12px;color:var(--faint)">Powered by <code>rnssp 0.2.4</code> WASM — checks every seed in Kingdom, Extra, True &amp; Chaotic Random.</div>
       </div>
     </section>
 
@@ -279,7 +286,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
     <div id="statusBar" class="status-bar hide">
       <span class="spin" id="statusSpin"></span>
-      <span id="statusText">Initializing…</span>
+      <span id="statusText">Loading the receipt…</span>
     </div>
 
     <section id="resultsMount" class="hide" style="display:grid;gap:16px">
@@ -287,18 +294,18 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
       <details class="panel-box" id="editorPanel">
         <summary>
-          <span>Review &amp; Edit Extracted Builds / Route / Screenshot Preview</span>
-          <span style="font-size:12px;color:var(--faint);font-weight:400">Click to adjust any misread area, class, level, gem, or item</span>
+          <span>Fix Misreads / Tweak Route / View Receipt</span>
+          <span style="font-size:12px;color:var(--faint);font-weight:400">Blame the OCR here if a zone, class, level, gem, or item looks off</span>
         </summary>
         <div id="editorMount"></div>
       </details>
 
       <section style="display:grid;gap:10px">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-          <h2>Human Builds vs Model Builds</h2>
+          <h2>Who Sold the Run (You vs Bots)</h2>
           <div class="seg" id="lvModeSeg" role="group" aria-label="Level Comparison Mode">
-            <button type="button" data-lvmode="actual" aria-pressed="true">Actual Screenshot Levels</button>
-            <button type="button" data-lvmode="equal" aria-pressed="false">Equalized to Model Levels</button>
+            <button type="button" data-lvmode="actual" aria-pressed="true">Actual Levels</button>
+            <button type="button" data-lvmode="equal" aria-pressed="false">No Level Excuses (Equal Lv)</button>
           </div>
         </div>
         <div class="pgrid" id="playersGrid"></div>
@@ -306,15 +313,15 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
       <section style="display:grid;gap:10px">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-          <h2>Chest &amp; Shop Timeline (Human vs Model)</h2>
-          <span style="font-size:12.5px;color:var(--mute)">Green cards mark agreement · Purple pills show who the Model gave each item to</span>
+          <h2>Crime Scene Timeline (Chests &amp; Shops)</h2>
+          <span style="font-size:12.5px;color:var(--mute)">Green = you actually got one right · Purple = who the bots gave it to instead</span>
         </div>
         <div class="timeline" id="timelineGrid"></div>
       </section>
     </section>
 
     <footer>
-      Seed engine: <code>rnssp 0.2.4</code> WebAssembly across Random Kingdom, Random Extra, True Random, Chaotic Random, and all 8 Chosen Starts · Simulation: trained 4P V4 neural policies + Rust/WASM Crit-EV engines running locally in your browser · Item text &amp; icons: rns.miraheze.org
+      Seed snitch: <code>rnssp 0.2.4</code> WebAssembly across Random Kingdom, Random Extra, True Random, Chaotic Random, and all 8 Chosen Starts · Bots: trained 4P V4 neural policies + Rust/WASM Crit-EV engines running locally in your browser · Item text &amp; icons: rns.miraheze.org
     </footer>
   </div>
 </main>
@@ -684,6 +691,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     }).join('');
 
     let scoreHtml = '';
+    let roastHtml = '';
     if (currentSim) {
       const s = currentSim;
       const useEq = currentLvMode === 'equal';
@@ -695,27 +703,55 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       const agreedPicks = s.steps.filter(st => st.kind === 'chest').reduce((sum, st) => sum + st.agreed, 0);
       const totalPicks = s.steps.filter(st => st.kind === 'chest').reduce((sum, st) => sum + st.totalSeats, 0);
 
+      // Dynamic roast verdict based on how badly the bots gapped the squad
+      let verdict = '', verdictSub = '', verdictCls = '';
+      if (dDps <= 0) {
+        verdict = 'Wait… you actually beat the bots?! Okay fine, ur dps is kinda clean.';
+        verdictSub = `You out-damaged the trained bots by ${fmt(-dDps)} DPS (${(-dPct).toFixed(1)}%). Respect.`;
+        verdictCls = 'clean';
+      } else if (dPct >= 100) {
+        verdict = 'Generational loot crime. The bots more than DOUBLED your party DPS on the exact same chests.';
+        verdictSub = `+${fmt(dDps)} DPS left sitting on the floor — you can't even blame RNG for this one.`;
+      } else if (dPct >= 60) {
+        verdict = 'Certified skill issue. The bots nearly doubled your squad on the exact same seed.';
+        verdictSub = `Same chests, same shops, +${dPct}% more DPS. Check who sold below.`;
+      } else if (dPct >= 30) {
+        verdict = 'Yeah, ur dps sucks lol. The bots cooked your whole lobby on the same loot.';
+        verdictSub = `Left ${fmt(dDps)} DPS (+${dPct}%) on the table in draft & shop picks.`;
+      } else if (dPct >= 12) {
+        verdict = 'Not awful, still got bot-gapped though.';
+        verdictSub = `Bots squeezed out an extra +${fmt(dDps)} DPS (+${dPct}%) from the same seed.`;
+        verdictCls = 'mid';
+      } else {
+        verdict = 'Actually pretty close — only a minor skill issue.';
+        verdictSub = `Bots only beat you by +${fmt(dDps)} DPS (+${dPct}%). Honestly not embarrassing.`;
+        verdictCls = 'mid';
+      }
+      if (cand.itemTotal > 0) {
+        roastHtml = `<div class="roast-banner ${verdictCls}"><span>${esc(verdict)}</span><span class="roast-sub">${esc(verdictSub)}</span></div>`;
+      }
+
       scoreHtml = `
         <div class="scoreboard">
           <div class="metric-card">
-            <span class="metric-lab">Human Party (Simulated · ${useEq ? 'Model Levels' : 'Screenshot Levels'})</span>
+            <span class="metric-lab">Your Squad (Simulated · ${useEq ? 'Same Levels' : 'Screenshot Levels'})</span>
             <div class="metric-val">${fmt(hDps)} <span style="font-size:14px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></div>
-            <span class="metric-sub">${s.humans.maxDpsSum > 0 ? `In-game max DPS sum: <b>${fmt(s.humans.maxDpsSum)}</b> · ` : ''}Enrage req: ${fmt(s.finalReqDps)}</span>
+            <span class="metric-sub">${s.humans.maxDpsSum > 0 ? `In-game max DPS sum: <b>${fmt(s.humans.maxDpsSum)}</b> · ` : ''}Enrage bar: ${fmt(s.finalReqDps)}</span>
           </div>
           <div class="metric-card hl">
-            <span class="metric-lab">${esc(modeLabel)}</span>
+            <span class="metric-lab">What the Bots Cooked · ${esc(modeLabel)}</span>
             <div class="metric-val">${fmt(s.model.partyDps)} <span style="font-size:14px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></div>
-            <span class="metric-sub">${s.model.boss1Dps ? `Area 1 Boss: <b>${fmt(s.model.boss1Dps)}</b> · ` : ''}Simulated in ${(s.elapsedMs / 1000).toFixed(2)}s</span>
+            <span class="metric-sub">${s.model.boss1Dps ? `Area 1 Boss: <b>${fmt(s.model.boss1Dps)}</b> · ` : ''}Cooked in ${(s.elapsedMs / 1000).toFixed(2)}s</span>
           </div>
           <div class="metric-card">
-            <span class="metric-lab">Model vs Human Difference</span>
+            <span class="metric-lab">Skill Issue Gap</span>
             <div class="metric-val"><span class="${dClass}">${dSign}${fmt(dDps)}</span> <span class="${dClass}" style="font-size:17px">(${dSign}${dPct}%)</span></div>
-            <span class="metric-sub">${useEq ? 'Pure draft &amp; shop choices (same levels)' : `Equal-level delta: ${s.delta.equalLevelPartyDps >= 0 ? '+' : ''}${fmt(s.delta.equalLevelPartyDps)} (${s.delta.equalLevelPartyPct >= 0 ? '+' : ''}${s.delta.equalLevelPartyPct}%)`}</span>
+            <span class="metric-sub">${useEq ? 'Pure draft &amp; shop diff (zero level excuses)' : `No-level-excuses diff: ${s.delta.equalLevelPartyDps >= 0 ? '+' : ''}${fmt(s.delta.equalLevelPartyDps)} (${s.delta.equalLevelPartyPct >= 0 ? '+' : ''}${s.delta.equalLevelPartyPct}%)`}</span>
           </div>
           <div class="metric-card">
-            <span class="metric-lab">Chest Draft Agreement</span>
+            <span class="metric-lab">Times You Agreed With a Bot</span>
             <div class="metric-val">${agreedPicks} / ${totalPicks}</div>
-            <span class="metric-sub">Exact same player-to-item picks across 6 chests</span>
+            <span class="metric-sub">${agreedPicks === 0 ? 'Not a single chest pick in common lol' : (agreedPicks <= 4 ? 'Barely on speaking terms with optimal loot' : 'Exact same player-to-item picks across 6 chests')}</span>
           </div>
         </div>`;
     }
@@ -743,6 +779,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         </div>
       </div>
       <div class="route-line">${routeHtml}</div>
+      ${roastHtml}
       ${candButtons}
       ${scoreHtml}
     `;
@@ -782,6 +819,10 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       ...s.humans.players.map(p => useEq ? p.equalLevelSimDps : p.simDps),
       ...s.model.players.map(p => p.simDps)
     );
+    // Find who got gapped the hardest for a special callout
+    const diffs = s.humans.players.map((hp, i) => s.model.players[i].simDps - (useEq ? hp.equalLevelSimDps : hp.simDps));
+    const worstGap = Math.max(...diffs);
+    const worstIdx = worstGap > 1500 ? diffs.indexOf(worstGap) : -1;
 
     const html = s.humans.players.map((hp, idx) => {
       const mp = s.model.players[idx];
@@ -813,6 +854,13 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         ? `<img class="name-crop" src="${extP.nameImg}" alt="Player ${idx + 1} name">`
         : `<span style="font-size:12px;color:var(--faint)">Seat ${idx + 1}</span>`;
 
+      let seatBadge = '';
+      if (cand && cand.itemTotal > 0) {
+        if (idx === worstIdx) seatBadge = `<span class="seat-tag sold">biggest gap</span>`;
+        else if (diff < -200) seatBadge = `<span class="seat-tag cooked">beat the bot</span>`;
+        else if (diff > 2000) seatBadge = `<span class="seat-tag sold">bot-gapped</span>`;
+      }
+
       return `
         <article class="pcard">
           <div class="pcard-head">
@@ -823,17 +871,20 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
                 ${nameCropHtml}
               </div>
             </div>
-            <span class="${diffCls}" style="font-weight:700;font-size:13.5px;white-space:nowrap">${diffStr} DPS</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+              <span class="${diffCls}" style="font-weight:700;font-size:13.5px;white-space:nowrap">${diffStr} DPS</span>
+              ${seatBadge}
+            </div>
           </div>
 
           <div class="bar-pair">
-            <div class="bar-track" title="Human Sim DPS: ${fmt(hDps)}"><i style="width:${Math.min(100, (hDps / maxSeatDps) * 100).toFixed(1)}%;background:var(--mute)"></i></div>
-            <div class="bar-track" title="Model Sim DPS: ${fmt(mDps)}"><i style="width:${Math.min(100, (mDps / maxSeatDps) * 100).toFixed(1)}%;background:${cm.col}"></i></div>
+            <div class="bar-track" title="Your Sim DPS: ${fmt(hDps)}"><i style="width:${Math.min(100, (hDps / maxSeatDps) * 100).toFixed(1)}%;background:var(--mute)"></i></div>
+            <div class="bar-track" title="Bot Sim DPS: ${fmt(mDps)}"><i style="width:${Math.min(100, (mDps / maxSeatDps) * 100).toFixed(1)}%;background:${cm.col}"></i></div>
           </div>
 
           <div class="side-block">
             <div class="side-top">
-              <span class="side-tag">Human ${useEq ? '(Eq Lv)' : ''}</span>
+              <span class="side-tag">You ${useEq ? '(Eq Lv)' : ''}</span>
               <span class="side-dps">${fmt(hDps)} <span style="font-size:12px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></span>
             </div>
             <div class="side-meta">
@@ -841,12 +892,12 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
               <span>aura ${hp.auraLift >= 0 ? '+' : ''}${fmt(hp.auraLift)}</span>
             </div>
             <div class="gems-row">${hGems}</div>
-            <div class="items-row">${hItems || '<span style="font-size:12px;color:var(--faint)">No items</span>'}</div>
+            <div class="items-row">${hItems || '<span style="font-size:12px;color:var(--faint)">Empty pockets</span>'}</div>
           </div>
 
           <div class="side-block model-side">
             <div class="side-top">
-              <span class="side-tag">Model</span>
+              <span class="side-tag">Bot</span>
               <span class="side-dps">${fmt(mDps)} <span style="font-size:12px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></span>
             </div>
             <div class="side-meta">
@@ -886,17 +937,17 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
           let pills = '';
           if (bothSkip) {
-            pills = `<span class="who-pill hum" style="opacity:.6">Skipped</span>`;
+            pills = `<span class="who-pill hum" style="opacity:.6">Both skipped</span>`;
           } else if (sameSet) {
             pills = o.modelSeats.map(p =>
               `<span class="who-pill same">${classIconHtml(comp[p], 16)}Both: ${esc(CLS_META[comp[p]].name)}</span>`
             ).join('');
           } else {
             const hPills = o.humanSeats.map(p =>
-              `<span class="who-pill hum">${classIconHtml(comp[p], 15)}Human: ${esc(CLS_META[comp[p]].name)}</span>`
+              `<span class="who-pill hum">${classIconHtml(comp[p], 15)}You: ${esc(CLS_META[comp[p]].name)}</span>`
             ).join('');
             const mPills = o.modelSeats.map(p =>
-              `<span class="who-pill mod">${classIconHtml(comp[p], 15)}Model: ${esc(CLS_META[comp[p]].name)}</span>`
+              `<span class="who-pill mod">${classIconHtml(comp[p], 15)}Bot: ${esc(CLS_META[comp[p]].name)}</span>`
             ).join('');
             pills = hPills + mPills;
           }
@@ -915,7 +966,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
           <div class="step-card">
             <div class="step-head">
               <span class="step-title"><span class="ch-dot" style="background:${colCss}"></span>Chest ${st.chestIdx + 1} · ${colName}</span>
-              <span class="step-sub">${esc(chestAreaName(st.chestIdx))} · <span class="pill-tag ${agreeClass}" style="padding:1px 7px">${st.agreed}/${st.totalSeats} agreed</span></span>
+              <span class="step-sub">${esc(chestAreaName(st.chestIdx))} · <span class="pill-tag ${agreeClass}" style="padding:1px 7px">${st.agreed}/${st.totalSeats} right</span></span>
             </div>
             <div class="chest-offers">${offersHtml}</div>
           </div>`;
@@ -926,7 +977,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
           const ownerTag = humOwners.length
             ? ` · ${humOwners.map(c => classIconHtml(c, 13)).join('')}`
             : '';
-          return `<span class="stock-chip ${humOwners.length ? 'hum-has' : ''}" title="${SLOT_LABEL[g.slot]} ${GEM_LABEL[g.colour]} (${g.price}g)${humOwners.length ? ' — equipped by human' : ''}">${gemDotHtml(g.slot, g.colour)}<b>${g.price}g</b>${ownerTag}</span>`;
+          return `<span class="stock-chip ${humOwners.length ? 'hum-has' : ''}" title="${SLOT_LABEL[g.slot]} ${GEM_LABEL[g.colour]} (${g.price}g)${humOwners.length ? ' — equipped by your squad' : ''}">${gemDotHtml(g.slot, g.colour)}<b>${g.price}g</b>${ownerTag}</span>`;
         }).join('');
         const potChips = st.potions.map(p =>
           `<span class="stock-chip">${esc(POTION_NAMES[p.id] || '#' + p.id)} <b>${p.price}g</b></span>`
@@ -946,7 +997,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
           if (act.levels > 0) {
             chips.push(`<span class="stock-chip" style="border-color:#685199;color:var(--lilac)">Lv +${act.levels}</span>`);
           }
-          if (!chips.length) chips.push(`<span style="color:var(--faint);font-size:11.5px">Save gold</span>`);
+          if (!chips.length) chips.push(`<span style="color:var(--faint);font-size:11.5px">Hoarded gold</span>`);
           return `
             <div class="sbuy">
               <span class="sbuy-who">${classIconHtml(act.cls, 18)}${esc(CLS_META[act.cls].name)}</span>
@@ -958,7 +1009,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
           <div class="step-card">
             <div class="step-head">
               <span class="step-title">Shop ${si + 1}</span>
-              <span class="step-sub">${esc(shopAreaName(si))} · Model purchases</span>
+              <span class="step-sub">${esc(shopAreaName(si))} · What the bots bought</span>
             </div>
             <div class="shop-stock">${gemChips}${potChips}${autoRegen}</div>
             <div class="shop-buys">${buysHtml}</div>
@@ -1019,7 +1070,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       <div class="ed-areas"><span style="font-size:12px;color:var(--faint);font-weight:700">Areas:</span>${areaSelects}</div>
       <div class="editor-grid">${cardsHtml}</div>
       <div class="controls-row" style="margin-top:10px">
-        <button type="button" class="btn primary" id="reapplyBtn">Re-match Seed &amp; Re-simulate</button>
+        <button type="button" class="btn primary" id="reapplyBtn">Re-check &amp; Re-roast</button>
       </div>
       ${previewHtml}
     `;
