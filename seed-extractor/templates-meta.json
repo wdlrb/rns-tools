@@ -1,0 +1,136 @@
+{
+  "classes": [
+    "spellsword",
+    "ancient",
+    "defender",
+    "druid",
+    "pyromancer",
+    "shadow",
+    "dancer",
+    "assassin",
+    "grenadier",
+    "bruiser",
+    "heavyblade",
+    "hammermaid",
+    "wizard",
+    "sniper"
+  ],
+  "moveSize": 32,
+  "areas": [
+    {
+      "id": 0,
+      "name": "Kingdom Outskirts"
+    },
+    {
+      "id": 1,
+      "name": "Scholar's Nest"
+    },
+    {
+      "id": 2,
+      "name": "King's Arsenal"
+    },
+    {
+      "id": 3,
+      "name": "Red Darkhouse"
+    },
+    {
+      "id": 4,
+      "name": "Churchmouse Streets"
+    },
+    {
+      "id": 5,
+      "name": "Emerald Lakeside"
+    },
+    {
+      "id": 6,
+      "name": "The Pale Keep"
+    }
+  ],
+  "areaSize": 64,
+  "digitCell": [
+    24,
+    32
+  ],
+  "digits": [
+    {
+      "digit": 0,
+      "w": 30,
+      "h": 33,
+      "topFrac": 0.1636,
+      "botFrac": 0.7636,
+      "aspect": 0.5455
+    },
+    {
+      "digit": 1,
+      "w": 16,
+      "h": 33,
+      "topFrac": 0.1636,
+      "botFrac": 0.7636,
+      "aspect": 0.2909
+    },
+    {
+      "digit": 2,
+      "w": 25,
+      "h": 33,
+      "topFrac": 0.1636,
+      "botFrac": 0.7636,
+      "aspect": 0.4545
+    },
+    {
+      "digit": 3,
+      "w": 27,
+      "h": 45,
+      "topFrac": 0.1636,
+      "botFrac": 0.9818,
+      "aspect": 0.4909
+    },
+    {
+      "digit": 4,
+      "w": 31,
+      "h": 43,
+      "topFrac": 0.1636,
+      "botFrac": 0.9455,
+      "aspect": 0.5636
+    },
+    {
+      "digit": 5,
+      "w": 26,
+      "h": 44,
+      "topFrac": 0.1636,
+      "botFrac": 0.9636,
+      "aspect": 0.4727
+    },
+    {
+      "digit": 6,
+      "w": 30,
+      "h": 42,
+      "topFrac": 0.0,
+      "botFrac": 0.7636,
+      "aspect": 0.5455
+    },
+    {
+      "digit": 7,
+      "w": 27,
+      "h": 43,
+      "topFrac": 0.1636,
+      "botFrac": 0.9455,
+      "aspect": 0.4909
+    },
+    {
+      "digit": 8,
+      "w": 30,
+      "h": 42,
+      "topFrac": 0.0,
+      "botFrac": 0.7636,
+      "aspect": 0.5455
+    },
+    {
+      "digit": 9,
+      "w": 29,
+      "h": 46,
+      "topFrac": 0.1636,
+      "botFrac": 1.0,
+      "aspect": 0.5273
+    }
+  ]
+}
