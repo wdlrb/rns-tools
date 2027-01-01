@@ -80,6 +80,18 @@ header.band{padding-bottom:16px;background:radial-gradient(1200px 260px at 82% -
 .tray-chip button{appearance:none;border:0;background:none;color:var(--mute);font-size:17px;line-height:1;cursor:pointer;padding:0 3px;border-radius:6px}
 .tray-chip button:hover{color:#fff;background:#3a2d52}
 
+/* Chest screenshot extractor */
+.panel.dragover{border-color:var(--lilac);box-shadow:0 0 0 2px rgba(176,138,245,.32)}
+.chest-drop{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--mute);font-size:13.5px;cursor:pointer;user-select:none;white-space:nowrap;transition:border-color .14s ease,color .14s ease,background .14s ease}
+.chest-drop:hover,.chest-drop:focus-visible,.chest-drop.dragover{border-color:var(--lilac);color:var(--ink);background:rgba(176,138,245,.10);outline:none}
+.chest-drop kbd{font:inherit;font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.extract-bar{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(176,138,245,.08);border:1px solid rgba(176,138,245,.28);display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.extract-bar.err{background:rgba(242,138,162,.10);border-color:rgba(242,138,162,.42);color:#ffd5de}
+.extract-alt{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;cursor:pointer;transition:border-color .12s ease,background .12s ease}
+.extract-alt:hover{border-color:var(--gold);background:#33264d}
+.extract-preview{margin-top:10px;padding:8px;border-radius:12px;background:#120c1a;border:1px solid var(--line);overflow:hidden}
+.extract-preview img{display:block;max-width:100%;max-height:280px;width:auto;height:auto;margin:0 auto;border-radius:8px;object-fit:contain}
+
 /* Assignment results */
 .assign-wrap{margin-top:14px;display:grid;gap:12px}
 .assign-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#251b3d 0%,#1d152e 100%);border:1px solid #564085}
@@ -289,7 +301,7 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
       <div class="panel-head">
         <div>
           <h2>Chest Lookup &amp; Loot Splitter</h2>
-          <div class="panel-sub" id="chestSub">Search 1 item to see who wants it most, or add up to 5 chest drops to compute the optimal party split.</div>
+          <div class="panel-sub" id="chestSub">Search items, click tiles below, or paste (Ctrl+V) / drop an in-game chest screenshot to compute the optimal party split.</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <label class="tog-pill hide" id="carrySurvWrap" title="Gives Carry slots priority on survival items (+HP, Revive, Shield, Vanish, Invuln, Def) so carries survive">
@@ -303,7 +315,14 @@ footer{color:var(--faint);font-size:13px;padding-top:10px}
           <input type="search" id="chestSearch" placeholder="Search chest item (e.g. Obsidian Rod, Lullaby Harp, Blue Rose)…" autocomplete="off" aria-label="Search chest items">
           <div class="ac-list" id="acList" role="listbox"></div>
         </div>
+        <label class="chest-drop" id="chestDrop" tabindex="0" title="Drop an in-game chest screenshot, click to browse, or press Ctrl+V anywhere on the page">
+          <span>Drop chest screenshot, browse, or</span>
+          <kbd>Ctrl+V</kbd>
+          <input type="file" id="chestFileIn" accept="image/*" hidden>
+        </label>
       </div>
+      <div class="extract-bar hide" id="extractBar" aria-live="polite"></div>
+      <div class="extract-preview hide" id="extractPreview"></div>
       <div class="chest-tray" id="chestTray"></div>
       <div class="assign-wrap" id="assignWrap"></div>
     </section>
@@ -1377,7 +1396,7 @@ function refreshTeam() {
   syncUrl();
   SLOT_DATA = [null, null, null, null];
   renderAll();
-  Promise.all(tSnap.map(k => loadClass(k, m))).then(bases => {
+  return Promise.all(tSnap.map(k => loadClass(k, m))).then(bases => {
     if (gen !== loadGen) return;
     SLOT_DATA = bases.map((b, i) => computeCompAdjusted(b, tSnap.filter((_, j) => j !== i)));
     renderAll();
@@ -1477,8 +1496,175 @@ $('chestTray').addEventListener('click', e => {
 });
 $('clearChestBtn').addEventListener('click', () => {
   chestIds = [];
+  lastExtraction = null;
+  clearExtractUi();
   syncUrl();
   renderChestTray();
+});
+
+// Chest screenshot extraction (paste Ctrl+V, drag-drop, file browse, or ?img=)
+let chestExtractor = null;
+let lastExtraction = null;
+let extractPreviewUrl = null;
+let showExtractPreview = false;
+
+function clearExtractUi() {
+  $('extractBar').classList.add('hide');
+  $('extractBar').classList.remove('err');
+  $('extractBar').innerHTML = '';
+  $('extractPreview').classList.add('hide');
+  $('extractPreview').innerHTML = '';
+  showExtractPreview = false;
+  if (extractPreviewUrl) { URL.revokeObjectURL(extractPreviewUrl); extractPreviewUrl = null; }
+}
+
+function renderExtractBar() {
+  const bar = $('extractBar');
+  if (!lastExtraction) { bar.classList.add('hide'); return; }
+  bar.classList.remove('hide', 'err');
+  const { items, elapsedMs } = lastExtraction;
+  // Offer 1-click swap pills for any detected item with a close runner-up (e.g., player badge overlap)
+  const closeAlts = items
+    .filter(it => it.margin < 0.25 && it.top3 && it.top3[1] && chestIds.includes(it.id))
+    .map(it => {
+      const curName = (IT[it.id] && IT[it.id][0]) || ('#' + it.id);
+      const altId = it.top3[1].id;
+      const altName = (IT[altId] && IT[altId][0]) || ('#' + altId);
+      return '<button type="button" class="extract-alt" data-swap-chest="' + it.id + ':' + altId + '" title="Swap ' + esc(curName) + ' → ' + esc(altName) + ' (close match)">' +
+        esc(curName) + ' → ' + esc(altName) + '?</button>';
+    }).join('');
+  bar.innerHTML =
+    '<span>Extracted <b>' + items.length + ' item' + (items.length === 1 ? '' : 's') + '</b> from screenshot (' + elapsedMs + ' ms)</span>' +
+    closeAlts +
+    '<span style="margin-left:auto;display:inline-flex;gap:6px">' +
+      (extractPreviewUrl ? '<button type="button" class="btn subtle" style="padding:3px 9px;font-size:12px" data-toggle-preview="1">' + (showExtractPreview ? 'Hide image' : 'Show image') + '</button>' : '') +
+      '<button type="button" class="btn subtle" style="padding:3px 9px;font-size:12px" data-dismiss-extract="1">Dismiss</button>' +
+    '</span>';
+  const prev = $('extractPreview');
+  if (showExtractPreview && extractPreviewUrl) {
+    prev.classList.remove('hide');
+    prev.innerHTML = '<img src="' + extractPreviewUrl + '" alt="Pasted chest screenshot">';
+  } else {
+    prev.classList.add('hide');
+    prev.innerHTML = '';
+  }
+}
+
+async function processChestImage(img, previewUrl) {
+  const bar = $('extractBar');
+  bar.classList.remove('hide', 'err');
+  bar.innerHTML = '<span>Reading chest drops from screenshot…</span>';
+  try {
+    if (!window.RNS_CHEST_EXTRACTOR) {
+      await loadScript('./chest-extractor.js', () => window.RNS_CHEST_EXTRACTOR);
+    }
+    if (!window.RNS_CHEST_EXTRACTOR) throw new Error('Chest extractor script failed to load.');
+    if (!chestExtractor) {
+      chestExtractor = window.RNS_CHEST_EXTRACTOR.createChestExtractor({ iconsUrl: BASE + 'icons.png' });
+    }
+    await chestExtractor.init();
+    const res = chestExtractor.extractFromImage(img);
+    if (!res.items.length) {
+      bar.classList.add('err');
+      bar.innerHTML = '<span>No chest items detected in that image. Try a screenshot of the in-game chest loot screen.</span>';
+      return;
+    }
+    if (extractPreviewUrl && extractPreviewUrl !== previewUrl) URL.revokeObjectURL(extractPreviewUrl);
+    extractPreviewUrl = previewUrl || null;
+    lastExtraction = res;
+    chestIds = res.items.map(x => x.id);
+    syncUrl();
+    renderChestTray();
+    renderExtractBar();
+  } catch (err) {
+    bar.classList.remove('hide');
+    bar.classList.add('err');
+    bar.innerHTML = '<span>Could not read screenshot: ' + esc(err && err.message ? err.message : String(err)) + '</span>';
+  }
+}
+
+async function processChestFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not decode image file.'));
+      el.src = url;
+    });
+    await processChestImage(img, url);
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    const bar = $('extractBar');
+    bar.classList.remove('hide');
+    bar.classList.add('err');
+    bar.innerHTML = '<span>' + esc(err && err.message ? err.message : String(err)) + '</span>';
+  }
+}
+
+$('chestFileIn').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) processChestFile(f);
+  e.target.value = '';
+});
+$('chestDrop').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('chestFileIn').click(); }
+});
+for (const evName of ['dragenter', 'dragover']) {
+  $('chestPanel').addEventListener(evName, e => {
+    e.preventDefault();
+    $('chestPanel').classList.add('dragover');
+    $('chestDrop').classList.add('dragover');
+  });
+}
+for (const evName of ['dragleave', 'drop']) {
+  $('chestPanel').addEventListener(evName, e => {
+    e.preventDefault();
+    $('chestPanel').classList.remove('dragover');
+    $('chestDrop').classList.remove('dragover');
+  });
+}
+$('chestPanel').addEventListener('drop', e => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) processChestFile(f);
+});
+window.addEventListener('paste', e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items) {
+    if (it.type && it.type.startsWith('image/')) {
+      const f = it.getAsFile();
+      if (f) {
+        e.preventDefault();
+        processChestFile(f);
+        break;
+      }
+    }
+  }
+});
+$('extractBar').addEventListener('click', e => {
+  const sw = e.target.closest('[data-swap-chest]');
+  if (sw) {
+    const [oldId, newId] = sw.dataset.swapChest.split(':').map(Number);
+    const idx = chestIds.indexOf(oldId);
+    if (idx >= 0 && !chestIds.includes(newId)) {
+      chestIds[idx] = newId;
+      syncUrl();
+      renderChestTray();
+      renderExtractBar();
+    }
+    return;
+  }
+  if (e.target.closest('[data-toggle-preview]')) {
+    showExtractPreview = !showExtractPreview;
+    renderExtractBar();
+    return;
+  }
+  if (e.target.closest('[data-dismiss-extract]')) {
+    lastExtraction = null;
+    clearExtractUi();
+  }
 });
 
 document.addEventListener('click', e => {
@@ -1509,11 +1695,22 @@ restoreState();
 Promise.all([
   loadScript(BASE + 'item-text.js', () => window.RNS_ITEM_TEXT),
   loadScript(TIER_BASE + 'gem-text.js', () => window.RNS_GEM_TEXT),
+  loadScript('./chest-extractor.js', () => window.RNS_CHEST_EXTRACTOR),
   getJson('teams-4p.json').catch(() => null),
-]).then(([it, gt, td]) => {
+]).then(([it, gt, , td]) => {
   IT = it; GT = gt; ORDER = Object.keys(IT).map(Number).sort((a, b) => a - b);
   indexTeamsData(td);
-  refreshTeam();
+  refreshTeam().then(() => {
+    try {
+      const imgParam = new URLSearchParams(location.search).get('img');
+      if (imgParam) {
+        fetch(imgParam).then(r => r.blob()).then(blob => {
+          const f = new File([blob], 'chest.png', { type: blob.type || 'image/png' });
+          processChestFile(f);
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  });
 });
 }
 </script>
