@@ -1,10 +1,10 @@
-// In-browser End-of-Run Screenshot Extractor & 131,072-Seed Matcher for Rabbit & Steel.
-// Works on 1P-4P end-of-run screenshots at any resolution (fullscreen, windowed, or cropped).
+// In-browser End-of-Run Screenshot Extractor & Multi-Mode Seed Matcher for Rabbit & Steel.
+// Supports Random Kingdom, Random Extra, True Random, Chaotic Random, and all 8 Chosen Starting Areas
+// across 1P-4P screenshots at any resolution (fullscreen, windowed, or cropped).
 (function (root) {
   'use strict';
 
-  const CHEST_STRIDE = 36; // 65,536 chest layouts x 36 bytes
-  const RUN_STRIDE = 25;   // 131,072 runs x 25 bytes
+  const CHEST_STRIDE = 36; // 65,536 chest layouts x 36 bytes (shared across all 12 route modes)
   const ICON_COLS = 20;
   const ICON_CELL = 64;
   const ITEM_SZ = 32;
@@ -22,21 +22,8 @@
   };
   const RAINBOW_CAPE_ID = 661;
 
-  // 60 permutations of the 3 middle Kingdom areas [1..5], matching scripts/build-seed-extractor.js
-  const AREA_PERMS = [];
-  for (let a = 1; a <= 5; a++) {
-    for (let b = 1; b <= 5; b++) {
-      if (b === a) continue;
-      for (let c = 1; c <= 5; c++) {
-        if (c === a || c === b) continue;
-        AREA_PERMS.push([a, b, c]);
-      }
-    }
-  }
-
   const GEM_COLOURS = ['opal', 'sapphire', 'ruby', 'garnet', 'emerald'];
   const GEM_SLOTS = ['P', 'S', 'Sp', 'D'];
-  // Calibrated RGB centroids of saturated pixels inside each equipped gem badge
   const GEM_CENTROIDS = [
     ['opal',     112,  68, 208],
     ['sapphire',  80, 115, 222],
@@ -46,13 +33,29 @@
   ];
 
   const AREA_NAMES = {
-    0: 'Kingdom Outskirts',
-    1: "Scholar's Nest",
-    2: "King's Arsenal",
-    3: 'Red Darkhouse',
-    4: 'Churchmouse Streets',
-    5: 'Emerald Lakeside',
-    6: 'The Pale Keep',
+    0:  'Kingdom Outskirts',
+    1:  "Scholar's Nest",
+    2:  "King's Arsenal",
+    3:  'Red Darkhouse',
+    4:  'Churchmouse Streets',
+    5:  'Emerald Lakeside',
+    6:  'The Pale Keep',
+    7:  'Crack in the Geode',
+    8:  'Subterra Sanctum',
+    9:  'Darkhouse Depths',
+    10: 'Atelier Aurum',
+    11: 'Looping Hallway',
+  };
+
+  const CHOSEN_BY_AREA1 = {
+    1:  'nest',
+    2:  'arsenal',
+    3:  'lighthouse',
+    4:  'streets',
+    5:  'lakeside',
+    8:  'sanct',
+    9:  'depths',
+    10: 'aurum',
   };
 
   function readBits(buf, bitPos, bits) {
@@ -62,51 +65,6 @@
       if ((buf[bp >> 3] >>> (bp & 7)) & 1) val |= (1 << i);
     }
     return val >>> 0;
-  }
-
-  function decodeChestLayout(chestsBuf, k) {
-    let bp = k * CHEST_STRIDE * 8;
-    const colours = new Int8Array(6);
-    for (let c = 0; c < 6; c++) { colours[c] = readBits(chestsBuf, bp, 3) + 2; bp += 3; }
-    const items = new Int16Array(30);
-    for (let i = 0; i < 30; i++) { items[i] = readBits(chestsBuf, bp, 9) + 399; bp += 9; }
-    return { colours, items };
-  }
-
-  function decodeRunMeta(runsBuf, runIdx) {
-    let bp = runIdx * RUN_STRIDE * 8;
-    const seed = readBits(runsBuf, bp, 21); bp += 21;
-    const permIdx = readBits(runsBuf, bp, 6); bp += 6;
-    bp += 5; // pad
-    const perm = AREA_PERMS[permIdx];
-    const areas = [0, perm[0], perm[1], perm[2], 6];
-    const shops = [];
-    for (let s = 0; s < 4; s++) {
-      const potIds = [0, 0, 0], potPrices = [0, 0, 0];
-      for (let p = 0; p < 3; p++) { potIds[p] = readBits(runsBuf, bp, 4) + 681; bp += 4; }
-      for (let p = 0; p < 3; p++) { potPrices[p] = readBits(runsBuf, bp, 2) + 7; bp += 2; }
-      const gemCols = [0, 0, 0, 0], gemPrices = [0, 0, 0, 0];
-      for (let g = 0; g < 4; g++) { gemCols[g] = readBits(runsBuf, bp, 3); bp += 3; }
-      for (let g = 0; g < 4; g++) { gemPrices[g] = readBits(runsBuf, bp, 3) + 23; bp += 3; }
-      shops.push({
-        potions: potIds.map((id, i) => ({ id, price: potPrices[i] })),
-        gems: gemCols.map((colIdx, g) => ({ id: 697 + 4 * colIdx + g, price: gemPrices[g], slot: GEM_SLOTS[g], colour: GEM_COLOURS[colIdx] })),
-      });
-    }
-    return { seed, areas, shops };
-  }
-
-  function decodeFullRun(chestsBuf, runsBuf, k, sub) {
-    const ch = decodeChestLayout(chestsBuf, k);
-    const meta = decodeRunMeta(runsBuf, k * 2 + sub);
-    const chests = [];
-    for (let c = 0; c < 6; c++) {
-      chests.push({
-        colour: ch.colours[c],
-        items: [ch.items[c * 5], ch.items[c * 5 + 1], ch.items[c * 5 + 2], ch.items[c * 5 + 3], ch.items[c * 5 + 4]],
-      });
-    }
-    return { seed: meta.seed, areas: meta.areas, chests, shops: meta.shops };
   }
 
   function loadImage(url) {
@@ -166,7 +124,10 @@
       if (readyPromise) return readyPromise;
       readyPromise = (async () => {
         const prog = (msg) => { if (onProgress) onProgress(msg); };
-        prog('Loading sprite templates & seed database…');
+        prog('Loading sprite templates & 65,536-layout chest index…');
+
+        const rnssp = root.RNS_RNSSP;
+        if (!rnssp) throw new Error('rnssp-wasm.js must be loaded before extractor.init()');
 
         const [
           metaRes,
@@ -175,7 +136,6 @@
           digitsImg,
           iconsImg,
           chestsBufRes,
-          runsBufRes,
         ] = await Promise.all([
           fetch(baseUrl + 'templates-meta.json').then(r => r.json()),
           loadImage(baseUrl + 'sprites-moves.png'),
@@ -183,16 +143,11 @@
           loadImage(baseUrl + 'sprites-digits.png'),
           loadImage(lootUrl + 'icons.png'),
           fetch(baseUrl + 'seeds-chests.bin').then(r => r.arrayBuffer()),
-          fetch(baseUrl + 'seeds-runs.bin').then(r => r.arrayBuffer()),
         ]);
 
         const chestsBuf = new Uint8Array(chestsBufRes);
-        const runsBuf = new Uint8Array(runsBufRes);
         if (chestsBuf.length !== 65536 * CHEST_STRIDE) {
           throw new Error('Unexpected seeds-chests.bin size: ' + chestsBuf.length);
-        }
-        if (runsBuf.length !== 131072 * RUN_STRIDE) {
-          throw new Error('Unexpected seeds-runs.bin size: ' + runsBuf.length);
         }
 
         // Build move templates: 14 classes x 4 moves (32x32 grayscale zero-mean unit vectors)
@@ -211,7 +166,7 @@
           moveTemplates.push({ cls: metaRes.classes[ci], vecs });
         }
 
-        // Build area templates: 7 Kingdom areas (32x32 RGB composited on navy header bg)
+        // Build area templates: all 12 Kingdom + Extra areas (32x32 RGB composited on navy header bg)
         const areaTemplates = [];
         const aCell = metaRes.areaSize;
         const aCanvas = makeCanvas(AREA_SZ, AREA_SZ);
@@ -288,18 +243,10 @@
           itemTemplates.push({ id, rgb, vec: normalizeZeroMeanUnit(rgbF) });
         }
 
-        // Build fast seed -> (k, sub) lookup map for direct seed queries
-        const seedToLoc = new Map();
-        for (let idx = 0; idx < 131072; idx++) {
-          const seed = readBits(runsBuf, idx * RUN_STRIDE * 8, 21);
-          seedToLoc.set(seed, idx);
-        }
-
         state = {
           meta: metaRes,
+          rnssp,
           chestsBuf,
-          runsBuf,
-          seedToLoc,
           moveTemplates,
           areaTemplates,
           digitTemplates,
@@ -331,7 +278,6 @@
         if (count > h * 0.22) vLines.push(x);
       }
 
-      // Group nearby lines into clusters
       const cluster = (arr, gap) => {
         const out = [];
         for (const v of arr) {
@@ -343,7 +289,6 @@
       const hc = cluster(hLines, 4);
       const vc = cluster(vLines, 4);
 
-      // Find best (yTop, yBot) and (xLeft, xRight) matching the victory panel aspect (~1780 / 780 = 2.282)
       let best = null;
       for (let i = 0; i < hc.length; i++) {
         for (let j = i + 1; j < hc.length; j++) {
@@ -382,8 +327,6 @@
     }
 
     function detectPlayerCards(imgData, w, h, panel) {
-      // Scan the quiet dark band (y = 660..760 in 1080p) inside each card:
-      // card interiors are near-black (max(R,G,B) < 28), separated by bright colored borders and navy bg (~20,18,45).
       const d = imgData.data;
       const yA = Math.max(0, Math.round(panel.originY + 660 * panel.sy));
       const yB = Math.min(h - 1, Math.round(panel.originY + 760 * panel.sy));
@@ -401,7 +344,6 @@
         if (dark / (spanY / 2) > 0.72) darkCol[x] = 1;
       }
 
-      // Extract contiguous dark horizontal runs with width ~330..450 in 1080p coords
       const cards = [];
       let inRun = false, s = 0;
       for (let x = xStart; x <= xEnd; x++) {
@@ -410,15 +352,12 @@
           inRun = false;
           const runW1080 = (x - s) / panel.sx;
           if (runW1080 >= 300 && runW1080 <= 460) {
-            const cx = ((s + x) / 2 - panel.originX) / panel.sx;
-            cards.push(cx);
+            cards.push(((s + x) / 2 - panel.originX) / panel.sx);
           }
         }
       }
 
-      // Filter out false detections (e.g. if chat overlapped card 0's bottom, verify standard slots too)
       if (cards.length >= 1 && cards.length <= 4) return cards;
-      // Fallback: check standard 4P centers by inspecting ability-box brightness
       const fallback = [];
       for (const cx of [312, 744, 1176, 1608]) {
         const px = Math.round(panel.originX + cx * panel.sx);
@@ -458,7 +397,6 @@
         }
       }
 
-      // Segment horizontal runs
       const runs = [];
       let inR = false, s = 0;
       for (let x = 0; x < cw; x++) {
@@ -468,7 +406,6 @@
       if (inR) runs.push([s, cw]);
       if (!runs.length) return null;
 
-      // Group into words separated by > 4.5 px (1080p)
       const gapThresh = Math.max(2, Math.round(4.5 * panel.sx));
       const words = [[runs[0]]];
       for (let i = 1; i < runs.length; i++) {
@@ -478,10 +415,8 @@
           words[words.length - 1].push(runs[i]);
         }
       }
-      // Last word is the number in both "lv XX" and "max dps: XXXX"
-      let numRuns = words[words.length - 1];
+      const numRuns = words[words.length - 1];
 
-      // Split any wide touching-digit run (aspect > 1.05) at its thinnest vertical slice
       const splitRuns = [];
       for (const [a, b] of numRuns) {
         let ryMin = ch, ryMax = 0;
@@ -572,7 +507,7 @@
       const panel = detectPanel(fullData, w, h);
       const cardCxs = detectPlayerCards(fullData, w, h, panel);
 
-      // 1. Extract 5 area icons at top right (x = 807, 1007, 1207, 1407, 1607; y = 170; r = 60)
+      // 1. Extract 5 area icons at top right (all 12 Kingdom + Extra areas)
       const aWork = makeCanvas(AREA_SZ, AREA_SZ);
       const aCtx = aWork.getContext('2d', { willReadFrequently: true });
       const areas = [];
@@ -610,7 +545,6 @@
       for (let pi = 0; pi < cardCxs.length; pi++) {
         const cx = cardCxs[pi];
 
-        // 2a. Class via 4 move icons (palette-invariant grayscale NCC)
         const moveDxs = [-141, -47, 47, 141];
         const moveVecs = [];
         for (let mi = 0; mi < 4; mi++) {
@@ -629,7 +563,6 @@
           return { cls: mt.cls, score: tot / 4 };
         }).sort((a, b) => b.score - a.score);
 
-        // 2b. 4 Gems (P, S, Sp, D) in bottom-right corner of each ability box
         const gems = {};
         for (let mi = 0; mi < 4; mi++) {
           const gx0 = panel.originX + (cx + moveDxs[mi] + 12) * panel.sx;
@@ -645,7 +578,6 @@
               satCnt++; sr += r; sg += g; sb += b;
             }
           }
-          // Equipped gems ALWAYS have crisp white specular highlights & outer ring (>= 15 pixels in 28x28)
           if (whiteCnt >= 14 && satCnt >= 80) {
             const ar = sr / satCnt, ag = sg / satCnt, ab = sb / satCnt;
             let bestCol = 'opal', bestDist = 1e9;
@@ -659,7 +591,6 @@
           }
         }
 
-        // 2c. Up to 6 Loot Items
         const items = [];
         const rowYs = [505, 585];
         const colDxs = [-100, 0, 100];
@@ -684,7 +615,6 @@
               continue;
             }
             const cvec = normalizeZeroMeanUnit(rgbF);
-            // Score every item combining L1 distance (lower is better) and RGB NCC (higher is better)
             let top = [
               { id: 0, score: -1e9, l1: 999, ncc: -1 },
               { id: 0, score: -1e9, l1: 999, ncc: -1 },
@@ -694,7 +624,6 @@
               const tmpl = state.itemTemplates[ti];
               const ncc = dot(cvec, tmpl.vec);
               const l1 = l1Dist(rgb, tmpl.rgb);
-              // Composite score: higher is better (~0.7..1.0 for clean matches)
               const sc = ncc - l1 / 85;
               if (sc > top[2].score) {
                 top[2] = { id: tmpl.id, score: sc, l1, ncc };
@@ -713,11 +642,9 @@
           }
         }
 
-        // 2d. Level & Max DPS
         const level = readDigitsFromCanvas(src, cx + 80, 285, cx + 195, 326, panel);
         const maxDps = readDigitsFromCanvas(src, cx - 155, 792, cx + 155, 838, panel);
 
-        // 2e. Player name strip crop (pure visual preview, works for CJK / custom fonts!)
         const nw = Math.max(40, Math.round(230 * panel.sx));
         const nh = Math.max(18, Math.round(34 * panel.sy));
         const nCan = makeCanvas(nw, nh);
@@ -747,29 +674,48 @@
         });
       }
 
-      return {
-        imageWidth: w,
-        imageHeight: h,
-        panel,
-        areas,
-        players,
-      };
+      return { imageWidth: w, imageHeight: h, panel, areas, players };
     }
 
     function sameOrDayNight(a, b) {
       return a === b || DAY_NIGHT_PARTNER[a] === b;
     }
 
-    function matchSeed(extracted) {
+    function modesForFilter(routeFilter, extAreas) {
+      const rnssp = state.rnssp;
+      if (routeFilter && routeFilter !== 'auto') {
+        if (routeFilter === 'chosen') {
+          return rnssp.MODES.filter(m => m.add === 0);
+        }
+        const m = rnssp.MODE_BY_KEY[routeFilter];
+        return m ? [m] : [rnssp.MODE_BY_KEY.kingdom];
+      }
+      // Auto mode: include all 4 random modes + the chosen starting area matching extAreas[1] (if valid)
+      const list = [
+        rnssp.MODE_BY_KEY.kingdom,
+        rnssp.MODE_BY_KEY.extra,
+        rnssp.MODE_BY_KEY.true,
+        rnssp.MODE_BY_KEY.chaotic,
+      ];
+      const chosenKey = extAreas && CHOSEN_BY_AREA1[extAreas[1]];
+      if (chosenKey && rnssp.MODE_BY_KEY[chosenKey]) {
+        list.push(rnssp.MODE_BY_KEY[chosenKey]);
+      }
+      return list;
+    }
+
+    function matchSeed(extracted, matchOpts = {}) {
       if (!state) throw new Error('Call extractor.init() before matchSeed()');
-      const { chestsBuf, runsBuf } = state;
+      const { chestsBuf, rnssp } = state;
+      const routeFilter = matchOpts.routeFilter || 'auto';
+      const highDiff = matchOpts.highDiff !== false;
       const players = extracted.players || [];
-      const nPlayers = players.length;
+      const nPlayers = Math.max(1, Math.min(4, players.length || 4));
 
       // Build per-chest-slot lists of primary & secondary candidate item IDs
       const slotItems = [[], [], [], [], [], []];
       const allNonEmpty = [];
-      for (let p = 0; p < nPlayers; p++) {
+      for (let p = 0; p < players.length; p++) {
         const pItems = players[p].items || [];
         for (let s = 0; s < 6; s++) {
           const it = pItems[s];
@@ -784,14 +730,14 @@
         }
       }
 
-      // Stage 1: Score all 65,536 chest layouts (~12-20 ms in modern JS)
-      const TOP_K = 40;
-      const topKeys = []; // { k, score, exactHits, anyHits }
+      // Stage 1: Score all 65,536 chest layouts (shared identically across ALL 12 modes!)
+      const TOP_K = 24;
+      const topKeys = [];
       let minTopScore = -1e9;
 
       const chItems = new Int16Array(30);
       for (let k = 0; k < 65536; k++) {
-        let bp = k * CHEST_STRIDE * 8 + 18; // skip 6*3=18 colour bits
+        let bp = k * CHEST_STRIDE * 8 + 18;
         for (let i = 0; i < 30; i++) { chItems[i] = readBits(chestsBuf, bp, 9) + 399; bp += 9; }
 
         let score = 0;
@@ -826,7 +772,6 @@
           }
         }
 
-        // Only check shifted/any-chest fallback if exactHits is partial (e.g. broken breakable or skipped chest)
         if (exactHits < allNonEmpty.length && score >= minTopScore - 30) {
           let anyHits = 0;
           for (let r = 0; r < allNonEmpty.length; r++) {
@@ -849,10 +794,11 @@
         }
       }
 
-      // Stage 2: Score the 2 runs per top chest layout using Area Route + Shop Gem consistency
+      // Stage 2: Predict exact runs via rnssp WASM across candidate modes & both seed halves per itemKey
       const extAreas = (extracted.areas || []).map(a => (typeof a === 'number' ? a : a.id));
+      const modesToTest = modesForFilter(routeFilter, extAreas);
       const playerGems = [];
-      for (let p = 0; p < nPlayers; p++) {
+      for (let p = 0; p < players.length; p++) {
         const g = players[p].gems || {};
         for (let gi = 0; gi < 4; gi++) {
           const sl = GEM_SLOTS[gi];
@@ -863,95 +809,130 @@
 
       const candidates = [];
       for (const tk of topKeys) {
-        for (let sub = 0; sub < 2; sub++) {
-          const run = decodeFullRun(chestsBuf, runsBuf, tk.k, sub);
-          let areaMatches = 0;
-          for (let ai = 1; ai <= 3; ai++) {
-            if (extAreas[ai] !== undefined && run.areas[ai] === extAreas[ai]) areaMatches++;
+        // Cache two smallest seeds per `add` offset for this itemKey
+        const seedsByAdd = {};
+        for (const modeInfo of modesToTest) {
+          if (!seedsByAdd[modeInfo.add]) {
+            seedsByAdd[modeInfo.add] = rnssp.findTwoSeeds(tk.k, modeInfo.add);
           }
-          // Check which equipped gems are offered in at least one of the 4 shops
-          let gemValid = 0, gemInvalid = 0;
-          for (const pg of playerGems) {
-            const offered = run.shops.some(sh => sh.gems[pg.slotIdx].colour === pg.colour);
-            if (offered) gemValid++; else gemInvalid++;
-          }
-          const totalScore = tk.score + areaMatches * 15 + gemValid * 6 - gemInvalid * 14;
+          const pair = seedsByAdd[modeInfo.add];
+          for (let sub = 0; sub < 2; sub++) {
+            const seed = pair[sub];
+            const run = rnssp.predict(seed, nPlayers, highDiff, modeInfo.id);
 
-          // Map each player's 6 slots to canonical chest item IDs (resolving Day & Night / Rainbow Cape / alt2)
-          const resolvedItemsByPlayer = [];
-          const transformedNotes = [];
-          let matchedItemCount = 0;
-          for (let p = 0; p < nPlayers; p++) {
-            const pItems = players[p].items || [];
-            const resolved = [];
-            for (let s = 0; s < 6; s++) {
-              const it = pItems[s];
-              const id = (typeof it === 'number') ? it : (it && !it.empty ? it.id : null);
-              if (!id) { resolved.push(null); continue; }
-              const chList = run.chests[s].items;
-              const dn = DAY_NIGHT_PARTNER[id];
-              const prevId = s > 0 ? resolved[s - 1] : null;
-              const alt2 = (it && it.top3 && it.top3[1]) ? it.top3[1].id : null;
-              if (chList.includes(id)) {
-                resolved.push(id);
-                matchedItemCount++;
-              } else if (dn && chList.includes(dn)) {
-                resolved.push(dn);
-                matchedItemCount++;
-                transformedNotes.push({ player: p, chest: s, shownId: id, chestId: dn, reason: 'Day & Night transform' });
-              } else if (prevId && sameOrDayNight(id, prevId) && chList.includes(RAINBOW_CAPE_ID)) {
-                resolved.push(RAINBOW_CAPE_ID);
-                matchedItemCount++;
-                transformedNotes.push({ player: p, chest: s, shownId: id, chestId: RAINBOW_CAPE_ID, reason: 'Rainbow Cape copy' });
-              } else if (alt2 && chList.includes(alt2)) {
-                resolved.push(alt2);
-                matchedItemCount++;
-                transformedNotes.push({ player: p, chest: s, shownId: id, chestId: alt2, reason: '2nd icon match' });
-              } else {
-                // Check if item belongs to another chest (e.g. broken breakable shifted slots)
-                let foundOther = false;
-                for (let os = 0; os < 6; os++) {
-                  if (run.chests[os].items.includes(id)) { foundOther = true; break; }
-                  if (dn && run.chests[os].items.includes(dn)) { foundOther = true; break; }
-                }
-                if (foundOther) matchedItemCount++;
-                resolved.push(id);
-              }
+            // Exact 5-area route matching (slot 0 = Outskirts/Geode, 1..3 = mid areas, 4 = Keep/Darkhall)
+            let areaMatches = 0;
+            for (let ai = 0; ai < 5; ai++) {
+              if (extAreas[ai] !== undefined && run.areas[ai] === extAreas[ai]) areaMatches++;
             }
-            resolvedItemsByPlayer.push(resolved);
-          }
 
-          candidates.push({
-            seed: run.seed,
-            itemKey: tk.k,
-            sub,
-            totalScore,
-            itemScore: tk.score,
-            itemMatches: matchedItemCount,
-            itemTotal: allNonEmpty.length,
-            areaMatches,
-            gemValid,
-            gemInvalid,
-            gemTotal: playerGems.length,
-            resolvedItemsByPlayer,
-            transformedNotes,
-            run,
-          });
+            // Shop gem consistency
+            let gemValid = 0, gemInvalid = 0;
+            for (const pg of playerGems) {
+              const offered = run.shops.some(sh => sh.gems[pg.slotIdx].colour === pg.colour);
+              if (offered) gemValid++; else gemInvalid++;
+            }
+
+            // Re-verify items against exact player-count chests from rnssp (handles 1P 3-item / 2P-3P 4-item chests!)
+            const resolvedItemsByPlayer = [];
+            const transformedNotes = [];
+            let matchedItemCount = 0;
+            let exactItemScore = 0;
+            for (let p = 0; p < players.length; p++) {
+              const pItems = players[p].items || [];
+              const resolved = [];
+              for (let s = 0; s < 6; s++) {
+                const it = pItems[s];
+                const id = (typeof it === 'number') ? it : (it && !it.empty ? it.id : null);
+                if (!id) { resolved.push(null); continue; }
+                const chList = run.chests[s].items;
+                const dn = DAY_NIGHT_PARTNER[id];
+                const prevId = s > 0 ? resolved[s - 1] : null;
+                const alt2 = (it && it.top3 && it.top3[1]) ? it.top3[1].id : null;
+                if (chList.includes(id)) {
+                  resolved.push(id);
+                  matchedItemCount++;
+                  exactItemScore += 10;
+                } else if (dn && chList.includes(dn)) {
+                  resolved.push(dn);
+                  matchedItemCount++;
+                  exactItemScore += 9;
+                  transformedNotes.push({ player: p, chest: s, shownId: id, chestId: dn, reason: 'Day & Night transform' });
+                } else if (prevId && sameOrDayNight(id, prevId) && chList.includes(RAINBOW_CAPE_ID)) {
+                  resolved.push(RAINBOW_CAPE_ID);
+                  matchedItemCount++;
+                  exactItemScore += 8;
+                  transformedNotes.push({ player: p, chest: s, shownId: id, chestId: RAINBOW_CAPE_ID, reason: 'Rainbow Cape copy' });
+                } else if (alt2 && chList.includes(alt2)) {
+                  resolved.push(alt2);
+                  matchedItemCount++;
+                  exactItemScore += 6;
+                  transformedNotes.push({ player: p, chest: s, shownId: id, chestId: alt2, reason: '2nd icon match' });
+                } else {
+                  let foundOther = false;
+                  for (let os = 0; os < 6; os++) {
+                    if (run.chests[os].items.includes(id) || (dn && run.chests[os].items.includes(dn))) {
+                      foundOther = true; break;
+                    }
+                  }
+                  if (foundOther) { matchedItemCount++; exactItemScore += 3; }
+                  resolved.push(id);
+                }
+              }
+              resolvedItemsByPlayer.push(resolved);
+            }
+
+            // Prefer random modes very slightly (+1) on exact ties over fixed start, and Kingdom/Extra (+0.5) over True/Chaotic on pure-pool ties
+            const modeBonus = modeInfo.add > 0 ? (modeInfo.pool !== 'mixed' ? 1.5 : 1.0) : 0;
+            const totalScore = exactItemScore + areaMatches * 14 + gemValid * 6 - gemInvalid * 14 + modeBonus;
+
+            candidates.push({
+              seed: run.seed,
+              itemKey: tk.k,
+              sub,
+              modeId: modeInfo.id,
+              modeKey: modeInfo.key,
+              modeLabel: modeInfo.label,
+              startGold: modeInfo.startGold,
+              totalScore,
+              itemScore: exactItemScore,
+              itemMatches: matchedItemCount,
+              itemTotal: allNonEmpty.length,
+              areaMatches,
+              areaTotal: 5,
+              gemValid,
+              gemInvalid,
+              gemTotal: playerGems.length,
+              resolvedItemsByPlayer,
+              transformedNotes,
+              run,
+            });
+          }
         }
       }
 
-      candidates.sort((a, b) => b.totalScore - a.totalScore || b.itemMatches - a.itemMatches || b.areaMatches - a.areaMatches || a.seed - b.seed);
+      candidates.sort((a, b) =>
+        b.totalScore - a.totalScore ||
+        b.itemMatches - a.itemMatches ||
+        b.areaMatches - a.areaMatches ||
+        a.seed - b.seed
+      );
       return {
         best: candidates[0] || null,
-        candidates: candidates.slice(0, 8),
+        candidates: candidates.slice(0, 10),
       };
     }
 
-    function getRunBySeed(seedNum) {
+    function getRunBySeed(seedNum, modeKey = 'kingdom', players = 4, highDiff = true) {
       if (!state) throw new Error('Call extractor.init() before getRunBySeed()');
-      const idx = state.seedToLoc.get(Number(seedNum));
-      if (idx === undefined) return null;
-      return decodeFullRun(state.chestsBuf, state.runsBuf, idx >> 1, idx & 1);
+      const m = state.rnssp.MODE_BY_KEY[modeKey] || state.rnssp.MODE_BY_KEY.kingdom;
+      return {
+        modeId: m.id,
+        modeKey: m.key,
+        modeLabel: m.label,
+        startGold: m.startGold,
+        run: state.rnssp.predict(Number(seedNum) >>> 0, players, highDiff, m.id),
+      };
     }
 
     return {

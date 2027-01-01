@@ -19,7 +19,7 @@ const ENGINE_GLOBALS = {
   pyromancer: 'RNS_PYROMANCER',
   shadow: 'RNS_SHADOW',
   dancer: 'RNS_DANCER',
-  assassin: 'RNS_ASSASSIN',
+  assassin: 'RNS',
   grenadier: 'RNS_GRENADIER',
   bruiser: 'RNS_BRUISER',
   heavyblade: 'RNS_HEAVYBLADE',

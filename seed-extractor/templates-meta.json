@@ -44,6 +44,26 @@
     {
       "id": 6,
       "name": "The Pale Keep"
+    },
+    {
+      "id": 7,
+      "name": "Crack in the Geode"
+    },
+    {
+      "id": 8,
+      "name": "Subterra Sanctum"
+    },
+    {
+      "id": 9,
+      "name": "Darkhouse Depths"
+    },
+    {
+      "id": 10,
+      "name": "Atelier Aurum"
+    },
+    {
+      "id": 11,
+      "name": "Looping Hallway"
     }
   ],
   "areaSize": 64,

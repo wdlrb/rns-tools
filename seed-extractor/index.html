@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>End-of-Run Seed Extractor &amp; Model Replay — Rabbit and Steel</title>
+<title>ur dps sucks lol — Rabbit and Steel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,50,600..700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ header.band{border-bottom:1px solid var(--line);padding-bottom:14px}
 .crumb a{color:var(--mute)}
 .crumb a:hover{color:var(--lilac)}
 .top-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 18px}
-h1{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(23px,3vw,32px);margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(24px,3.2vw,34px);margin:0;line-height:1.15;letter-spacing:-.01em}
 h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:19px;margin:0}
 h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:15.5px;margin:0}
 .sub{color:var(--mute);margin:4px 0 0;font-size:14px;max-width:74ch}
@@ -58,19 +58,23 @@ h3{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:15.5px;margin:
 
 /* Dropzone */
 .drop-wrap{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch}
-.dropzone{position:relative;border:2px dashed #5b4587;border-radius:16px;background:linear-gradient(135deg,rgba(45,33,73,.72),rgba(26,19,41,.85));padding:24px 22px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px}
+.dropzone{position:relative;border:2px dashed #5b4587;border-radius:16px;background:linear-gradient(135deg,rgba(45,33,73,.72),rgba(26,19,41,.85));padding:22px 22px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px}
 .dropzone:hover,.dropzone.drag{border-color:var(--lilac);background:linear-gradient(135deg,rgba(63,45,102,.85),rgba(34,25,54,.92))}
 .dropzone.compact{min-height:66px;padding:12px 18px;flex-direction:row;justify-content:space-between;text-align:left}
 .drop-title{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:19px;color:var(--ink)}
 .drop-sub{font-size:13.5px;color:var(--mute)}
 .drop-kbd{display:inline-block;padding:1px 6px;border-radius:5px;background:var(--bg);border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--lilac)}
 
-.manual-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:265px}
+.manual-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:305px}
 .manual-box label{font-size:12px;color:var(--faint);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .manual-row{display:flex;gap:6px;align-items:center}
 .inp{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:13.5px;padding:6px 10px;width:100%}
 .inp:focus{outline:none;border-color:var(--lilac)}
 select.inp{padding:5px 8px;cursor:pointer}
+
+/* Route filter bar */
+.route-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:7px 12px}
+.route-bar-lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--faint)}
 
 /* Status bar */
 .status-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg2);border:1px solid #533f7d;font-size:13.5px;color:var(--mute)}
@@ -81,14 +85,20 @@ select.inp{padding:5px 8px;cursor:pointer}
 /* Seed banner & Scoreboard */
 .spotlight{background:linear-gradient(135deg,#251b3d 0%,#1a1329 100%);border:1px solid #59418a;border-radius:16px;padding:16px 18px;display:grid;gap:14px}
 .seed-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-.seed-id-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seed-id-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seed-badge{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:24px;color:var(--gold);background:#2c2046;border:1px solid #6b51a3;padding:3px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+.mode-badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:9px;background:#332552;border:1px solid var(--lilac);color:var(--lilac)}
+.mode-badge.m-extra{border-color:var(--emerald);color:var(--emerald);background:#163029}
+.mode-badge.m-true{border-color:var(--sapphire);color:var(--sapphire);background:#172742}
+.mode-badge.m-chaotic{border-color:var(--ruby);color:var(--ruby);background:#381a2a}
+.mode-badge.m-chosen{border-color:var(--garnet);color:var(--garnet);background:#362417}
 .pill-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
 .pill-tag.ok{border-color:#2e5c4a;color:var(--pos);background:#172e26}
 .pill-tag.warn{border-color:#705528;color:var(--warn);background:#2e2414}
 .pill-tag.neg{border-color:#683144;color:var(--neg);background:#331924}
 .route-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .route-node{padding:2px 8px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.route-node.extra-area{border-color:#2d6153;color:#a7f3d0}
 .route-arr{color:var(--faint)}
 
 .scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding-top:12px;border-top:1px solid rgba(210,180,255,.14)}
@@ -163,6 +173,7 @@ details.panel-box summary::-webkit-details-marker{display:none}
 .ed-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ed-row label{font-size:11.5px;color:var(--faint);font-weight:700}
 .ed-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ed-areas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .preview-img{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line);margin-top:10px;display:block}
 .cand-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cand-pill{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--mute);font:inherit;font-size:12px;border-radius:999px;padding:3px 10px;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -201,8 +212,8 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     </div>
     <div class="top-row">
       <div>
-        <h1>End-of-Run Seed Extractor &amp; Model Replay</h1>
-        <p class="sub">Paste or drop a Rabbit &amp; Steel victory/defeat screenshot to automatically extract the exact seed, players, gems, and loot — then watch how the trained 4P V4 models play that exact same seed and compare DPS side-by-side.</p>
+        <h1>ur dps sucks lol</h1>
+        <p class="sub">Paste or drop any Rabbit &amp; Steel end-of-run screenshot (Random Kingdom, Random Extra, True Random, Chaotic Random, or Chosen Start) to extract the exact seed and see how much more DPS the trained 4P V4 models get on the exact same run.</p>
       </div>
       <div class="controls-row">
         <div class="seg" id="modeSeg" role="group" aria-label="Model Mode">
@@ -227,18 +238,44 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         <input type="file" id="fileInput" accept="image/*" class="hide">
         <div>
           <div class="drop-title">Drop an end-of-run screenshot, click to browse, or press <span class="drop-kbd">Ctrl+V</span></div>
-          <div class="drop-sub">Runs 100% locally in your browser · Works on 1P–4P screenshots at any resolution (windowed or fullscreen)</div>
+          <div class="drop-sub">100% in-browser · Auto-detects Random Kingdom, Random Extra, True Random, Chaotic Random &amp; Chosen Starts (1P–4P, any resolution)</div>
         </div>
       </div>
       <div class="manual-box">
-        <label for="manualSeed">Or simulate a seed directly</label>
+        <label for="manualSeed">Or simulate any seed directly</label>
         <div class="manual-row">
-          <input id="manualSeed" class="inp" type="number" min="0" max="2000000" placeholder="e.g. 13751">
+          <select id="manualRoute" class="inp" style="width:auto;min-width:136px" aria-label="Manual seed route mode">
+            <option value="kingdom">Random Kingdom</option>
+            <option value="extra">Random Extra</option>
+            <option value="true">True Random</option>
+            <option value="chaotic">Chaotic Random</option>
+            <option value="nest">Chosen: Scholar's Nest</option>
+            <option value="arsenal">Chosen: King's Arsenal</option>
+            <option value="lighthouse">Chosen: Red Darkhouse</option>
+            <option value="streets">Chosen: Churchmouse Streets</option>
+            <option value="lakeside">Chosen: Emerald Lakeside</option>
+            <option value="sanct">Chosen: Subterra Sanctum</option>
+            <option value="depths">Chosen: Darkhouse Depths</option>
+            <option value="aurum">Chosen: Atelier Aurum</option>
+          </select>
+          <input id="manualSeed" class="inp" type="number" min="0" max="4294967295" placeholder="e.g. 13751" style="width:108px">
           <button id="manualGo" type="button" class="btn primary">Load</button>
         </div>
-        <div style="font-size:12px;color:var(--faint)">Searches all 131,072 Hard/Lunar Random Kingdom seeds in &lt;30 ms.</div>
+        <div style="font-size:12px;color:var(--faint)">Powered by <code>rnssp 0.2.4</code> WASM — matches every seed in Kingdom, Extra, True &amp; Chaotic Random.</div>
       </div>
     </section>
+
+    <div class="route-bar">
+      <span class="route-bar-lab">Seed Search Route Mode</span>
+      <div class="seg" id="routeFilterSeg" role="group" aria-label="Seed Search Route Filter">
+        <button type="button" data-route="auto" aria-pressed="true">Auto-Detect</button>
+        <button type="button" data-route="kingdom" aria-pressed="false">Random Kingdom</button>
+        <button type="button" data-route="extra" aria-pressed="false">Random Extra</button>
+        <button type="button" data-route="true" aria-pressed="false">True Random</button>
+        <button type="button" data-route="chaotic" aria-pressed="false">Chaotic Random</button>
+        <button type="button" data-route="chosen" aria-pressed="false">Chosen Start</button>
+      </div>
+    </div>
 
     <div id="statusBar" class="status-bar hide">
       <span class="spin" id="statusSpin"></span>
@@ -250,8 +287,8 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
       <details class="panel-box" id="editorPanel">
         <summary>
-          <span>Review &amp; Edit Extracted Builds / Screenshot Preview</span>
-          <span style="font-size:12px;color:var(--faint);font-weight:400">Click to adjust any misread class, level, gem, or item</span>
+          <span>Review &amp; Edit Extracted Builds / Route / Screenshot Preview</span>
+          <span style="font-size:12px;color:var(--faint);font-weight:400">Click to adjust any misread area, class, level, gem, or item</span>
         </summary>
         <div id="editorMount"></div>
       </details>
@@ -277,7 +314,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     </section>
 
     <footer>
-      Seed database: all 131,072 4P Hard/Lunar Random Kingdom runs (<code>rnssp 0.2.4</code>) · Simulation: trained 4P V4 neural policies + Rust/WASM Crit-EV engines running directly in your browser · Item text &amp; icons: rns.miraheze.org
+      Seed engine: <code>rnssp 0.2.4</code> WebAssembly across Random Kingdom, Random Extra, True Random, Chaotic Random, and all 8 Chosen Starts · Simulation: trained 4P V4 neural policies + Rust/WASM Crit-EV engines running locally in your browser · Item text &amp; icons: rns.miraheze.org
     </footer>
   </div>
 </main>
@@ -285,6 +322,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 <div id="tip" role="tooltip"></div>
 
 <script src="../loot/item-text.js"></script>
+<script src="./rnssp-wasm.js"></script>
 <script src="./extractor.js"></script>
 <script>
 (() => {
@@ -311,15 +349,8 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     wizard:     { name: 'Wizard',     col: '#6366f1' },
     sniper:     { name: 'Sniper',     col: '#10b981' },
   };
-  const AREA_NAMES = {
-    0: 'Kingdom Outskirts',
-    1: "Scholar's Nest",
-    2: "King's Arsenal",
-    3: 'Red Darkhouse',
-    4: 'Churchmouse Streets',
-    5: 'Emerald Lakeside',
-    6: 'The Pale Keep',
-  };
+  const AREA_NAMES = window.RNS_SEED_EXTRACTOR.AREA_NAMES;
+  const EXTRA_AREA_SET = new Set([7, 8, 9, 10, 11]);
   const CHEST_COLORS = {
     white:    ['White',    'var(--white)'],
     opal:     ['Opal',     'var(--opal)'],
@@ -364,6 +395,8 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
   let currentMode = 'normal';
   let currentStartGold = 20;
+  let userOverrodeGold = false;
+  let currentRouteFilter = 'auto';
   let currentLvMode = 'actual';
   let currentPreviewUrl = null;
   let currentExtracted = null;
@@ -408,6 +441,19 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     const slot = GEM_SLOTS[(id - 697) % 4];
     const colour = ['opal', 'sapphire', 'ruby', 'garnet', 'emerald'][Math.floor((id - 697) / 4)];
     return { slot, colour };
+  }
+
+  function modeBadgeClass(modeKey) {
+    if (modeKey === 'extra') return 'm-extra';
+    if (modeKey === 'true') return 'm-true';
+    if (modeKey === 'chaotic') return 'm-chaotic';
+    if (modeKey && modeKey !== 'kingdom') return 'm-chosen';
+    return '';
+  }
+
+  function syncGoldToggle(gold) {
+    currentStartGold = gold;
+    $('goldSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.gold) === gold)));
   }
 
   function setStatus(msg, { loading = true, error = false } = {}) {
@@ -458,8 +504,9 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
   async function processScreenshotFile(file) {
     if (!file) return;
     const jobId = ++activeJobId;
+    userOverrodeGold = false;
     try {
-      setStatus('Loading sprite templates & 131,072-seed index…');
+      setStatus('Loading sprite templates & 65,536-layout chest index…');
       await extractor.init(msg => { if (jobId === activeJobId) setStatus(msg); });
       if (jobId !== activeJobId) return;
 
@@ -474,19 +521,21 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       });
       if (jobId !== activeJobId) return;
 
-      setStatus('Extracting classes, gems, areas, levels, and loot icons…');
+      setStatus('Extracting areas, classes, gems, levels, and loot icons…');
       await new Promise(r => setTimeout(r, 15));
       currentExtracted = extractor.extractFromImage(img);
 
-      setStatus('Matching against all 131,072 Hard/Lunar Random Kingdom seeds…');
+      setStatus('Matching across Kingdom, Extra, True Random, Chaotic Random & Chosen Starts…');
       await new Promise(r => setTimeout(r, 10));
-      currentMatch = extractor.matchSeed(currentExtracted);
+      currentMatch = extractor.matchSeed(currentExtracted, { routeFilter: currentRouteFilter });
       currentCandidateIdx = 0;
 
       $('dropzone').classList.add('compact');
       $('resultsMount').classList.remove('hide');
       if (currentMatch.best) {
         $('manualSeed').value = currentMatch.best.seed;
+        if (currentMatch.best.modeKey) $('manualRoute').value = currentMatch.best.modeKey;
+        if (!userOverrodeGold && currentMatch.best.startGold) syncGoldToggle(currentMatch.best.startGold);
       }
       renderEditor();
       renderSummary();
@@ -497,16 +546,17 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     }
   }
 
-  async function loadManualSeed(seedNum) {
+  async function loadManualSeed(seedNum, routeKey) {
     const jobId = ++activeJobId;
+    const effRoute = routeKey || $('manualRoute').value || 'kingdom';
     try {
-      setStatus('Loading seed database…');
+      setStatus('Loading rnssp WASM engine…');
       await extractor.init(msg => { if (jobId === activeJobId) setStatus(msg); });
-      const run = extractor.getRunBySeed(seedNum);
-      if (!run) {
-        setStatus(`Seed ${seedNum} not found in the 131,072 Hard/Lunar Random Kingdom seed table.`, { loading: false, error: true });
-        return;
-      }
+      const existingCount = (currentExtracted && currentExtracted.players && currentExtracted.players.length) || 4;
+      const got = extractor.getRunBySeed(seedNum, effRoute, existingCount, true);
+      const run = got.run;
+      if (!userOverrodeGold) syncGoldToggle(got.startGold);
+
       const existingPlayers = currentExtracted && currentExtracted.players && currentExtracted.players.length
         ? currentExtracted.players
         : ['spellsword', 'dancer', 'bruiser', 'heavyblade'].map((cls, i) => ({
@@ -523,15 +573,20 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         imageWidth: 0,
         imageHeight: 0,
         panel: { detectedByBorder: false },
-        areas: run.areas.map(id => ({ id, name: AREA_NAMES[id], score: 1 })),
+        areas: run.areas.map(id => ({ id, name: AREA_NAMES[id] || ('Area ' + id), score: 1 })),
         players: existingPlayers,
       };
       currentMatch = {
         best: {
           seed: run.seed,
+          modeId: got.modeId,
+          modeKey: got.modeKey,
+          modeLabel: got.modeLabel,
+          startGold: got.startGold,
           itemMatches: 0,
           itemTotal: 0,
-          areaMatches: 3,
+          areaMatches: 5,
+          areaTotal: 5,
           gemValid: 0,
           gemInvalid: 0,
           gemTotal: 0,
@@ -542,6 +597,8 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         candidates: [],
       };
       currentCandidateIdx = 0;
+      $('manualRoute').value = got.modeKey;
+      $('manualSeed').value = run.seed;
       $('resultsMount').classList.remove('hide');
       renderEditor();
       renderSummary();
@@ -603,8 +660,9 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       ? '4P Normal V4 (Lunar 82%)'
       : (currentMode === 'carry-pub' ? '4P Carry V4 Pub (Lunar 75%)' : '4P Carry V4 Coord (Lunar 75%)');
 
+    const areaTotal = cand.areaTotal || 5;
     const itemBadgeClass = cand.itemTotal > 0 && cand.itemMatches === cand.itemTotal ? 'ok' : (cand.itemMatches >= cand.itemTotal - 2 ? 'warn' : 'neg');
-    const areaBadgeClass = cand.areaMatches === 3 ? 'ok' : 'warn';
+    const areaBadgeClass = cand.areaMatches === areaTotal ? 'ok' : (cand.areaMatches >= areaTotal - 1 ? 'warn' : 'neg');
     const gemBadgeClass = cand.gemInvalid === 0 ? 'ok' : 'warn';
 
     const notesHtml = (cand.transformedNotes || []).map(n => {
@@ -613,16 +671,17 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     }).join('');
 
     const candButtons = (currentMatch.candidates && currentMatch.candidates.length > 1)
-      ? `<div class="cand-pills"><span style="font-size:12px;color:var(--faint);align-self:center">Top seed matches:</span>` +
-        currentMatch.candidates.slice(0, 5).map((c, idx) => {
-          const rStr = `${c.itemMatches}/${c.itemTotal} items · ${c.areaMatches}/3 zones`;
-          return `<button type="button" class="cand-pill" data-cand="${idx}" aria-pressed="${idx === currentCandidateIdx}">Seed ${c.seed} (${rStr})</button>`;
+      ? `<div class="cand-pills"><span style="font-size:12px;color:var(--faint);align-self:center">Top matches:</span>` +
+        currentMatch.candidates.slice(0, 6).map((c, idx) => {
+          const rStr = `${c.modeLabel} · ${c.itemMatches}/${c.itemTotal} items · ${c.areaMatches}/${c.areaTotal || 5} zones`;
+          return `<button type="button" class="cand-pill" data-cand="${idx}" aria-pressed="${idx === currentCandidateIdx}">Seed ${c.seed} (${esc(rStr)})</button>`;
         }).join('') + `</div>`
       : '';
 
-    const routeHtml = run.areas.map((aid, idx) =>
-      `${idx > 0 ? '<span class="route-arr">&rarr;</span>' : ''}<span class="route-node">${esc(AREA_NAMES[aid] || 'Area ' + aid)}</span>`
-    ).join('');
+    const routeHtml = run.areas.map((aid, idx) => {
+      const extraCls = EXTRA_AREA_SET.has(aid) ? ' extra-area' : '';
+      return `${idx > 0 ? '<span class="route-arr">&rarr;</span>' : ''}<span class="route-node${extraCls}">${esc(AREA_NAMES[aid] || 'Area ' + aid)}</span>`;
+    }).join('');
 
     let scoreHtml = '';
     if (currentSim) {
@@ -672,9 +731,10 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       <div class="seed-head">
         <div class="seed-id-wrap">
           <span class="seed-badge">Seed #${run.seed}</span>
-          ${cand.itemTotal > 0 ? `<span class="pill-tag ${itemBadgeClass}">${cand.itemMatches}/${cand.itemTotal} items matched</span>` : ''}
-          <span class="pill-tag ${areaBadgeClass}">${cand.areaMatches}/3 zones matched</span>
-          ${cand.gemTotal > 0 ? `<span class="pill-tag ${gemBadgeClass}">${cand.gemValid}/${cand.gemTotal} gems valid in shops</span>` : ''}
+          ${cand.modeLabel ? `<span class="mode-badge ${modeBadgeClass(cand.modeKey)}">${esc(cand.modeLabel)}</span>` : ''}
+          ${cand.itemTotal > 0 ? `<span class="pill-tag ${itemBadgeClass}">${cand.itemMatches}/${cand.itemTotal} items</span>` : ''}
+          <span class="pill-tag ${areaBadgeClass}">${cand.areaMatches}/${areaTotal} zones</span>
+          ${cand.gemTotal > 0 ? `<span class="pill-tag ${gemBadgeClass}">${cand.gemValid}/${cand.gemTotal} gems valid</span>` : ''}
           ${notesHtml}
         </div>
         <div class="controls-row">
@@ -700,6 +760,12 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     $('summarySection').querySelectorAll('[data-cand]').forEach(btn => {
       btn.onclick = () => {
         currentCandidateIdx = Number(btn.dataset.cand);
+        const c = activeCandidate();
+        if (c) {
+          $('manualSeed').value = c.seed;
+          if (c.modeKey) $('manualRoute').value = c.modeKey;
+          if (!userOverrodeGold && c.startGold) syncGoldToggle(c.startGold);
+        }
         const jobId = ++activeJobId;
         renderSummary();
         runCurrentComparison(jobId);
@@ -804,7 +870,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     const comp = s.humans.players.map(p => p.cls);
 
     const chestAreaName = ci => {
-      if (ci < 2) return AREA_NAMES[run.areas[0]];
+      if (ci < 2) return AREA_NAMES[run.areas[0]] || '';
       return AREA_NAMES[run.areas[ci - 1]] || '';
     };
     const shopAreaName = si => AREA_NAMES[run.areas[si + 1]] || '';
@@ -910,6 +976,12 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     ).join('');
     const classOptions = CLASS_ORDER.map(c => `<option value="${c}">${esc(CLS_META[c].name)}</option>`).join('');
     const gemOptions = GEM_COLOURS.map(g => `<option value="${g}">${esc(GEM_LABEL[g])}</option>`).join('');
+    const areaOptions = Object.entries(AREA_NAMES).map(([id, name]) => `<option value="${id}">${esc(name)}</option>`).join('');
+
+    const areaSelects = [0, 1, 2, 3, 4].map(ai => `
+      <select class="inp ed-area" data-ai="${ai}" style="width:auto;font-size:12px;padding:4px 8px" aria-label="Area ${ai + 1}">
+        ${areaOptions}
+      </select>`).join('<span class="route-arr">&rarr;</span>');
 
     const cardsHtml = currentExtracted.players.map((p, pi) => {
       const gemsHtml = GEM_SLOTS.map(sl => `
@@ -944,6 +1016,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       : '';
 
     $('editorMount').innerHTML = `
+      <div class="ed-areas"><span style="font-size:12px;color:var(--faint);font-weight:700">Areas:</span>${areaSelects}</div>
       <div class="editor-grid">${cardsHtml}</div>
       <div class="controls-row" style="margin-top:10px">
         <button type="button" class="btn primary" id="reapplyBtn">Re-match Seed &amp; Re-simulate</button>
@@ -951,8 +1024,14 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       ${previewHtml}
     `;
 
-    // Set selected values
     const cand = activeCandidate();
+    for (let ai = 0; ai < 5; ai++) {
+      const aSel = $('editorMount').querySelector(`.ed-area[data-ai="${ai}"]`);
+      const extA = currentExtracted.areas && currentExtracted.areas[ai];
+      const val = extA ? (typeof extA === 'number' ? extA : extA.id) : (cand?.run?.areas?.[ai] ?? 0);
+      if (aSel) aSel.value = String(val);
+    }
+
     currentExtracted.players.forEach((p, pi) => {
       const clsSel = $('editorMount').querySelector(`.ed-cls[data-p="${pi}"]`);
       if (clsSel) clsSel.value = p.cls;
@@ -969,6 +1048,10 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     });
 
     $('reapplyBtn').onclick = async () => {
+      currentExtracted.areas = [0, 1, 2, 3, 4].map(ai => {
+        const id = Number($('editorMount').querySelector(`.ed-area[data-ai="${ai}"]`).value);
+        return { id, name: AREA_NAMES[id] || ('Area ' + id), score: 1 };
+      });
       currentExtracted.players.forEach((p, pi) => {
         p.cls = $('editorMount').querySelector(`.ed-cls[data-p="${pi}"]`).value;
         const lvRaw = $('editorMount').querySelector(`.ed-lv[data-p="${pi}"]`).value;
@@ -985,15 +1068,19 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       });
       const jobId = ++activeJobId;
       setStatus('Re-matching seed & re-simulating…');
-      currentMatch = extractor.matchSeed(currentExtracted);
+      currentMatch = extractor.matchSeed(currentExtracted, { routeFilter: currentRouteFilter });
       currentCandidateIdx = 0;
-      if (currentMatch.best) $('manualSeed').value = currentMatch.best.seed;
+      if (currentMatch.best) {
+        $('manualSeed').value = currentMatch.best.seed;
+        if (currentMatch.best.modeKey) $('manualRoute').value = currentMatch.best.modeKey;
+        if (!userOverrodeGold && currentMatch.best.startGold) syncGoldToggle(currentMatch.best.startGold);
+      }
       renderSummary();
       await runCurrentComparison(jobId);
     };
   }
 
-  // Tooltip handling for all [data-item] icons & names
+  // Tooltip handling
   const tip = $('tip');
   document.addEventListener('pointermove', e => {
     const el = e.target.closest('[data-item]');
@@ -1034,10 +1121,29 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     if (!btn) return;
     const g = Number(btn.dataset.gold);
     if (g === currentStartGold) return;
-    currentStartGold = g;
-    $('goldSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    userOverrodeGold = true;
+    syncGoldToggle(g);
     if (currentMatch && currentExtracted) {
       const jobId = ++activeJobId;
+      runCurrentComparison(jobId);
+    }
+  });
+  $('routeFilterSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-route]');
+    if (!btn || btn.dataset.route === currentRouteFilter) return;
+    currentRouteFilter = btn.dataset.route;
+    $('routeFilterSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    if (currentExtracted) {
+      const jobId = ++activeJobId;
+      setStatus('Re-matching seed for selected route mode…');
+      currentMatch = extractor.matchSeed(currentExtracted, { routeFilter: currentRouteFilter });
+      currentCandidateIdx = 0;
+      if (currentMatch.best) {
+        $('manualSeed').value = currentMatch.best.seed;
+        if (currentMatch.best.modeKey) $('manualRoute').value = currentMatch.best.modeKey;
+        if (!userOverrodeGold && currentMatch.best.startGold) syncGoldToggle(currentMatch.best.startGold);
+      }
+      renderSummary();
       runCurrentComparison(jobId);
     }
   });
@@ -1077,16 +1183,20 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
   $('manualGo').addEventListener('click', () => {
     const v = parseInt($('manualSeed').value, 10);
-    if (Number.isFinite(v) && v >= 0) loadManualSeed(v);
+    if (Number.isFinite(v) && v >= 0) loadManualSeed(v, $('manualRoute').value);
   });
   $('manualSeed').addEventListener('keydown', e => {
     if (e.key === 'Enter') $('manualGo').click();
   });
 
-  // Optional URL ?img=<url> or ?seed=13751 autoload
+  // Optional URL ?img=<url> or ?seed=13751&route=extra autoload
   const qParams = new URLSearchParams(location.search);
   const qImg = qParams.get('img');
   const qSeed = qParams.get('seed');
+  const qRoute = qParams.get('route');
+  if (qRoute && window.RNS_RNSSP && window.RNS_RNSSP.MODE_BY_KEY[qRoute]) {
+    $('manualRoute').value = qRoute;
+  }
   if (qImg) {
     (async () => {
       try {
@@ -1101,7 +1211,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     })();
   } else if (qSeed && /^\d+$/.test(qSeed)) {
     $('manualSeed').value = qSeed;
-    loadManualSeed(Number(qSeed));
+    loadManualSeed(Number(qSeed), qRoute || 'kingdom');
   }
 })();
 </script>
