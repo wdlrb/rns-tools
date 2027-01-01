@@ -4,7 +4,7 @@ Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item
 
 **Live site:** https://wdlrb.github.io/rns-tools/
 
-- [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Ancient, Spellsword, Shadow, Hammermaid, Grenadier, Dancer, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, Heavyblade)
+- [Item Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/) & [Gem Tier Lists](https://wdlrb.github.io/rns-tools/tier-list/?tab=gems) (Ancient, Spellsword, Shadow, Hammermaid, Dancer, Grenadier, Druid, Wizard, Defender, Pyromancer, Sniper, Assassin, Bruiser, Heavyblade)
 - [4P Party Draft & Chest Splitter](https://wdlrb.github.io/rns-tools/party/) (4P Normal & 4P Carry side-by-side tier lists, optimal chest loot split, and Carry noob targets)
 - [4P Team Ranker & Sample Runs](https://wdlrb.github.io/rns-tools/team-ranker/) (4P Normal & 4P Carry team rankings incl. 1st Boss Farrah, plus 5 bad / 5 average / 5 good sample runs with shops, chests, and individual DPS)
 - [4P Class Tier List](https://wdlrb.github.io/rns-tools/class-tier-list/) (all 14 classes ranked S+ to D with concrete team-sheet numbers, personal DPS vs team-lift, and synergy breakdowns)
@@ -19,8 +19,8 @@ Published web pages and Reloaded II mods for Rabbit and Steel: expected-DPS item
   - [Spellsword](https://wdlrb.github.io/rns-tools/spellsword-dps/)
   - [Shadow](https://wdlrb.github.io/rns-tools/shadow-dps/)
   - [Hammermaid](https://wdlrb.github.io/rns-tools/hammermaid-dps/)
-  - [Grenadier](https://wdlrb.github.io/rns-tools/grenadier-dps/)
   - [Dancer](https://wdlrb.github.io/rns-tools/dancer-dps/)
+  - [Grenadier](https://wdlrb.github.io/rns-tools/grenadier-dps/)
   - [Druid](https://wdlrb.github.io/rns-tools/druid-dps/)
   - [Wizard](https://wdlrb.github.io/rns-tools/wizard-dps/)
   - [Defender](https://wdlrb.github.io/rns-tools/defender-dps/)

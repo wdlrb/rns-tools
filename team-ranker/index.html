@@ -608,6 +608,7 @@ function renderSampleDetail(sam) {
     } else {
       const [potions, sGems] = suiteRun.s[ev.i];
       const stockChips = [
+        ...(ev.i === 0 ? ['<span class="stock-chip" style="border-color:#2e5c4a;color:var(--pos)" title="Mandatory Regeneration Potion bought by all 4 players at Shop 1 (−8g)">Regen <b>8g</b> auto</span>'] : []),
         ...sGems.map(([id, pr]) => {
           const g = gemOfId(id);
           return '<span class="stock-chip" title="' + esc(gemLabel(id, null)) + '">' + (g ? gemIco(g.gem, 16, g.slot) : '') + esc(g ? (g.gem[0].toUpperCase() + g.gem.slice(1) + ' ' + g.slot) : ('#' + id)) + ' <b>' + pr + 'g</b></span>';

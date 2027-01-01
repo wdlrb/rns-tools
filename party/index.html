@@ -450,15 +450,9 @@ let carrySurvPriority = true;
 let sortCol = 'bestVal', sortDir = -1;
 let acIdx = 0;
 
-// Team ranker & 4P team DPS data (loaded from teams-4p.json)
+// 4P team DPS data for Team Rating banner (loaded from teams-4p.json)
 let TEAMS_DATA = null;
 const TEAM_INDEX = { normal: new Map(), carry: new Map() };
-let rankerInc = [];
-let rankerExc = [];
-let rankerSort = 'score'; // 'score' | 'med' | 'p90' | 'syn'
-let rankerLimit = 100;
-let showRankerExc = false;
-let rankerDups = true;
 
 // Computed per-slot adjusted data
 let SLOT_DATA = [null, null, null, null];
@@ -1281,119 +1275,6 @@ function renderGems4(terms) {
   }).join('') + '</div>';
 }
 
-function renderTeamRanker() {
-  const mData = TEAMS_DATA && TEAMS_DATA[mode];
-  const idx = TEAM_INDEX[mode];
-  if (!mData || !idx.size) {
-    $('mainView').innerHTML = '<p class="empty" style="padding:14px">Loading 4P team rankings…</p>';
-    return;
-  }
-  const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
-  const curKey = [...team].sort().join(',');
-  const clsByParty = clsOrder(mode);
-  const rMap = clsRankMap(mode);
-
-  const hasDups = !!mData.hasDuplicates;
-  const hasBoss1 = !!mData.hasBoss1;
-  if (!hasBoss1 && (rankerSort === 'b1Score' || rankerSort === 'b1Clr')) rankerSort = 'score';
-  let rows = [...idx.values()];
-  if (hasDups && !rankerDups) rows = rows.filter(r => !r.isDup);
-  if (rankerInc.length) rows = rows.filter(r => rankerInc.every(c => r.members.includes(c)));
-  if (rankerExc.length) rows = rows.filter(r => rankerExc.every(c => !r.members.includes(c)));
-
-  rows.sort((a, b) => {
-    if (rankerSort === 'b1Score') return (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
-    if (rankerSort === 'b1Clr') return (b.b1Clr ?? -1) - (a.b1Clr ?? -1) || (b.b1Score ?? -1) - (a.b1Score ?? -1) || b.score - a.score;
-    if (rankerSort === 'med') return b.med - a.med || b.score - a.score;
-    if (rankerSort === 'p90') return b.p90 - a.p90 || b.score - a.score;
-    if (rankerSort === 'syn') return b.syn - a.syn || b.score - a.score;
-    return b.score - a.score;
-  });
-
-  const shown = rows.slice(0, rankerLimit);
-  const incChips = clsByParty.map(k => {
-    const ck = CLS[k], st = mData.classes[k];
-    const on = rankerInc.includes(k);
-    const dis = !on && rankerInc.length >= 3;
-    const tip = ck.name + (st ? ' · Avg party ' + fmtNum(st.partyMean) + ' · Self ' + fmtNum(st.selfMean) : '');
-    return '<button type="button" class="rchip" data-r-inc="' + k + '" aria-pressed="' + on + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
-  }).join('');
-
-  const excRowHtml = (showRankerExc || rankerExc.length)
-    ? '<div class="rfilter-row"><span class="tr-lab">Exclude:</span>' + clsByParty.map(k => {
-        const ck = CLS[k], on = rankerExc.includes(k);
-        return '<button type="button" class="rchip exc" data-r-exc="' + k + '" aria-pressed="' + on + '">' + clsIco(k, 18) + esc(ck.name) + '</button>';
-      }).join('') + '</div>'
-    : '';
-
-  const sortDefs = [
-    ['score', 'Final DPS'],
-    ...(hasBoss1 ? [['b1Score', '1st Boss DPS'], ['b1Clr', '1st Boss Clear %']] : []),
-    ['med', 'Median'],
-    ['p90', 'P90 Highroll'],
-    ['syn', 'Synergy'],
-  ];
-  const sortBtns = sortDefs.map(([k, lab]) => '<button type="button" data-r-sort="' + k + '" aria-pressed="' + (rankerSort === k) + '">' + lab + '</button>').join('');
-
-  const dupToggleHtml = hasDups
-    ? '<div class="seg" role="group" aria-label="Duplicate classes">' +
-        '<button type="button" data-r-dups="1" aria-pressed="' + rankerDups + '">All w/ dups (' + fmtNum(idx.size) + ')</button>' +
-        '<button type="button" data-r-dups="0" aria-pressed="' + (!rankerDups) + '">Distinct (1,001)</button>' +
-      '</div>'
-    : '';
-
-  const hasFilter = rankerInc.length > 0 || rankerExc.length > 0 || (hasDups && !rankerDups);
-  const tbody = shown.map((r, i) => {
-    const isCur = r.key === curKey;
-    const pills = [...r.members].sort((a, b) => rMap[a] - rMap[b]).map(k => '<span class="tpill">' + clsIco(k, 18) + esc(CLS[k].name) + '</span>').join('');
-    const synCol = r.syn >= 0 ? 'var(--pos)' : 'var(--neg)';
-    const rankCell = rankerSort === 'score' && !hasFilter
-      ? '<b>#' + r.rank + '</b>'
-      : '<b>#' + (i + 1) + '</b> <span style="font-size:11.5px;color:var(--faint)">(#' + r.rank + ')</span>';
-    const b1Cells = hasBoss1
-      ? '<td style="font-weight:700">' + (r.b1Score != null ? fmtNum(r.b1Score) : '–') + '</td>' +
-        '<td style="color:var(--pos);font-weight:700" title="1st Boss 2-KO clear: ' + (r.b1Clr2 ?? '–') + '% · Final KO-weighted clear: ' + (r.finClr ?? '–') + '%">' + (r.b1Clr != null ? r.b1Clr + '%' : '–') + '</td>'
-      : '';
-    return '<tr class="' + (isCur ? 'cur-team' : '') + '" data-r-preview="' + r.key + '" title="Click to preview this team in the rating bar">' +
-      '<td>' + rankCell + '</td>' +
-      '<td style="text-align:left"><span class="tbadge" style="background:' + TCOL[r.tier] + '">' + r.tier + '</span></td>' +
-      '<td style="text-align:left"><div class="team-pills">' + pills + (isCur ? '<span class="tag-pill tag-carry">Current</span>' : '') + '</div></td>' +
-      '<td style="font-weight:700;color:var(--ink)">' + fmtNum(r.score) + '</td>' +
-      b1Cells +
-      '<td>' + fmtNum(r.med) + '</td>' +
-      '<td style="color:var(--mute)">' + fmtNum(r.p10) + '–' + fmtNum(r.p90) + '</td>' +
-      '<td style="color:' + synCol + ';font-weight:700">' + sg(r.syn) + '</td>' +
-      '<td style="color:var(--faint)">' + fmtNum(r.n) + '</td>' +
-      '<td><button type="button" class="draft-btn" data-r-load="' + r.key + '">Draft →</button></td>' +
-    '</tr>';
-  }).join('');
-
-  const moreBtn = rows.length > shown.length
-    ? '<div style="text-align:center;padding-top:6px"><button type="button" class="btn subtle" data-r-more="1">Show all ' + fmtNum(rows.length) + ' matching teams</button></div>'
-    : '';
-
-  const b1Heads = hasBoss1 ? '<th>1st Boss</th><th>1st Clr%</th>' : '';
-  $('mainView').innerHTML =
-    '<div class="ranker-wrap">' +
-      '<div class="ranker-bar">' +
-        '<div class="rfilter-row">' +
-          '<span class="tr-lab">Must include (' + rankerInc.length + '/3):</span>' +
-          incChips +
-          '<button type="button" class="btn subtle" style="margin-left:auto" data-r-toggle-exc="1">' + (showRankerExc || rankerExc.length ? 'Hide exclude' : 'Exclude classes') + '</button>' +
-          ((rankerInc.length || rankerExc.length) ? '<button type="button" class="btn subtle" data-r-clear="1">Clear</button>' : '') +
-        '</div>' +
-        excRowHtml +
-        '<div class="rfilter-row" style="justify-content:space-between">' +
-          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tr-lab">Sort by:</span><div class="seg" role="group" aria-label="Sort teams">' + sortBtns + '</div>' + dupToggleHtml + '</div>' +
-          '<span style="font-size:12.5px;color:var(--faint)">' + fmtNum(rows.length) + ' / ' + fmtNum(idx.size) + ' teams · ' + modeLabel + ' avg ' + fmtNum(mData.grandMean) + ' DPS · ' + fmtNum(mData.uniqueRuns) + ' unique runs</span>' +
-        '</div>' +
-      '</div>' +
-      (shown.length
-        ? '<div class="scroll"><table class="tb"><thead><tr><th style="text-align:left">Rank</th><th style="text-align:left">Tier</th><th style="text-align:left">4-Class Team</th><th>Final DPS</th>' + b1Heads + '<th>Median</th><th>P10 – P90</th><th>Synergy</th><th>Runs</th><th></th></tr></thead><tbody>' + tbody + '</tbody></table></div>' + moreBtn
-        : '<p class="empty">No 4-class teams match those include/exclude filters.</p>') +
-    '</div>';
-}
-
 function renderColChips() {
   $('colChips').innerHTML = Object.entries(CHEST).map(([k, [n, c]]) =>
     '<button type="button" class="chip" data-col="' + k + '" aria-pressed="' + shownCols.has(k) + '"><i style="background:' + c + '"></i>' + n + '</button>'
@@ -1446,39 +1327,27 @@ function addChestItem(id) {
 }
 
 function renderAll() {
-  const isRanker = view === 'ranker';
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
   for (const b of document.querySelectorAll('[data-timing]')) b.setAttribute('aria-pressed', b.dataset.timing === timing);
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
   for (const b of document.querySelectorAll('[data-scope]')) b.setAttribute('aria-pressed', b.dataset.scope === scope);
-  $('chestSeg').classList.toggle('hide', view === 'gems' || isRanker);
-  $('scopeSeg').classList.toggle('hide', view === 'gems' || isRanker);
+  $('chestSeg').classList.toggle('hide', view === 'gems');
+  $('scopeSeg').classList.toggle('hide', view === 'gems');
   $('gemShopSel').classList.toggle('hide', view !== 'gems');
   $('gemShopSel').value = gemShop;
-  $('listFilters').classList.toggle('hide', isRanker);
-  $('chestPanel').classList.toggle('hide', isRanker);
-  $('noobPanel').classList.toggle('hide', isRanker);
   $('carrySurvWrap').classList.toggle('hide', mode !== 'carry');
   $('carrySurvChk').checked = carrySurvPriority;
   $('legSurv').classList.toggle('hide', mode !== 'carry');
-  $('legend').classList.toggle('hide', view === 'gems' || isRanker);
+  $('legend').classList.toggle('hide', view === 'gems');
 
   const modeLabel = mode === 'carry' ? '4P Carry' : '4P Normal';
-  $('lede').textContent = isRanker
-    ? modeLabel + ' · All 1,001 4-class teams ranked by expected Final Party DPS'
-    : modeLabel + ' · ' + team.map(k => CLS[k].name).join(', ') + ' · Comp-adjusted party DPS';
-  document.title = isRanker
-    ? modeLabel + ' Team Ranker — Rabbit and Steel'
-    : team.map(k => CLS[k].name.slice(0, 4)).join('/') + ' — ' + modeLabel + ' Party Draft';
+  $('lede').textContent = modeLabel + ' · ' + team.map(k => CLS[k].name).join(', ') + ' · Comp-adjusted party DPS';
+  document.title = team.map(k => CLS[k].name.slice(0, 4)).join('/') + ' — ' + modeLabel + ' Party Draft';
 
   renderTeamBar();
   renderTeamRating();
   renderColChips();
 
-  if (isRanker) {
-    renderTeamRanker();
-    return;
-  }
   if (SLOT_DATA.some(x => !x)) {
     $('mainView').innerHTML = '<p class="empty" style="padding:14px">Loading party tier data…</p>';
     return;
@@ -1513,7 +1382,7 @@ function refreshTeam() {
     renderAll();
   }).catch(() => {
     if (gen !== loadGen) return;
-    if (view !== 'ranker') $('mainView').innerHTML = '<p class="empty" style="padding:14px">Could not load 4P tier data for this team.</p>';
+    $('mainView').innerHTML = '<p class="empty" style="padding:14px">Could not load 4P tier data for this team.</p>';
   });
 }
 
@@ -1578,14 +1447,6 @@ $('teamRating').addEventListener('click', e => {
       team[slot] = newCls;
       refreshTeam();
     }
-    return;
-  }
-  const ro = e.target.closest('[data-open-ranker]');
-  if (ro) {
-    view = 'ranker';
-    syncUrl();
-    renderAll();
-    $('mainView').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 });
 
@@ -1620,76 +1481,6 @@ $('clearChestBtn').addEventListener('click', () => {
 });
 
 document.addEventListener('click', e => {
-  const rInc = e.target.closest('#mainView [data-r-inc]');
-  if (rInc) {
-    const k = rInc.dataset.rInc;
-    if (rankerInc.includes(k)) rankerInc = rankerInc.filter(x => x !== k);
-    else if (rankerInc.length < 3) { rankerInc = [...rankerInc, k]; rankerExc = rankerExc.filter(x => x !== k); }
-    rankerLimit = 100;
-    renderTeamRanker();
-    return;
-  }
-  const rExc = e.target.closest('#mainView [data-r-exc]');
-  if (rExc) {
-    const k = rExc.dataset.rExc;
-    if (rankerExc.includes(k)) rankerExc = rankerExc.filter(x => x !== k);
-    else { rankerExc = [...rankerExc, k]; rankerInc = rankerInc.filter(x => x !== k); }
-    rankerLimit = 100;
-    renderTeamRanker();
-    return;
-  }
-  if (e.target.closest('#mainView [data-r-toggle-exc]')) {
-    showRankerExc = !showRankerExc;
-    renderTeamRanker();
-    return;
-  }
-  if (e.target.closest('#mainView [data-r-clear]')) {
-    rankerInc = [];
-    rankerExc = [];
-    rankerLimit = 100;
-    renderTeamRanker();
-    return;
-  }
-  const rSort = e.target.closest('#mainView [data-r-sort]');
-  if (rSort) {
-    rankerSort = rSort.dataset.rSort;
-    renderTeamRanker();
-    return;
-  }
-  const rDups = e.target.closest('#mainView [data-r-dups]');
-  if (rDups) {
-    rankerDups = rDups.dataset.rDups === '1';
-    rankerLimit = 100;
-    renderTeamRanker();
-    return;
-  }
-  if (e.target.closest('#mainView [data-r-more]')) {
-    rankerLimit = 3000;
-    renderTeamRanker();
-    return;
-  }
-  const rLoad = e.target.closest('#mainView [data-r-load]');
-  if (rLoad) {
-    const rMap = clsRankMap(mode);
-    const parts = rLoad.dataset.rLoad.split(',').filter(k => CLS[k]).sort((a, b) => rMap[a] - rMap[b]);
-    if (parts.length === 4) {
-      team = parts;
-      view = 'board';
-      refreshTeam();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    return;
-  }
-  const rPrev = e.target.closest('#mainView tr[data-r-preview]');
-  if (rPrev) {
-    const rMap = clsRankMap(mode);
-    const parts = rPrev.dataset.rPreview.split(',').filter(k => CLS[k]).sort((a, b) => rMap[a] - rMap[b]);
-    if (parts.length === 4) {
-      team = parts;
-      refreshTeam();
-    }
-    return;
-  }
   const sb = e.target.closest('#mainView button[data-sort]');
   if (sb) {
     const col = sb.dataset.sort;
