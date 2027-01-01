@@ -510,6 +510,28 @@ function renderSampleDetail(sam) {
       (isCarry ? clearMaskBadges(run.b1c, '1st Boss') + clearMaskBadges(run.fc, 'Final') : '') +
     '</div>';
 
+  const CHEST_FIGHTS = [1, 2, 6, 10, 14, 18];
+  const TOTAL_FIGHTS = 18;
+  const BASE_FIGHT_XP = 2040; // economy.js typical pace across all 18 fights -> Lv 41 base
+  const actualFinalLevel = (p) => {
+    const shopBought = (run.s || []).reduce((acc, sh) => acc + ((sh && sh[p] && sh[p][1]) || 0), 0);
+    const rawLv = (run.lv && run.lv[p] != null) ? run.lv[p] : shopBought;
+    if (rawLv > shopBought) return { lv: rawLv, bought: shopBought };
+    // Backward-compatible exact reconstruction when runLog.lv recorded b.levels (shop Level Ups bought):
+    let xp = BASE_FIGHT_XP + shopBought * 50;
+    let prevItem = null;
+    for (let ci = 0; ci < CHEST_FIGHTS.length; ci++) {
+      const picks = run.c && run.c[ci];
+      const offered = suiteRun.c && suiteRun.c[ci] && suiteRun.c[ci][1];
+      if (!picks || !offered || picks[p] < 0) continue;
+      const rawId = offered[picks[p]];
+      const effId = (rawId === 661 && prevItem != null) ? prevItem : rawId; // Rainbow Cape copies previous item
+      if (effId === 499) xp += 50 * (TOTAL_FIGHTS - CHEST_FIGHTS[ci]); // Blue Rose: avg 50 XP / fight
+      prevItem = effId;
+    }
+    return { lv: 1 + Math.floor(xp / 50), bought: shopBought };
+  };
+
   const sumDps = run.d.reduce((a, b) => a + b, 0) || run.p || 1;
   const playersHtml = '<div class="pgrid">' + run.ord.map((cls, p) => {
     const ck = CLS[cls];
@@ -533,13 +555,15 @@ function renderSampleDetail(sam) {
       const tip = meta ? (meta[0] + (meta[3] ? ' — ' + meta[3] : '')) : ('#' + id);
       return '<span title="' + esc(tip) + '">' + ico(id, 24) + '</span>';
     }).join('');
+    const lvInfo = actualFinalLevel(p);
+    const lvTxt = 'Lv ' + lvInfo.lv + (lvInfo.bought > 0 ? ' (+' + lvInfo.bought + ' shop)' : '');
     return '<div class="pcard' + (isC ? ' is-carry' : '') + '">' +
       '<div class="pcard-top"><span class="pcard-cls">' + clsIco(cls, 24) + '<span>P' + (p + 1) + ' ' + esc(ck.name) + '</span></span>' + roleBadge + '</div>' +
       '<div class="pcard-dps"><b>' + fmtNum(dps) + '</b><span>' + share + '% share' + b1Sub + '</span></div>' +
       '<div class="dps-bar"><i style="width:' + Math.max(4, Math.min(100, share * 2.2)) + '%;background:' + ck.col + '"></i></div>' +
       '<div class="pcard-gems">' + gemsHtml + '</div>' +
       '<div class="pcard-items">' + itemsHtml + '</div>' +
-      '<div class="pcard-foot"><span>Lv ' + ((run.lv && run.lv[p]) ?? 1) + '</span><span>' + ((run.g && run.g[p]) ?? 0) + 'g left</span></div>' +
+      '<div class="pcard-foot"><span title="Combat XP (Lv 41 base + Blue Rose) + ' + lvInfo.bought + ' shop Level Ups">' + lvTxt + '</span><span>' + ((run.g && run.g[p]) ?? 0) + 'g left</span></div>' +
     '</div>';
   }).join('') + '</div>';
 
