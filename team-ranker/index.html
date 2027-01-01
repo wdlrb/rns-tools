@@ -655,8 +655,23 @@ function renderSampleDetail(sam) {
       }
     } else {
       const [potions, sGems] = suiteRun.s[ev.i];
+      let hasShop1Regen = isCarry;
+      if (ev.i === 0 && !hasShop1Regen) {
+        // Detect if this sample run was generated with regenShop1=true (-8g before Shop 1 buys)
+        const s1Price = new Map([...sGems, ...potions]);
+        const buys0 = run.s[0] || [];
+        for (let p = 0; p < 4; p++) {
+          const c0 = (run.c[0] && run.c[0][p] >= 0 && suiteRun.c[0]) ? suiteRun.c[0][1][run.c[0][p]] : null;
+          const c1 = (run.c[1] && run.c[1][p] >= 0 && suiteRun.c[1]) ? suiteRun.c[1][1][run.c[1][p]] : null;
+          if ([469, 492, 675, 661].includes(c0) || [469, 492, 675, 661].includes(c1)) continue;
+          const [ids, lv, gLeft] = buys0[p] || [[], 0, 0];
+          let spent = (lv || 0) * 5;
+          for (const id of ids) spent += (s1Price.get(id) || 0);
+          if (spent + gLeft <= (suiteRun.g || 20) + 18) { hasShop1Regen = true; break; }
+        }
+      }
       const stockChips = [
-        ...(ev.i === 0 ? ['<span class="stock-chip" style="border-color:#2e5c4a;color:var(--pos)" title="Mandatory Regeneration Potion bought by all 4 players at Shop 1 (−8g)">Regen <b>8g</b> auto</span>'] : []),
+        ...(ev.i === 0 && hasShop1Regen ? ['<span class="stock-chip" style="border-color:#2e5c4a;color:var(--pos)" title="Mandatory Regeneration Potion bought by all 4 players at Shop 1 (−8g)">Regen <b>8g</b> auto</span>'] : []),
         ...sGems.map(([id, pr]) => {
           const g = gemOfId(id);
           return '<span class="stock-chip" title="' + esc(gemLabel(id, null)) + '">' + (g ? gemIco(g.gem, 16, g.slot) : '') + esc(g ? (g.gem[0].toUpperCase() + g.gem.slice(1) + ' ' + g.slot) : ('#' + id)) + ' <b>' + pr + 'g</b></span>';
