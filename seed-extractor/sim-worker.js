@@ -419,6 +419,12 @@ async function runComparison(req, onProgress) {
         }
         return { id, offerIdx: oi, modelSeats, humanSeats };
       });
+      // Track players who skipped this chest (or whose item from this chest was consumed/broken)
+      const humanSkippedSeats = [];
+      for (let p = 0; p < humans.length; p++) {
+        const hItems = humans[p].items || [];
+        if (!hItems[ci]) humanSkippedSeats.push(p);
+      }
       // Count how many players agreed on exact item in this chest
       let agreed = 0;
       for (let p = 0; p < comp.length; p++) {
@@ -431,6 +437,7 @@ async function runComparison(req, onProgress) {
         chestIdx: ci,
         colour: R.COLOUR[ch.colour],
         offers,
+        humanSkippedSeats,
         agreed,
         totalSeats: comp.length,
       };

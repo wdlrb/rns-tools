@@ -166,13 +166,13 @@
           moveTemplates.push({ cls: metaRes.classes[ci], vecs });
         }
 
-        // Build area templates: all 12 Kingdom + Extra areas (32x32 RGB composited on navy header bg)
+        // Build area templates: all 12 Kingdom + Extra areas (32x32 RGB composited on dark header bg)
         const areaTemplates = [];
         const aCell = metaRes.areaSize;
         const aCanvas = makeCanvas(AREA_SZ, AREA_SZ);
         const aCtx = aCanvas.getContext('2d', { willReadFrequently: true });
         for (let ai = 0; ai < metaRes.areas.length; ai++) {
-          aCtx.fillStyle = 'rgb(32, 26, 62)';
+          aCtx.fillStyle = 'rgb(14, 12, 26)';
           aCtx.fillRect(0, 0, AREA_SZ, AREA_SZ);
           aCtx.drawImage(areasImg, ai * aCell, 0, aCell, aCell, 0, 0, AREA_SZ, AREA_SZ);
           const d = aCtx.getImageData(0, 0, AREA_SZ, AREA_SZ).data;
@@ -507,23 +507,30 @@
       const panel = detectPanel(fullData, w, h);
       const cardCxs = detectPlayerCards(fullData, w, h, panel);
 
-      // 1. Extract 5 area icons at top right (all 12 Kingdom + Extra areas)
+      // 1. Extract 5 area icons at top right (all 12 Kingdom + Extra areas, with tiny dx tolerance)
       const aWork = makeCanvas(AREA_SZ, AREA_SZ);
       const aCtx = aWork.getContext('2d', { willReadFrequently: true });
       const areas = [];
-      for (const acx of [807, 1007, 1207, 1407, 1607]) {
-        const x0 = panel.originX + (acx - 60) * panel.sx;
-        const y0 = panel.originY + (170 - 60) * panel.sy;
-        aCtx.clearRect(0, 0, AREA_SZ, AREA_SZ);
-        aCtx.drawImage(src, x0, y0, 120 * panel.sx, 120 * panel.sy, 0, 0, AREA_SZ, AREA_SZ);
-        const d = aCtx.getImageData(0, 0, AREA_SZ, AREA_SZ).data;
-        const rgb = new Float32Array(AREA_SZ * AREA_SZ * 3);
-        for (let p = 0, q = 0; p < d.length; p += 4) {
-          rgb[q++] = d[p]; rgb[q++] = d[p + 1]; rgb[q++] = d[p + 2];
+      for (const acx of [810, 1010, 1210, 1410, 1610]) {
+        const bestById = new Map();
+        for (const dx of [-6, 0, 6]) {
+          const x0 = panel.originX + (acx + dx - 60) * panel.sx;
+          const y0 = panel.originY + (170 - 60) * panel.sy;
+          aCtx.clearRect(0, 0, AREA_SZ, AREA_SZ);
+          aCtx.drawImage(src, x0, y0, 120 * panel.sx, 120 * panel.sy, 0, 0, AREA_SZ, AREA_SZ);
+          const d = aCtx.getImageData(0, 0, AREA_SZ, AREA_SZ).data;
+          const rgb = new Float32Array(AREA_SZ * AREA_SZ * 3);
+          for (let p = 0, q = 0; p < d.length; p += 4) {
+            rgb[q++] = d[p]; rgb[q++] = d[p + 1]; rgb[q++] = d[p + 2];
+          }
+          const cv = normalizeZeroMeanUnit(rgb);
+          for (const t of state.areaTemplates) {
+            const sc = dot(cv, t.vec);
+            const prev = bestById.get(t.id);
+            if (!prev || sc > prev.score) bestById.set(t.id, { id: t.id, name: t.name, score: sc });
+          }
         }
-        const cv = normalizeZeroMeanUnit(rgb);
-        const scored = state.areaTemplates.map(t => ({ id: t.id, name: t.name, score: dot(cv, t.vec) }))
-          .sort((a, b) => b.score - a.score);
+        const scored = [...bestById.values()].sort((a, b) => b.score - a.score);
         areas.push({
           id: scored[0].id,
           name: scored[0].name,
@@ -704,6 +711,114 @@
       return list;
     }
 
+    function alignPlayerItemsToChests(pItems, chests, playerIdx) {
+      // Collect non-empty visible items in left-to-right pickup order (skips shift later items left in-game)
+      const vis = [];
+      for (let s = 0; s < 6; s++) {
+        const it = pItems[s];
+        const id = (typeof it === 'number') ? it : (it && !it.empty ? it.id : null);
+        if (!id) continue;
+        const alt2 = (it && it.top3 && it.top3[1] && it.top3[1].id !== id) ? it.top3[1].id : null;
+        vis.push({ slot: s, id, alt2 });
+      }
+      const k = vis.length;
+      const resolved = [null, null, null, null, null, null];
+      const notes = [];
+      if (k === 0) {
+        return { resolved, notes, skipped: [0, 1, 2, 3, 4, 5], matched: 0, score: 0 };
+      }
+
+      const evalCell = (i, c) => {
+        const v = vis[i];
+        const chList = chests[c].items;
+        const id = v.id;
+        const dn = DAY_NIGHT_PARTNER[id];
+        const prevId = i > 0 ? vis[i - 1].id : null;
+        if (chList.includes(id)) {
+          return { sc: 10, resId: id, matched: 1, note: null };
+        }
+        if (dn && chList.includes(dn)) {
+          return { sc: 9, resId: dn, matched: 1, note: { player: playerIdx, chest: c, shownId: id, chestId: dn, reason: 'Day & Night transform' } };
+        }
+        if (prevId && sameOrDayNight(id, prevId) && chList.includes(RAINBOW_CAPE_ID)) {
+          return { sc: 8, resId: RAINBOW_CAPE_ID, matched: 1, note: { player: playerIdx, chest: c, shownId: id, chestId: RAINBOW_CAPE_ID, reason: 'Rainbow Cape copy' } };
+        }
+        if (v.alt2 && chList.includes(v.alt2)) {
+          return { sc: 6, resId: v.alt2, matched: 1, note: { player: playerIdx, chest: c, shownId: id, chestId: v.alt2, reason: '2nd icon match' } };
+        }
+        // Fallback when unmatched: small tie-breaker keeps original slot order
+        return { sc: c === v.slot ? 0.01 : 0, resId: id, matched: 0, note: null };
+      };
+
+      // DP: dp[i][c] = best score placing vis[0..i-1] into strictly increasing subset of chests [0..c-1]
+      const NEG = -1e9;
+      const dp = Array.from({ length: k + 1 }, () => new Float64Array(7).fill(NEG));
+      const take = Array.from({ length: k + 1 }, () => new Uint8Array(7));
+      const cellCache = Array.from({ length: k }, (_, i) => Array.from({ length: 6 }, (_, c) => evalCell(i, c)));
+
+      for (let c = 0; c <= 6; c++) dp[0][c] = 0;
+      for (let i = 1; i <= k; i++) {
+        for (let c = i; c <= 6; c++) {
+          // Option 1: skip chest c-1 (leave it empty for this player)
+          let best = dp[i][c - 1];
+          let didTake = 0;
+          // Option 2: assign vis[i-1] to chest c-1
+          const cand = dp[i - 1][c - 1] + cellCache[i - 1][c - 1].sc;
+          if (cand > best + 1e-9) {
+            best = cand;
+            didTake = 1;
+          }
+          dp[i][c] = best;
+          take[i][c] = didTake;
+        }
+      }
+
+      // Backtrack optimal chest assignment
+      let i = k, c = 6;
+      const assignedChests = new Array(k);
+      while (i > 0 && c > 0) {
+        if (take[i][c]) {
+          assignedChests[i - 1] = c - 1;
+          i--;
+          c--;
+        } else {
+          c--;
+        }
+      }
+
+      let matched = 0;
+      let score = 0;
+      const usedSet = new Set();
+      for (let idx = 0; idx < k; idx++) {
+        const chIdx = assignedChests[idx];
+        usedSet.add(chIdx);
+        const info = cellCache[idx][chIdx];
+        resolved[chIdx] = info.resId;
+        if (info.matched) {
+          matched++;
+          score += info.sc;
+          if (info.note) notes.push(info.note);
+        } else {
+          // Check if it appeared in any other chest (e.g. out-of-order manual edit)
+          const id = vis[idx].id;
+          const dn = DAY_NIGHT_PARTNER[id];
+          for (let os = 0; os < 6; os++) {
+            if (chests[os].items.includes(id) || (dn && chests[os].items.includes(dn))) {
+              matched++;
+              score += 3;
+              break;
+            }
+          }
+        }
+      }
+
+      const skipped = [];
+      for (let chIdx = 0; chIdx < 6; chIdx++) {
+        if (!usedSet.has(chIdx)) skipped.push(chIdx);
+      }
+      return { resolved, notes, skipped, matched, score: Math.round(score) };
+    }
+
     function matchSeed(extracted, matchOpts = {}) {
       if (!state) throw new Error('Call extractor.init() before matchSeed()');
       const { chestsBuf, rnssp } = state;
@@ -712,21 +827,32 @@
       const players = extracted.players || [];
       const nPlayers = Math.max(1, Math.min(4, players.length || 4));
 
-      // Build per-chest-slot lists of primary & secondary candidate item IDs
-      const slotItems = [[], [], [], [], [], []];
+      // Build per-item records with exact allowed chest window [minC .. maxC] accounting for skipped chests
       const allNonEmpty = [];
       for (let p = 0; p < players.length; p++) {
         const pItems = players[p].items || [];
+        const vis = [];
         for (let s = 0; s < 6; s++) {
           const it = pItems[s];
           const id = (typeof it === 'number') ? it : (it && !it.empty ? it.id : null);
           if (!id) continue;
-          const prev = s > 0 ? pItems[s - 1] : null;
-          const prevId = (typeof prev === 'number') ? prev : (prev && !prev.empty ? prev.id : null);
           const alt2 = (it && it.top3 && it.top3[1] && it.top3[1].id !== id) ? it.top3[1].id : null;
-          const rec = { p, s, id, alt2, isDupOfPrev: !!(prevId && sameOrDayNight(id, prevId)) };
-          slotItems[s].push(rec);
-          allNonEmpty.push(rec);
+          vis.push({ s, id, alt2 });
+        }
+        const maxShift = 6 - vis.length;
+        for (let vi = 0; vi < vis.length; vi++) {
+          const v = vis[vi];
+          const prevId = vi > 0 ? vis[vi - 1].id : null;
+          allNonEmpty.push({
+            p,
+            minC: vi,
+            maxC: vi + maxShift,
+            id: v.id,
+            dn: DAY_NIGHT_PARTNER[v.id] || 0,
+            alt2: v.alt2 || 0,
+            alt2Dn: v.alt2 ? (DAY_NIGHT_PARTNER[v.alt2] || 0) : 0,
+            isDupOfPrev: !!(prevId && sameOrDayNight(v.id, prevId)),
+          });
         }
       }
 
@@ -736,47 +862,48 @@
       let minTopScore = -1e9;
 
       const chItems = new Int16Array(30);
+      const nRecs = allNonEmpty.length;
       for (let k = 0; k < 65536; k++) {
         let bp = k * CHEST_STRIDE * 8 + 18;
         for (let i = 0; i < 30; i++) { chItems[i] = readBits(chestsBuf, bp, 9) + 399; bp += 9; }
 
         let score = 0;
         let exactHits = 0;
-        for (let s = 0; s < 6; s++) {
-          const recs = slotItems[s];
-          if (!recs.length) continue;
-          const base = s * 5;
-          const c0 = chItems[base], c1 = chItems[base + 1], c2 = chItems[base + 2], c3 = chItems[base + 3], c4 = chItems[base + 4];
-          for (let r = 0; r < recs.length; r++) {
-            const rec = recs[r];
-            const id = rec.id;
-            const dn = DAY_NIGHT_PARTNER[id] || 0;
+        for (let r = 0; r < nRecs; r++) {
+          const rec = allNonEmpty[r];
+          const id = rec.id;
+          const dn = rec.dn;
+          let bestRecSc = 0;
+          for (let c = rec.minC; c <= rec.maxC; c++) {
+            const base = c * 5;
+            const c0 = chItems[base], c1 = chItems[base + 1], c2 = chItems[base + 2], c3 = chItems[base + 3], c4 = chItems[base + 4];
             if (id === c0 || id === c1 || id === c2 || id === c3 || id === c4) {
-              score += 10;
-              exactHits++;
-            } else if (dn && (dn === c0 || dn === c1 || dn === c2 || dn === c3 || dn === c4)) {
-              score += 9;
-              exactHits++;
-            } else if (rec.isDupOfPrev && (c0 === RAINBOW_CAPE_ID || c1 === RAINBOW_CAPE_ID || c2 === RAINBOW_CAPE_ID || c3 === RAINBOW_CAPE_ID || c4 === RAINBOW_CAPE_ID)) {
-              score += 8;
-              exactHits++;
-            } else if (rec.alt2) {
-              const a2 = rec.alt2;
-              const a2dn = DAY_NIGHT_PARTNER[a2] || 0;
+              bestRecSc = 10;
+              break;
+            }
+            if (dn && bestRecSc < 9 && (dn === c0 || dn === c1 || dn === c2 || dn === c3 || dn === c4)) {
+              bestRecSc = 9;
+            } else if (rec.isDupOfPrev && bestRecSc < 8 && (c0 === RAINBOW_CAPE_ID || c1 === RAINBOW_CAPE_ID || c2 === RAINBOW_CAPE_ID || c3 === RAINBOW_CAPE_ID || c4 === RAINBOW_CAPE_ID)) {
+              bestRecSc = 8;
+            } else if (rec.alt2 && bestRecSc < 6) {
+              const a2 = rec.alt2, a2dn = rec.alt2Dn;
               if (a2 === c0 || a2 === c1 || a2 === c2 || a2 === c3 || a2 === c4 ||
                   (a2dn && (a2dn === c0 || a2dn === c1 || a2dn === c2 || a2dn === c3 || a2dn === c4))) {
-                score += 6;
-                exactHits++;
+                bestRecSc = 6;
               }
             }
           }
+          if (bestRecSc > 0) {
+            score += bestRecSc;
+            exactHits++;
+          }
         }
 
-        if (exactHits < allNonEmpty.length && score >= minTopScore - 30) {
+        if (exactHits < nRecs && score >= minTopScore - 30) {
           let anyHits = 0;
-          for (let r = 0; r < allNonEmpty.length; r++) {
+          for (let r = 0; r < nRecs; r++) {
             const id = allNonEmpty[r].id;
-            const dn = DAY_NIGHT_PARTNER[id] || 0;
+            const dn = allNonEmpty[r].dn;
             for (let i = 0; i < 30; i++) {
               if (chItems[i] === id || (dn && chItems[i] === dn)) { anyHits++; break; }
             }
@@ -833,53 +960,19 @@
               if (offered) gemValid++; else gemInvalid++;
             }
 
-            // Re-verify items against exact player-count chests from rnssp (handles 1P 3-item / 2P-3P 4-item chests!)
+            // Order-preserving DP chest alignment onto Chests 1..6 (handles skipped chests, Day&Night, Rainbow Cape, 1P-4P chest sizes)
             const resolvedItemsByPlayer = [];
             const transformedNotes = [];
+            const skippedNotes = [];
             let matchedItemCount = 0;
             let exactItemScore = 0;
             for (let p = 0; p < players.length; p++) {
-              const pItems = players[p].items || [];
-              const resolved = [];
-              for (let s = 0; s < 6; s++) {
-                const it = pItems[s];
-                const id = (typeof it === 'number') ? it : (it && !it.empty ? it.id : null);
-                if (!id) { resolved.push(null); continue; }
-                const chList = run.chests[s].items;
-                const dn = DAY_NIGHT_PARTNER[id];
-                const prevId = s > 0 ? resolved[s - 1] : null;
-                const alt2 = (it && it.top3 && it.top3[1]) ? it.top3[1].id : null;
-                if (chList.includes(id)) {
-                  resolved.push(id);
-                  matchedItemCount++;
-                  exactItemScore += 10;
-                } else if (dn && chList.includes(dn)) {
-                  resolved.push(dn);
-                  matchedItemCount++;
-                  exactItemScore += 9;
-                  transformedNotes.push({ player: p, chest: s, shownId: id, chestId: dn, reason: 'Day & Night transform' });
-                } else if (prevId && sameOrDayNight(id, prevId) && chList.includes(RAINBOW_CAPE_ID)) {
-                  resolved.push(RAINBOW_CAPE_ID);
-                  matchedItemCount++;
-                  exactItemScore += 8;
-                  transformedNotes.push({ player: p, chest: s, shownId: id, chestId: RAINBOW_CAPE_ID, reason: 'Rainbow Cape copy' });
-                } else if (alt2 && chList.includes(alt2)) {
-                  resolved.push(alt2);
-                  matchedItemCount++;
-                  exactItemScore += 6;
-                  transformedNotes.push({ player: p, chest: s, shownId: id, chestId: alt2, reason: '2nd icon match' });
-                } else {
-                  let foundOther = false;
-                  for (let os = 0; os < 6; os++) {
-                    if (run.chests[os].items.includes(id) || (dn && run.chests[os].items.includes(dn))) {
-                      foundOther = true; break;
-                    }
-                  }
-                  if (foundOther) { matchedItemCount++; exactItemScore += 3; }
-                  resolved.push(id);
-                }
-              }
-              resolvedItemsByPlayer.push(resolved);
+              const aligned = alignPlayerItemsToChests(players[p].items || [], run.chests, p);
+              resolvedItemsByPlayer.push(aligned.resolved);
+              matchedItemCount += aligned.matched;
+              exactItemScore += aligned.score;
+              for (const n of aligned.notes) transformedNotes.push(n);
+              for (const chIdx of aligned.skipped) skippedNotes.push({ player: p, chest: chIdx });
             }
 
             // Prefer random modes very slightly (+1) on exact ties over fixed start, and Kingdom/Extra (+0.5) over True/Chaotic on pure-pool ties
@@ -905,6 +998,7 @@
               gemTotal: playerGems.length,
               resolvedItemsByPlayer,
               transformedNotes,
+              skippedNotes,
               run,
             });
           }

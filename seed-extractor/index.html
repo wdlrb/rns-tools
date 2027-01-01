@@ -675,7 +675,10 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     const notesHtml = (cand.transformedNotes || []).map(n => {
       const pCls = CLS_META[currentExtracted.players[n.player]?.cls]?.name || `P${n.player + 1}`;
       return `<span class="pill-tag warn" title="${esc(n.reason)}">${esc(pCls)} C${n.chest + 1}: ${esc(itemName(n.shownId))} → ${esc(itemName(n.chestId))} (${esc(n.reason)})</span>`;
-    }).join('');
+    }).join('') + (cand.itemTotal > 0 ? (cand.skippedNotes || []).map(n => {
+      const pCls = CLS_META[currentExtracted.players[n.player]?.cls]?.name || `P${n.player + 1}`;
+      return `<span class="pill-tag warn" title="No item from Chest ${n.chest + 1} in end-of-run inventory (skipped, consumed, or broken)">${esc(pCls)} skipped C${n.chest + 1}</span>`;
+    }).join('') : '');
 
     const candButtons = (currentMatch.candidates && currentMatch.candidates.length > 1)
       ? `<div class="cand-pills"><span style="font-size:12px;color:var(--faint);align-self:center">Top matches:</span>` +
@@ -965,13 +968,20 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
             </div>`;
         }).join('');
 
+        const skippedRowHtml = (cand && cand.itemTotal > 0 && st.humanSkippedSeats && st.humanSkippedSeats.length)
+          ? `<div class="coffer both-skip" style="opacity:.85" title="No kept item from this chest in the end-of-run inventory (chest skipped, consumed, or broken)">
+              <div class="coffer-item"><span class="coffer-name" style="color:var(--mute);font-style:italic">Skipped / no item kept</span></div>
+              <div class="coffer-picks">${st.humanSkippedSeats.map(p => `<span class="who-pill hum">${classIconHtml(comp[p], 15)}You: ${esc(CLS_META[comp[p]].name)}</span>`).join('')}</div>
+            </div>`
+          : '';
+
         return `
           <div class="step-card">
             <div class="step-head">
               <span class="step-title"><span class="ch-dot" style="background:${colCss}"></span>Chest ${st.chestIdx + 1} · ${colName}</span>
               <span class="step-sub">${esc(chestAreaName(st.chestIdx))} · <span class="pill-tag ${agreeClass}" style="padding:1px 7px">${st.agreed}/${st.totalSeats} right</span></span>
             </div>
-            <div class="chest-offers">${offersHtml}</div>
+            <div class="chest-offers">${offersHtml}${skippedRowHtml}</div>
           </div>`;
       } else {
         const si = st.shopIdx;
