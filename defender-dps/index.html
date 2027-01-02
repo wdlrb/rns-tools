@@ -470,7 +470,6 @@ function renderSelected() {
     '<div><b>' + perMin(r.casts.Secondary) + '</b><span>Lat Holys / min</span></div>' +
     '<div><b>' + perMin(r.casts.Primary) + '</b><span>Spear Thrusts / min</span></div>' +
     '<div><b>' + perMin(r.casts.Defensive) + '</b><span>Rolls / min</span></div>' + sixth;
-  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
   renderCompare(r);
   drawTimeline(r);
   if (ranking) renderRanking();
@@ -500,13 +499,29 @@ const WIN = 30, REFINE_TOP = 40;
 const refineRuns = o => (o.runs >= 200 ? 1000 : 600);
 const charged = label => /charged|\(x[\d.]+\)/i.test(label);
 let lastSim = null;
+const beamRunner = RNS_LOOT_UI.beam.createRunner({ E, globalName: 'RNS_DEFENDER', width: 24, maxT: 120 });
 function drawTimeline(r) {
-  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems) };
-  drawTL();
-  $('tlnote').textContent = 'One simulated fight' + (r.random ? ' (one roll; the DPS averages ' + r.runs + ')' : '') + '. Hover a block for details.';
-  $('tlkey').innerHTML = '<span>Bar length = GCD time. Diamonds = no GCD or automatic.</span><span><em style="background:none;border:2px solid #fff"></em>White outline = charged</span>' +
-    (gems.D === 'opal' ? '<span><em style="background:var(--cB)"></em>Haste 2 from the shield</span>' : '') +
-    (opt.items.length ? '<span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots); buffs from loot on the Buffs lane</span>' : '');
+  const gSnap = Object.assign({}, gems);
+  const itemsOn = opt.items.length > 0;
+  beamRunner.run(gSnap, opt, (b) => {
+    if (b && Array.isArray(b.log)) {
+      $('rot').innerHTML = RNS_LOOT_UI.beam.formatRotation(b, { slots: SLOTS, width: beamRunner.width, random: r.random, evalDps: r.dps, evalRuns: r.runs }).map(t => '<li>' + t + '</li>').join('');
+      lastSim = { sim: { log: b.log, buffs: b.buffs || [] }, g: gSnap };
+      drawTL();
+      $('tlnote').textContent = RNS_LOOT_UI.beam.timelineNote(b, { width: beamRunner.width, win: WIN, random: r.random, evalRuns: r.runs });
+    } else {
+      $('rot').innerHTML = rotationText(gSnap, r).map(t => '<li>' + t + '</li>').join('');
+      lastSim = { sim: E.simulate(gSnap, opt, r.policy, 1, true), g: gSnap };
+      drawTL();
+      $('tlnote').textContent = 'One simulated fight' + (r.random ? ' (one roll; the DPS averages ' + r.runs + ')' : '') + '. Hover a block for details.';
+    }
+    $('tlkey').innerHTML = '<span>Bar length = GCD time. Diamonds = no GCD or automatic.</span><span><em style="background:none;border:2px solid #fff"></em>White outline = charged</span>' +
+      (gSnap.D === 'opal' ? '<span><em style="background:var(--cB)"></em>Haste 2 from the shield</span>' : '') +
+      (itemsOn ? '<span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots); buffs from loot on the Buffs lane</span>' : '');
+  }, () => {
+    $('rot').innerHTML = '<li class="mute">Searching best rotation…</li>';
+    $('tlnote').textContent = 'Searching best rotation (beam width ' + beamRunner.width + ')…';
+  });
 }
 function drawTL() {
   if (!lastSim) return;

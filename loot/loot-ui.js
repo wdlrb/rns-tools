@@ -242,5 +242,287 @@
       }
     };
   }
-  root.RNS_LOOT_UI = { mount: mount };
+
+  // ---- Shared beam-search rotation runner & formatter (used by all 14 calculator pages) ----
+  function detectLoop(uses) {
+    if (!uses || !uses.length) return { loop: [], label: 'Loop' };
+    var slots = uses.map(function (u) { return u[1]; });
+    if (slots.length <= 6) return { loop: slots.slice(), label: 'Loop' };
+
+    var start = Math.min(slots.length - 4, Math.max(2, Math.floor(slots.length * 0.2)));
+    var end = Math.max(start + 4, Math.floor(slots.length * 0.88));
+    var mid = slots.slice(start, end);
+
+    var bestPeriod = null;
+    var singleCounts = [0, 0, 0, 0];
+    for (var i = 0; i < mid.length; i++) if (mid[i] >= 0 && mid[i] < 4) singleCounts[mid[i]]++;
+    var topSingleSlot = 0;
+    for (var s = 1; s < 4; s++) if (singleCounts[s] > singleCounts[topSingleSlot]) topSingleSlot = s;
+    var singleScore = singleCounts[topSingleSlot] / mid.length;
+    if (singleScore >= 0.72) {
+      bestPeriod = { loop: [topSingleSlot], score: singleScore, label: 'Loop' };
+    }
+
+    var maxLen = Math.min(12, Math.floor(mid.length / 2));
+    for (var len = 2; len <= maxLen; len++) {
+      var counts = new Map();
+      var mask = (1 << (len * 2)) - 1;
+      var code = 0;
+      for (var i2 = 0; i2 < mid.length; i2++) {
+        code = ((code << 2) | (mid[i2] & 3)) & mask;
+        if (i2 + 1 >= len) counts.set(code, (counts.get(code) || 0) + 1);
+      }
+      var topKey = -1, topCount = 0;
+      counts.forEach(function (c, k) {
+        if (c > topCount) { topCount = c; topKey = k; }
+      });
+      if (topKey < 0) continue;
+      var pat = new Array(len);
+      for (var j = len - 1; j >= 0; j--) pat[j] = (topKey >> ((len - 1 - j) * 2)) & 3;
+      var primitive = true;
+      for (var d = 1; d <= len / 2; d++) {
+        if (len % d === 0) {
+          var repeats = true;
+          for (var idx = 0; idx < len; idx++) if (pat[idx] !== pat[idx % d]) { repeats = false; break; }
+          if (repeats) { primitive = false; break; }
+        }
+      }
+      if (!primitive) continue;
+
+      var bestAlign = 0;
+      for (var off = 0; off < len; off++) {
+        var match = 0;
+        for (var i3 = 0; i3 < mid.length; i3++) if (mid[i3] === pat[(i3 + off) % len]) match++;
+        if (match > bestAlign) bestAlign = match;
+      }
+      var score = bestAlign / mid.length;
+      if (score >= 0.72 && (!bestPeriod || score > bestPeriod.score + 0.04)) {
+        bestPeriod = { loop: pat, score: score, label: 'Loop' };
+      }
+    }
+    if (bestPeriod) return { loop: bestPeriod.loop, label: bestPeriod.label };
+
+    var motifLen = Math.min(12, mid.length);
+    var midCounts = [0, 0, 0, 0];
+    for (var i4 = 0; i4 < mid.length; i4++) if (mid[i4] >= 0 && mid[i4] < 4) midCounts[mid[i4]]++;
+    var midTotal = mid.length || 1;
+    var subCounts = new Map();
+    var subLen = Math.min(4, motifLen);
+    var subMask = (1 << (subLen * 2)) - 1;
+    var subCodes = new Int32Array(Math.max(0, mid.length - subLen + 1));
+    var subCode = 0;
+    for (var i5 = 0; i5 < mid.length; i5++) {
+      subCode = ((subCode << 2) | (mid[i5] & 3)) & subMask;
+      if (i5 + 1 >= subLen) {
+        var sidx = i5 + 1 - subLen;
+        subCodes[sidx] = subCode;
+        subCounts.set(subCode, (subCounts.get(subCode) || 0) + 1);
+      }
+    }
+    var bestStart = 0, bestScore = -Infinity;
+    for (var i6 = 0; i6 <= mid.length - motifLen; i6++) {
+      var winCounts = [0, 0, 0, 0];
+      for (var j2 = 0; j2 < motifLen; j2++) {
+        var sl = mid[i6 + j2];
+        if (sl >= 0 && sl < 4) winCounts[sl]++;
+      }
+      var l1 = 0;
+      for (var s2 = 0; s2 < 4; s2++) l1 += Math.abs(winCounts[s2] / motifLen - midCounts[s2] / midTotal);
+      var motifHits = 0;
+      for (var j3 = 0; j3 <= motifLen - subLen; j3++) motifHits += subCounts.get(subCodes[i6 + j3]) || 0;
+      var sc = motifHits / Math.max(1, motifLen - subLen + 1) - l1 * 3;
+      if (sc > bestScore) { bestScore = sc; bestStart = i6; }
+    }
+    return { loop: mid.slice(bestStart, bestStart + motifLen), label: 'Core' };
+  }
+
+  function compressSlots(slots, names) {
+    if (!slots || !slots.length) return '—';
+    var parts = [];
+    for (var i = 0; i < slots.length; ) {
+      var s = slots[i], n = 1;
+      while (i + n < slots.length && slots[i + n] === s) n++;
+      var label = esc(names[s] || ('Slot ' + s));
+      parts.push(n > 1 ? label + ' ×' + n : label);
+      i += n;
+    }
+    return parts.join(' → ');
+  }
+
+  function formatRotation(res, opts) {
+    opts = opts || {};
+    var names = (opts.slots || []).map(function (s) { return typeof s === 'string' ? s : (s.ab || s.name || s.k); });
+    if (names.length < 4) names = ['Primary', 'Secondary', 'Special', 'Defensive'];
+    var uses = Array.isArray(res && res.uses) ? res.uses : [];
+    var width = opts.width || 24;
+    var dur = res && res.duration ? Math.round(res.duration) : (opts.duration || 120);
+    if (!uses.length) {
+      return ['No ability uses in the ' + dur + ' s beam search.'];
+    }
+    var opener = uses.slice(0, 12).map(function (u) { return u[1]; });
+    var det = detectLoop(uses);
+    var out = [];
+    out.push('<b>Opener:</b> ' + compressSlots(opener, names) + (uses.length > opener.length ? ' → …' : ''));
+    if (det.loop.length) {
+      out.push('<b>' + (det.label === 'Loop' ? 'Steady-state loop' : 'Core sequence') + ':</b> ' + compressSlots(det.loop, names));
+    }
+    var gainPct = res.rulesDps > 0 ? (res.dps / res.rulesDps - 1) * 100 : 0;
+    var vsRules = '';
+    if (res.rulesDps > 0) {
+      if (gainPct >= 0.05) vsRules = ' (+' + fmt(gainPct, 1) + '% vs rules ' + fmt(res.rulesDps, 1) + ')';
+      else if (gainPct <= -0.05) vsRules = ' (−' + fmt(-gainPct, 1) + '% vs rules ' + fmt(res.rulesDps, 1) + ')';
+      else vsRules = ' (matches rules)';
+    }
+    var note = '<b>Beam search</b> (width ' + width + ', ' + dur + ' s' + (opts.random ? ', procs off' : '') + '): <b>' + fmt(res.dps, 1) + '</b> DPS' + vsRules;
+    if (opts.random && opts.evalRuns) {
+      note += ' · headline averages ' + opts.evalRuns + ' runs with procs on.';
+    } else {
+      note += '.';
+    }
+    out.push(note);
+    return out;
+  }
+
+  function timelineNote(res, opts) {
+    opts = opts || {};
+    var width = opts.width || 24;
+    var dur = res && res.duration ? Math.round(res.duration) : (opts.duration || 120);
+    var win = Math.min(opts.win || 30, dur);
+    return 'Beam-searched rotation (width ' + width + ', first ' + win + ' s of ' + dur + ' s fight' +
+      (opts.random ? '; procs off' + (opts.evalRuns ? ' — headline averages ' + opts.evalRuns + ' runs' : '') : '') +
+      '). Hover a block for details.';
+  }
+
+  function createRunner(cfg) {
+    var E = cfg.E;
+    var globalName = cfg.globalName;
+    var width = cfg.width || 24;
+    var maxT = cfg.maxT || 120;
+    var engineUrl = cfg.engineUrl || (typeof location !== 'undefined' ? new URL('engine.js', location.href).href : '');
+    var cache = new Map();
+    var MAX_CACHE = 200;
+    var jobId = 0;
+    var worker = null;
+    var useWorker = typeof Worker !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && !!engineUrl && !!globalName &&
+      (typeof location === 'undefined' || location.protocol !== 'file:');
+    var inFlight = null;
+    var queued = null;
+
+    function putCache(k, v) {
+      if (cache.size >= MAX_CACHE) {
+        var first = cache.keys().next().value;
+        cache.delete(first);
+      }
+      cache.set(k, v);
+    }
+
+    function runFallback(req) {
+      setTimeout(function () {
+        if (req.id !== jobId) return;
+        var res;
+        try {
+          res = E.beam(req.gems, req.opt, width, true);
+          putCache(req.key, res);
+        } catch (err) {
+          if (req.id === jobId) req.onDone(null, req.opt, err);
+          return;
+        }
+        if (req.id === jobId) req.onDone(res, req.opt);
+      }, 0);
+    }
+
+    function ensureWorker() {
+      if (worker) return worker;
+      try {
+        var src = 'importScripts(' + JSON.stringify(engineUrl) + ');' +
+          'var E = self[' + JSON.stringify(globalName) + '];' +
+          'self.onmessage = function (ev) {' +
+          '  var d = ev.data;' +
+          '  try { self.postMessage({ id: d.id, res: E.beam(d.gems, d.opt, d.width, true) }); }' +
+          '  catch (err) { self.postMessage({ id: d.id, err: String(err && err.message || err) }); }' +
+          '};';
+        var blobUrl = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+        worker = new Worker(blobUrl);
+        URL.revokeObjectURL(blobUrl);
+        worker.onmessage = function (ev) {
+          var d = ev.data || {};
+          var req = inFlight;
+          inFlight = null;
+          if (req && d.res) putCache(req.key, d.res);
+          try {
+            if (req && req.id === jobId) {
+              req.onDone(d.res || null, req.opt, d.err || null);
+            }
+          } finally {
+            if (queued) {
+              var next = queued;
+              queued = null;
+              if (next.id === jobId) dispatchWorker(next);
+            }
+          }
+        };
+        worker.onerror = function () {
+          useWorker = false;
+          try { worker.terminate(); } catch (_) {}
+          worker = null;
+          var retry = queued || inFlight;
+          inFlight = null;
+          queued = null;
+          if (retry && retry.id === jobId) runFallback(retry);
+        };
+        return worker;
+      } catch (_) {
+        useWorker = false;
+        worker = null;
+        return null;
+      }
+    }
+
+    function dispatchWorker(req) {
+      if (inFlight) {
+        queued = req;
+        return;
+      }
+      var w = ensureWorker();
+      if (!w) {
+        runFallback(req);
+        return;
+      }
+      inFlight = req;
+      w.postMessage({ id: req.id, gems: req.gems, opt: req.opt, width: width });
+    }
+
+    return {
+      width: width,
+      maxT: maxT,
+      run: function (gems, opt, onDone, onPending) {
+        var beamOpt = Object.assign({}, opt, { T: Math.min(opt.T, maxT) });
+        if (opt.items) beamOpt.items = opt.items.slice();
+        var gCopy = Object.assign({}, gems);
+        var key = JSON.stringify([gCopy, beamOpt, width]);
+        var myId = ++jobId;
+        if (cache.has(key)) {
+          queued = null;
+          onDone(cache.get(key), beamOpt);
+          return;
+        }
+        if (onPending) onPending(beamOpt);
+        var req = { id: myId, key: key, gems: gCopy, opt: beamOpt, onDone: onDone };
+        if (useWorker) dispatchWorker(req);
+        else runFallback(req);
+      }
+    };
+  }
+
+  root.RNS_LOOT_UI = {
+    mount: mount,
+    beam: {
+      detectLoop: detectLoop,
+      compressSlots: compressSlots,
+      formatRotation: formatRotation,
+      timelineNote: timelineNote,
+      createRunner: createRunner
+    }
+  };
 })(this);
+

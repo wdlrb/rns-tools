@@ -436,7 +436,6 @@ function renderSelected() {
     '<div><b>' + perMin(r.casts.Primary) + '</b><span>Swift Cuts / min</span></div>' +
     '<div><b>' + perMin(r.casts.Secondary) + '</b><span>Knife Juggles / min</span></div>' +
     '<div><b>' + (d.procsOff ? 'off' : 'on') + '</b><span>% chance procs' + (d.procsOff ? ' (Opal Assassinate)' : '') + '</span></div>';
-  $('rot').innerHTML = rotationText(gems, r).map(t => '<li>' + t + '</li>').join('');
   renderCompare(r);
   drawTimeline(r);
   if (ranking) renderRanking();
@@ -462,18 +461,36 @@ const LANES = [
   { k: 'B', label: 'Burn', short: 'B', c: 'var(--cB)' },
   { k: 'L', label: 'Loot', short: 'Loot', c: 'var(--cL)' }
 ];
+const WIN = 24;
 let lastSim = null;
+const beamRunner = RNS_LOOT_UI.beam.createRunner({ E, globalName: 'RNS', width: 24, maxT: 120 });
 function drawTimeline(r) {
-  lastSim = { sim: E.simulate(gems, opt, r.policy, 1, true), g: Object.assign({}, gems) };
-  drawTL();
-  $('tlkey').innerHTML = '<span><em style="background:rgba(180,156,255,.28)"></em>Vanish (+30%)</span><span><em style="background:rgba(95,212,201,.3)"></em>Ghost (+60%)</span><span>Bar length = GCD time. Diamonds = instant or automatic.</span>' +
-    (opt.items.length ? '<span><em style="background:rgba(255,224,102,.3)"></em>Buffs from loot</span><span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots)</span>' : '');
+  const gSnap = Object.assign({}, gems);
+  const itemsOn = opt.items.length > 0;
+  beamRunner.run(gSnap, opt, (b) => {
+    if (b && Array.isArray(b.log)) {
+      $('rot').innerHTML = RNS_LOOT_UI.beam.formatRotation(b, { slots: SLOTS, width: beamRunner.width, random: r.random, evalDps: r.dps, evalRuns: r.runs }).map(t => '<li>' + t + '</li>').join('');
+      lastSim = { sim: { log: b.log, buffs: b.buffs || [] }, g: gSnap };
+      drawTL();
+      $('tlnote').textContent = RNS_LOOT_UI.beam.timelineNote(b, { width: beamRunner.width, win: WIN, random: r.random, evalRuns: r.runs });
+    } else {
+      $('rot').innerHTML = rotationText(gSnap, r).map(t => '<li>' + t + '</li>').join('');
+      lastSim = { sim: E.simulate(gSnap, opt, r.policy, 1, true), g: gSnap };
+      drawTL();
+      $('tlnote').textContent = 'One simulated fight. Hover a block for details.';
+    }
+    $('tlkey').innerHTML = '<span><em style="background:rgba(180,156,255,.28)"></em>Vanish (+30%)</span><span><em style="background:rgba(95,212,201,.3)"></em>Ghost (+60%)</span><span>Bar length = GCD time. Diamonds = instant or automatic.</span>' +
+      (itemsOn ? '<span><em style="background:rgba(255,224,102,.3)"></em>Buffs from loot</span><span><em style="background:var(--cL)"></em>Loot hits (diamonds) and loot debuff ticks (dots)</span>' : '');
+  }, () => {
+    $('rot').innerHTML = '<li class="mute">Searching best rotation…</li>';
+    $('tlnote').textContent = 'Searching best rotation (beam width ' + beamRunner.width + ')…';
+  });
 }
 function drawTL() {
   if (!lastSim) return;
   const svg = $('tl'), W = svg.clientWidth, H = svg.clientHeight;
   if (!W || !H) return;
-  const narrow = W < 520, win = Math.min(24, opt.T);
+  const narrow = W < 520, win = Math.min(WIN, opt.T);
   const lootOn = lastSim.sim.log.some(e => e.kind === 'L' || e.kind === 'X');
   const lanes = LANES.filter(l => (l.k !== 'B' || lastSim.g.Sp === 'ruby') && (l.k !== 'L' || lootOn));
   const L = narrow ? 34 : 112, R = 12, top = 8, bottom = 26, pad = 12;
