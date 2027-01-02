@@ -38,9 +38,21 @@ const MODEL_OPTS = {
   shop1Levels: true,
 };
 
+const MODEL_OPTS_SOLO = {
+  runs: 1,
+  earlyRuns: 1,
+  crit: true,
+  T_final: 120,
+  regenShop1: false,
+  shop1Potions: false,
+  shop1Levels: false,
+};
+
 let gemDpsCritByClass = null;
+const enginesByClass = {};
 const modelsByClass = {};
-const netsByModeClass = { normal: {}, carry: {} };
+const soloModelsByClass = {};
+const netsByModeClass = { normal: {}, carry: {}, solo: {} };
 
 function wrapAssassin(E) {
   const def = opt => ({ backstab: 1, garnetLuck: 10, ghostOnHit: false, ...opt });
@@ -92,8 +104,8 @@ async function ensureGemDps() {
   }
 }
 
-async function ensureClassEngine(cls) {
-  if (modelsByClass[cls]) return modelsByClass[cls];
+async function ensureRawEngine(cls) {
+  if (enginesByClass[cls]) return enginesByClass[cls];
   const gName = ENGINE_GLOBALS[cls];
   if (!self[gName]) {
     const res = await fetchFirstOk([
@@ -107,8 +119,16 @@ async function ensureClassEngine(cls) {
   let eng = self[gName];
   if (!eng) throw new Error(`Engine global ${gName} missing after loading ${cls}`);
   if (cls === 'assassin') eng = wrapAssassin(eng);
-  modelsByClass[cls] = M.make({ engine: eng, ...MODEL_OPTS });
-  return modelsByClass[cls];
+  enginesByClass[cls] = eng;
+  return eng;
+}
+
+async function ensureClassEngine(cls, isSolo = false) {
+  const cache = isSolo ? soloModelsByClass : modelsByClass;
+  if (cache[cls]) return cache[cls];
+  const eng = await ensureRawEngine(cls);
+  cache[cls] = M.make({ engine: eng, ...(isSolo ? MODEL_OPTS_SOLO : MODEL_OPTS) });
+  return cache[cls];
 }
 
 const _utf8Dec = new TextDecoder('utf-8');
@@ -126,21 +146,36 @@ function wrapBinaryForDecode(ab) {
 }
 
 async function ensurePolicyNet(modeKey, cls) {
-  const bucket = modeKey === 'carry' ? 'carry' : 'normal';
+  const bucket = modeKey === 'solo' ? 'solo' : (modeKey === 'carry' ? 'carry' : 'normal');
   if (netsByModeClass[bucket][cls]) return netsByModeClass[bucket][cls];
-  const res = await fetchFirstOk([
-    `./models/${bucket}/policy-4p-${cls}.bin`,
-    `../seeds/data/v4-4p/${bucket}/policy-4p-${cls}.bin`,
-  ]);
-  const ab = await res.arrayBuffer();
-  const dec = NN.decodeBinary(wrapBinaryForDecode(ab), false);
-  const net = NN.unpackFloat32(dec.meta, dec.buf);
-  const fOpts = P.featOpts(dec.meta);
-  const mode = dec.meta.mode || 'quick';
+  const urls = bucket === 'solo'
+    ? [
+        `./models/solo/policy-solo-${cls}.bin`,
+        `../seeds/data/solo/policy-solo-${cls}.bin`,
+        `../seeds/data/${cls === 'spellsword' ? 'policy-net.json' : `policy-net-${cls}.json`}`,
+      ]
+    : [
+        `./models/${bucket}/policy-4p-${cls}.bin`,
+        `../seeds/data/v4-4p/${bucket}/policy-4p-${cls}.bin`,
+      ];
+  const res = await fetchFirstOk(urls);
+  let meta, net;
+  if (res.url && /\.json(\?|$)/i.test(res.url)) {
+    meta = await res.json();
+    net = NN.fromJSON(meta);
+  } else {
+    const ab = await res.arrayBuffer();
+    const dec = NN.decodeBinary(wrapBinaryForDecode(ab), false);
+    meta = dec.meta;
+    net = NN.unpackFloat32(dec.meta, dec.buf);
+  }
+  const fOpts = P.featOpts(meta);
+  const mode = meta.mode || 'quick';
   const table = gemDpsCritByClass[cls];
-  const F = P.features(modelsByClass[cls], table, mode, fOpts);
+  const modelRef = bucket === 'solo' ? soloModelsByClass[cls] : modelsByClass[cls];
+  const F = P.features(modelRef, table, mode, fOpts);
   const V = P.policyFn(net, F);
-  const tempScale = (typeof dec.meta.tempScale === 'number' && dec.meta.tempScale > 0) ? dec.meta.tempScale : 80;
+  const tempScale = (typeof meta.tempScale === 'number' && meta.tempScale > 0) ? meta.tempScale : 80;
   V.tempScale = tempScale;
   const entry = {
     F,
@@ -231,7 +266,195 @@ function evalSoloDps(model, build, T) {
   return model.value(build, null, T, { runs: FINAL_EVAL_RUNS });
 }
 
+async function runSoloComparison(req, onProgress) {
+  const t0 = performance.now();
+  const { run, humans, startGold = 20 } = req;
+  const h = humans[0];
+  const cls = h.cls;
+
+  onProgress('Loading gem DPS tables…');
+  await ensureGemDps();
+
+  onProgress(`Loading ${cls} WASM engine…`);
+  const soloModel = await ensureClassEngine(cls, true);
+
+  onProgress(`Loading ${cls} Solo V3 policy…`);
+  const entry = await ensurePolicyNet('solo', cls);
+  const policy = P.greedyV(entry.V);
+
+  onProgress(`Simulating Solo V3 model on Seed ${run.seed}…`);
+  const EV = self.RNS_SIM.Run.events();
+  const seen = [];
+  let build = soloModel.start(startGold);
+  const chestPicks = [];
+  const shopActions = [];
+  let boss1Build = null;
+
+  for (let step = 0; step < EV.length; step++) {
+    const e = EV[step];
+    build = soloModel.arrive(build, e);
+    const content = e.kind === 'chest' ? run.chests[e.i] : run.shops[e.i];
+    seen.push({ kind: e.kind, i: e.i, content });
+    const obs = { step, events: EV, seen, build, players: 1 };
+    let choice;
+    if (step === EV.length - 1 && e.kind === 'chest') {
+      const opts = soloModel.options(build, e, content);
+      let bestOpt = opts[0], bestVal = -Infinity;
+      for (const c of opts) {
+        const v = soloModel.value(soloModel.apply(build, e, content, c), null, 120, { runs: 4 });
+        if (v > bestVal + 1e-9) { bestVal = v; bestOpt = c; }
+      }
+      choice = bestOpt;
+    } else {
+      choice = policy(obs, soloModel);
+    }
+    const prevLevels = build.levels || 0;
+    build = soloModel.apply(build, e, content, choice);
+    if (e.kind === 'chest') {
+      const oi = content.items.indexOf(choice);
+      chestPicks.push(oi >= 0 ? oi : 0);
+      if (e.i === 2) boss1Build = build;
+    } else {
+      const levelsBought = (build.levels || 0) - prevLevels;
+      shopActions.push({
+        buy: Array.isArray(choice.buy) ? choice.buy.slice() : [],
+        levels: levelsBought,
+        goldAfter: build.gold,
+      });
+    }
+  }
+
+  const finalModelBuild = soloModel.toFinal(build);
+  const modelLv = Ec.level(finalModelBuild.xp);
+  const modelGold = finalModelBuild.gold;
+  const rc = PA.areaConstraints(run.areas ? run.areas[1] : null, 1, 'lunar', 0.82);
+  const finT = 120;
+  const finReqDps = rc.finalReqDps;
+
+  onProgress('Evaluating human & solo bot final builds (16-run average)…');
+  const modelDps = evalSoloDps(soloModel, build, finT);
+  const boss1Dps = boss1Build ? soloModel.value(boss1Build, null, rc.boss1T, { runs: 4 }) : null;
+
+  const humanBuildActual = buildHumanState(soloModel, h, h.level || modelLv, false);
+  const humanBuildEqLv = buildHumanState(soloModel, h, modelLv, false);
+  const humanDpsActual = evalSoloDps(soloModel, humanBuildActual, finT);
+  const humanDpsEqLv = evalSoloDps(soloModel, humanBuildEqLv, finT);
+
+  const hTotal = Math.round(humanDpsActual);
+  const hEqTotal = Math.round(humanDpsEqLv);
+  const mTotal = Math.round(modelDps);
+
+  const humanPlayers = [{
+    seat: 0,
+    cls,
+    level: h.level || modelLv,
+    levelDetected: h.level != null,
+    maxDps: h.maxDps,
+    simDps: hTotal,
+    equalLevelSimDps: hEqTotal,
+    soloDps: hTotal,
+    auraLift: 0,
+    equalLevelAuraLift: 0,
+    gems: { ...humanBuildActual.gems },
+    items: humanBuildActual.items.slice(),
+  }];
+
+  const modelPlayers = [{
+    seat: 0,
+    cls,
+    level: modelLv,
+    gold: modelGold,
+    simDps: mTotal,
+    soloDps: mTotal,
+    auraLift: 0,
+    gems: { ...build.gems },
+    items: build.items.slice(),
+  }];
+
+  const steps = EV.map((ev, stepIdx) => {
+    if (ev.kind === 'chest') {
+      const ci = ev.i;
+      const ch = run.chests[ci];
+      const mPick = chestPicks[ci];
+      const hItems = h.items || [];
+      const offers = ch.items.map((id, oi) => ({
+        id,
+        offerIdx: oi,
+        modelSeats: mPick === oi ? [0] : [],
+        humanSeats: hItems[ci] === id ? [0] : [],
+      }));
+      const humanSkippedSeats = !hItems[ci] ? [0] : [];
+      const agreed = hItems[ci] === ch.items[mPick] ? 1 : 0;
+      return {
+        kind: 'chest',
+        stepIdx,
+        chestIdx: ci,
+        colour: R.COLOUR[ch.colour],
+        offers,
+        humanSkippedSeats,
+        agreed,
+        totalSeats: 1,
+      };
+    } else {
+      const si = ev.i;
+      const sh = run.shops[si];
+      const act = shopActions[si];
+      return {
+        kind: 'shop',
+        stepIdx,
+        shopIdx: si,
+        potions: sh.potions,
+        gems: sh.gems,
+        actions: [{
+          seat: 0,
+          cls,
+          buy: act.buy,
+          levels: act.levels,
+          goldAfter: act.goldAfter,
+        }],
+      };
+    }
+  });
+
+  return {
+    seed: run.seed,
+    mode: 'solo',
+    isSolo: true,
+    regenShop1: false,
+    startGold,
+    uptime: 0.82,
+    bossPreset: 'kingdom',
+    finalReqDps: Math.round(finReqDps),
+    elapsedMs: Math.round(performance.now() - t0),
+    humans: {
+      partyDps: hTotal,
+      equalLevelPartyDps: hEqTotal,
+      clear0: hTotal >= finReqDps,
+      maxDpsSum: h.maxDps || 0,
+      players: humanPlayers,
+    },
+    model: {
+      partyDps: mTotal,
+      effPartyDps: mTotal,
+      clear0: mTotal >= finReqDps,
+      boss1Dps: boss1Dps != null ? Math.round(boss1Dps) : null,
+      boss1Clear0: boss1Dps != null ? boss1Dps >= rc.boss1ReqDps : null,
+      players: modelPlayers,
+    },
+    delta: {
+      partyDps: mTotal - hTotal,
+      partyPct: hTotal > 0 ? +(((mTotal / hTotal) - 1) * 100).toFixed(1) : 0,
+      equalLevelPartyDps: mTotal - hEqTotal,
+      equalLevelPartyPct: hEqTotal > 0 ? +(((mTotal / hEqTotal) - 1) * 100).toFixed(1) : 0,
+    },
+    steps,
+  };
+}
+
 async function runComparison(req, onProgress) {
+  if (req && Array.isArray(req.humans) && req.humans.length === 1) {
+    return runSoloComparison(req, onProgress);
+  }
   const t0 = performance.now();
   const { run, humans, mode = 'normal', startGold = 20 } = req;
   const comp = humans.map(h => h.cls);
@@ -244,7 +467,7 @@ async function runComparison(req, onProgress) {
   for (let i = 0; i < uniqueClasses.length; i++) {
     const cls = uniqueClasses[i];
     onProgress(`Loading ${cls} WASM engine (${i + 1}/${uniqueClasses.length})…`);
-    await ensureClassEngine(cls);
+    await ensureClassEngine(cls, false);
   }
   for (let i = 0; i < uniqueClasses.length; i++) {
     const cls = uniqueClasses[i];
@@ -469,6 +692,8 @@ async function runComparison(req, onProgress) {
   return {
     seed: run.seed,
     mode,
+    isSolo: false,
+    regenShop1: true,
     startGold,
     uptime,
     bossPreset,

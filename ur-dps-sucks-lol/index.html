@@ -228,6 +228,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
           <button type="button" data-mode="carry" aria-pressed="false">4P Carry (Coord)</button>
           <button type="button" data-mode="carry-pub" aria-pressed="false">4P Carry (Pub)</button>
         </div>
+        <span id="soloModeBadge" class="pill-tag ok hide" style="padding:5px 11px;font-size:12.5px" title="1P runs automatically use the trained Solo V3 Crit-EV policy models">Solo V3 Model</span>
         <div class="seg" id="goldSeg" role="group" aria-label="Starting Gold">
           <button type="button" data-gold="20" aria-pressed="true">20g Random</button>
           <button type="button" data-gold="10" aria-pressed="false">10g Chosen</button>
@@ -321,7 +322,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     </section>
 
     <footer>
-      Seed snitch: <code>rnssp 0.2.4</code> WebAssembly across Random Kingdom, Random Extra, True Random, Chaotic Random, and all 8 Chosen Starts · Bots: trained 4P V4 neural policies + Rust/WASM Crit-EV engines running locally in your browser · Item text &amp; icons: rns.miraheze.org
+      Seed snitch: <code>rnssp 0.2.4</code> WebAssembly across Random Kingdom, Random Extra, True Random, Chaotic Random, and all 8 Chosen Starts · Bots: trained Solo V3 &amp; 4P V4 neural policies + Rust/WASM Crit-EV engines running locally in your browser · Item text &amp; icons: rns.miraheze.org
     </footer>
   </div>
 </main>
@@ -474,7 +475,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
   function ensureWorker() {
     if (simWorker) return simWorker;
-    simWorker = new Worker('./sim-worker.js?v=3');
+    simWorker = new Worker('./sim-worker.js?v=4');
     return simWorker;
   }
 
@@ -663,9 +664,15 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     const cand = activeCandidate();
     if (!cand) return;
     const run = cand.run;
-    const modeLabel = currentMode === 'normal'
-      ? '4P Normal V4 (Lunar 82%)'
-      : (currentMode === 'carry-pub' ? '4P Carry V4 Pub (Lunar 75%)' : '4P Carry V4 Coord (Lunar 75%)');
+    const isSolo = !!((currentSim && currentSim.isSolo) || (currentExtracted && currentExtracted.players && currentExtracted.players.length === 1));
+    $('modeSeg').classList.toggle('hide', isSolo);
+    $('soloModeBadge').classList.toggle('hide', !isSolo);
+
+    const modeLabel = isSolo
+      ? 'Solo V3 (Crit-EV)'
+      : (currentMode === 'normal'
+          ? '4P Normal V4 (Lunar 82%)'
+          : (currentMode === 'carry-pub' ? '4P Carry V4 Pub (Lunar 75%)' : '4P Carry V4 Coord (Lunar 75%)'));
 
     const areaTotal = cand.areaTotal || 5;
     const itemBadgeClass = cand.itemTotal > 0 && cand.itemMatches === cand.itemTotal ? 'ok' : (cand.itemMatches >= cand.itemTotal - 2 ? 'warn' : 'neg');
@@ -720,28 +727,36 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       const agreedPicks = s.steps.filter(st => st.kind === 'chest').reduce((sum, st) => sum + st.agreed, 0);
       const totalPicks = s.steps.filter(st => st.kind === 'chest').reduce((sum, st) => sum + st.totalSeats, 0);
 
-      // Dynamic roast verdict based on how badly the bots gapped the squad
+      // Dynamic roast verdict based on how badly the bots gapped the run
       let verdict = '', verdictSub = '', verdictCls = '';
       if (dDps <= 0) {
-        verdict = 'Wait… you actually beat the bots?! Okay fine, ur dps is kinda clean.';
-        verdictSub = `You out-damaged the trained bots by ${fmt(-dDps)} DPS (${(-dPct).toFixed(1)}%). Respect.`;
+        verdict = isSolo
+          ? 'Wait… you actually beat the solo bot?! Okay fine, ur dps is kinda clean.'
+          : 'Wait… you actually beat the bots?! Okay fine, ur dps is kinda clean.';
+        verdictSub = `You out-damaged the trained ${isSolo ? 'solo bot' : 'bots'} by ${fmt(-dDps)} DPS (${(-dPct).toFixed(1)}%). Respect.`;
         verdictCls = 'clean';
       } else if (dPct >= 100) {
-        verdict = 'Generational loot crime. The bots more than DOUBLED your party DPS on the exact same chests.';
+        verdict = isSolo
+          ? 'Generational loot crime. The solo bot more than DOUBLED your DPS on the exact same chests.'
+          : 'Generational loot crime. The bots more than DOUBLED your party DPS on the exact same chests.';
         verdictSub = `+${fmt(dDps)} DPS left sitting on the floor — you can't even blame RNG for this one.`;
       } else if (dPct >= 60) {
-        verdict = 'Certified skill issue. The bots nearly doubled your squad on the exact same seed.';
-        verdictSub = `Same chests, same shops, +${dPct}% more DPS. Check who sold below.`;
+        verdict = isSolo
+          ? 'Certified skill issue. The solo bot nearly doubled your DPS on the exact same seed.'
+          : 'Certified skill issue. The bots nearly doubled your squad on the exact same seed.';
+        verdictSub = `Same chests, same shops, +${dPct}% more DPS. Check the picks below.`;
       } else if (dPct >= 30) {
-        verdict = 'Yeah, ur dps sucks lol. The bots cooked your whole lobby on the same loot.';
+        verdict = isSolo
+          ? 'Yeah, ur dps sucks lol. The solo bot cooked you on the same loot.'
+          : 'Yeah, ur dps sucks lol. The bots cooked your whole lobby on the same loot.';
         verdictSub = `Left ${fmt(dDps)} DPS (+${dPct}%) on the table in draft & shop picks.`;
       } else if (dPct >= 12) {
         verdict = 'Not awful, still got bot-gapped though.';
-        verdictSub = `Bots squeezed out an extra +${fmt(dDps)} DPS (+${dPct}%) from the same seed.`;
+        verdictSub = `${isSolo ? 'Solo bot' : 'Bots'} squeezed out an extra +${fmt(dDps)} DPS (+${dPct}%) from the same seed.`;
         verdictCls = 'mid';
       } else {
         verdict = 'Actually pretty close — only a minor skill issue.';
-        verdictSub = `Bots only beat you by +${fmt(dDps)} DPS (+${dPct}%). Honestly not embarrassing.`;
+        verdictSub = `${isSolo ? 'Solo bot' : 'Bots'} only beat you by +${fmt(dDps)} DPS (+${dPct}%). Honestly not embarrassing.`;
         verdictCls = 'mid';
       }
       if (cand.itemTotal > 0) {
@@ -749,17 +764,20 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       }
 
       const squadLabel = cand.itemTotal > 0
-        ? `Your Squad (Simulated · ${useEq ? 'Same Levels' : 'Screenshot Levels'})`
+        ? (isSolo
+            ? `You (Simulated · ${useEq ? 'Same Level' : 'Screenshot Level'})`
+            : `Your Squad (Simulated · ${useEq ? 'Same Levels' : 'Screenshot Levels'})`)
         : `Baseline (Manual Seed · ${useEq ? 'Same Levels' : 'Lv 45 / No Gems'})`;
+      const maxDpsLabel = isSolo ? 'In-game max DPS' : 'In-game max DPS sum';
       scoreHtml = `
         <div class="scoreboard">
           <div class="metric-card">
             <span class="metric-lab">${squadLabel}</span>
             <div class="metric-val">${fmt(hDps)} <span style="font-size:14px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></div>
-            <span class="metric-sub">${s.humans.maxDpsSum > 0 ? `In-game max DPS sum: <b>${fmt(s.humans.maxDpsSum)}</b> · ` : ''}Enrage bar: ${fmt(s.finalReqDps)}</span>
+            <span class="metric-sub">${s.humans.maxDpsSum > 0 ? `${maxDpsLabel}: <b>${fmt(s.humans.maxDpsSum)}</b> · ` : ''}Enrage bar: ${fmt(s.finalReqDps)}</span>
           </div>
           <div class="metric-card hl">
-            <span class="metric-lab">What the Bots Cooked · ${esc(modeLabel)}</span>
+            <span class="metric-lab">What the ${isSolo ? 'Solo Bot' : 'Bots'} Cooked · ${esc(modeLabel)}</span>
             <div class="metric-val">${fmt(s.model.partyDps)} <span style="font-size:14px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></div>
             <span class="metric-sub">${s.model.boss1Dps ? `Area 1 Boss: <b>${fmt(s.model.boss1Dps)}</b> · ` : ''}Cooked in ${(s.elapsedMs / 1000).toFixed(2)}s</span>
           </div>
@@ -769,9 +787,9 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
             <span class="metric-sub">${useEq ? 'Pure draft &amp; shop diff (zero level excuses)' : `No-level-excuses diff: ${s.delta.equalLevelPartyDps >= 0 ? '+' : ''}${fmt(s.delta.equalLevelPartyDps)} (${s.delta.equalLevelPartyPct >= 0 ? '+' : ''}${s.delta.equalLevelPartyPct}%)`}</span>
           </div>
           <div class="metric-card">
-            <span class="metric-lab">Times You Agreed With a Bot</span>
+            <span class="metric-lab">Times You Agreed With ${isSolo ? 'the Bot' : 'a Bot'}</span>
             <div class="metric-val">${agreedPicks} / ${totalPicks}</div>
-            <span class="metric-sub">${agreedPicks === 0 ? 'Not a single chest pick in common lol' : (agreedPicks <= 4 ? 'Barely on speaking terms with optimal loot' : 'Exact same player-to-item picks across 6 chests')}</span>
+            <span class="metric-sub">${agreedPicks === 0 ? 'Not a single chest pick in common lol' : (agreedPicks === totalPicks ? 'Exact same picks across all 6 chests' : (agreedPicks <= (isSolo ? 2 : 4) ? 'Barely on speaking terms with optimal loot' : 'Decent overlap across the 6 chests'))}</span>
           </div>
         </div>`;
     }
@@ -909,7 +927,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
             </div>
             <div class="side-meta">
               <span>Lv ${useEq ? mp.level : hp.level}${hp.maxDps != null ? ` · max <b>${fmt(hp.maxDps)}</b>` : ''}</span>
-              <span>aura ${(useEq ? (hp.equalLevelAuraLift ?? hp.auraLift) : hp.auraLift) >= 0 ? '+' : ''}${fmt(useEq ? (hp.equalLevelAuraLift ?? hp.auraLift) : hp.auraLift)}</span>
+              ${s.isSolo ? '' : `<span>aura ${(useEq ? (hp.equalLevelAuraLift ?? hp.auraLift) : hp.auraLift) >= 0 ? '+' : ''}${fmt(useEq ? (hp.equalLevelAuraLift ?? hp.auraLift) : hp.auraLift)}</span>`}
             </div>
             <div class="gems-row">${hGems}</div>
             <div class="items-row">${hItems || '<span style="font-size:12px;color:var(--faint)">Empty pockets</span>'}</div>
@@ -917,12 +935,12 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
           <div class="side-block model-side">
             <div class="side-top">
-              <span class="side-tag">Bot</span>
+              <span class="side-tag">${s.isSolo ? 'Solo Bot' : 'Bot'}</span>
               <span class="side-dps">${fmt(mDps)} <span style="font-size:12px;color:var(--mute);font-family:Karla,sans-serif">DPS</span></span>
             </div>
             <div class="side-meta">
               <span>Lv ${mp.level} · ${mp.gold}g left</span>
-              <span>aura ${mp.auraLift >= 0 ? '+' : ''}${fmt(mp.auraLift)}</span>
+              ${s.isSolo ? '' : `<span>aura ${mp.auraLift >= 0 ? '+' : ''}${fmt(mp.auraLift)}</span>`}
             </div>
             <div class="gems-row">${mGems}</div>
             <div class="items-row">${mItems}</div>
@@ -1009,7 +1027,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
         const potChips = st.potions.map(p =>
           `<span class="stock-chip">${esc(POTION_NAMES[p.id] || '#' + p.id)} <b>${p.price}g</b></span>`
         ).join('');
-        const autoRegen = si === 0 ? `<span class="stock-chip" style="border-color:#2e5c4a;color:var(--pos)">Auto Regen −8g</span>` : '';
+        const autoRegen = (si === 0 && s.regenShop1 !== false) ? `<span class="stock-chip" style="border-color:#2e5c4a;color:var(--pos)">Auto Regen −8g</span>` : '';
 
         const buysHtml = st.actions.map(act => {
           const chips = [];
@@ -1036,7 +1054,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
           <div class="step-card">
             <div class="step-head">
               <span class="step-title">Shop ${si + 1}</span>
-              <span class="step-sub">${esc(shopAreaName(si))} · What the bots bought</span>
+              <span class="step-sub">${esc(shopAreaName(si))} · What the ${s.isSolo ? 'solo bot' : 'bots'} bought</span>
             </div>
             <div class="shop-stock">${gemChips}${potChips}${autoRegen}</div>
             <div class="shop-buys">${buysHtml}</div>
