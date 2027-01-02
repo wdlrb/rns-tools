@@ -759,8 +759,9 @@
         const gems = {};
         if (state.gemTemplates && state.gemTemplates.length) {
           const GSZ = state.gemTemplates[0].sz;
-          const gemDxs = [-120, -24, 72, 168];
-          const bsz = 38;
+          const gemDxs = [-120, -25, 70, 165];
+          const gemY = 392.5;
+          const bsz = 36.5;
           const srcRgba = fullData.data;
           const cropRgb = new Float32Array(GSZ * GSZ * 3);
 
@@ -802,46 +803,65 @@
             }
           };
 
-          for (let mi = 0; mi < 4; mi++) {
+          const evalGemAt = (gx, gy, sw, sh) => {
+            sampleAreaGem(gx, gy, sw, sh);
             let bestSc = -1e9, bestCol = 'none', bestNcc = -1, bestL1 = 999;
-            const sw = bsz * panel.sx, sh = bsz * panel.sy;
-            for (const ody of [-4, -2, 0, 2, 4]) {
-              for (const odx of [-4, -2, 0, 2, 4]) {
-                const gx = panel.originX + (cx + gemDxs[mi] + odx) * panel.sx;
-                const gy = panel.originY + (370 + 24 + ody) * panel.sy;
-                sampleAreaGem(gx, gy, sw, sh);
-                for (let ti = 0; ti < state.gemTemplates.length; ti++) {
-                  const gt = state.gemTemplates[ti];
-                  const fg = gt.fgIdx;
-                  const nFg = fg.length;
-                  const nCh = nFg * 3;
-                  let sum = 0;
-                  for (let k = 0; k < nFg; k++) {
-                    const q = fg[k] * 3;
-                    sum += cropRgb[q] + cropRgb[q + 1] + cropRgb[q + 2];
-                  }
-                  const mean = sum / nCh;
-                  let dv = 0, nc = 0, l1Sum = 0;
-                  const tr = gt.rgb, tv = gt.vec;
-                  for (let k = 0, cIdx = 0; k < nFg; k++) {
-                    const q = fg[k] * 3;
-                    const r = cropRgb[q], g = cropRgb[q + 1], b = cropRgb[q + 2];
-                    const ar = r - mean, ag = g - mean, ab = b - mean;
-                    dv += ar * tv[cIdx] + ag * tv[cIdx + 1] + ab * tv[cIdx + 2];
-                    nc += ar * ar + ag * ag + ab * ab;
-                    l1Sum += Math.abs(r - tr[cIdx]) + Math.abs(g - tr[cIdx + 1]) + Math.abs(b - tr[cIdx + 2]);
-                    cIdx += 3;
-                  }
-                  const ncc = nc > 1e-9 ? dv / Math.sqrt(nc) : -1;
-                  const l1 = l1Sum / nCh;
-                  const sc = ncc - l1 / 85;
-                  if (sc > bestSc) {
-                    bestSc = sc; bestCol = gt.col; bestNcc = ncc; bestL1 = l1;
-                  }
-                }
+            for (let ti = 0; ti < state.gemTemplates.length; ti++) {
+              const gt = state.gemTemplates[ti];
+              const fg = gt.fgIdx;
+              const nFg = fg.length;
+              const nCh = nFg * 3;
+              let sum = 0;
+              for (let k = 0; k < nFg; k++) {
+                const q = fg[k] * 3;
+                sum += cropRgb[q] + cropRgb[q + 1] + cropRgb[q + 2];
+              }
+              const mean = sum / nCh;
+              let dv = 0, nc = 0, l1Sum = 0;
+              const tr = gt.rgb, tv = gt.vec;
+              for (let k = 0, cIdx = 0; k < nFg; k++) {
+                const q = fg[k] * 3;
+                const r = cropRgb[q], g = cropRgb[q + 1], b = cropRgb[q + 2];
+                const ar = r - mean, ag = g - mean, ab = b - mean;
+                dv += ar * tv[cIdx] + ag * tv[cIdx + 1] + ab * tv[cIdx + 2];
+                nc += ar * ar + ag * ag + ab * ab;
+                l1Sum += Math.abs(r - tr[cIdx]) + Math.abs(g - tr[cIdx + 1]) + Math.abs(b - tr[cIdx + 2]);
+                cIdx += 3;
+              }
+              const ncc = nc > 1e-9 ? dv / Math.sqrt(nc) : -1;
+              const l1 = l1Sum / nCh;
+              const sc = ncc - l1 / 85;
+              if (sc > bestSc) {
+                bestSc = sc; bestCol = gt.col; bestNcc = ncc; bestL1 = l1;
               }
             }
-            gems[GEM_SLOTS[mi]] = (bestSc > -0.35 && bestL1 < 66 && bestNcc > 0.35) ? bestCol : 'none';
+            return { sc: bestSc, col: bestCol, ncc: bestNcc, l1: bestL1 };
+          };
+
+          for (let mi = 0; mi < 4; mi++) {
+            let best = { sc: -1e9, col: 'none', ncc: -1, l1: 999 };
+            let bestOdx = 0, bestOdy = 0;
+            const sw = bsz * panel.sx, sh = bsz * panel.sy;
+            // Pass 1: coarse 2px grid covering ±6px horizontally (absorbs ±4px card-center snap) and ±4px vertically
+            for (const ody of [-4, -2, 0, 2, 4]) {
+              for (const odx of [-6, -4, -2, 0, 2, 4, 6]) {
+                const gx = panel.originX + (cx + gemDxs[mi] + odx) * panel.sx;
+                const gy = panel.originY + (gemY + ody) * panel.sy;
+                const r = evalGemAt(gx, gy, sw, sh);
+                if (r.sc > best.sc) { best = r; bestOdx = odx; bestOdy = ody; }
+              }
+            }
+            // Pass 2: fine ±1px refinement around the coarse winner so narrow badges (Emerald/Opal) lock to the exact pixel
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const gx = panel.originX + (cx + gemDxs[mi] + bestOdx + dx) * panel.sx;
+                const gy = panel.originY + (gemY + bestOdy + dy) * panel.sy;
+                const r = evalGemAt(gx, gy, sw, sh);
+                if (r.sc > best.sc) best = r;
+              }
+            }
+            gems[GEM_SLOTS[mi]] = (best.sc > -0.20 && best.l1 < 62 && best.ncc > 0.40) ? best.col : 'none';
           }
         } else {
           for (let mi = 0; mi < 4; mi++) {
