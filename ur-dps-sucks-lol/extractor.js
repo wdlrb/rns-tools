@@ -276,27 +276,53 @@
           }
         }
 
-        // Build item templates from ../loot/icons.png using window.RNS_ITEM_TEXT numeric ID order
+        // Build item templates from ../loot/icons.png using exact area-averaged downsampling
+        // (avoids Canvas2D bilinear aliasing on thin-outline items like necklaces and wands).
         const itemText = root.RNS_ITEM_TEXT;
         if (!itemText) throw new Error('RNS_ITEM_TEXT must be loaded before extractor.init()');
         const itemIds = Object.keys(itemText).map(Number).sort((a, b) => a - b);
-        const iCanvas = makeCanvas(ITEM_SZ, ITEM_SZ);
-        const iCtx = iCanvas.getContext('2d', { willReadFrequently: true });
+        const iAtlasC = makeCanvas(iconsImg.width, iconsImg.height);
+        const iAtlasCtx = iAtlasC.getContext('2d', { willReadFrequently: true });
+        iAtlasCtx.drawImage(iconsImg, 0, 0);
+        const iAtlas = iAtlasCtx.getImageData(0, 0, iconsImg.width, iconsImg.height).data;
+        const iAtlasW = iconsImg.width;
         const itemTemplates = [];
         for (let i = 0; i < itemIds.length; i++) {
           const id = itemIds[i];
-          const col = i % ICON_COLS;
-          const row = Math.floor(i / ICON_COLS);
-          iCtx.fillStyle = 'rgb(7, 8, 11)';
-          iCtx.fillRect(0, 0, ITEM_SZ, ITEM_SZ);
-          iCtx.drawImage(iconsImg, col * ICON_CELL, row * ICON_CELL, ICON_CELL, ICON_CELL, 0, 0, ITEM_SZ, ITEM_SZ);
-          const d = iCtx.getImageData(0, 0, ITEM_SZ, ITEM_SZ).data;
+          const ox = (i % ICON_COLS) * ICON_CELL;
+          const oy = Math.floor(i / ICON_COLS) * ICON_CELL;
           const rgb = new Uint8Array(ITEM_SZ * ITEM_SZ * 3);
           const rgbF = new Float32Array(ITEM_SZ * ITEM_SZ * 3);
-          for (let p = 0, q = 0; p < d.length; p += 4) {
-            rgb[q] = d[p]; rgbF[q] = d[p]; q++;
-            rgb[q] = d[p + 1]; rgbF[q] = d[p + 1]; q++;
-            rgb[q] = d[p + 2]; rgbF[q] = d[p + 2]; q++;
+          for (let dy = 0; dy < ITEM_SZ; dy++) {
+            const fy0 = (dy * ICON_CELL) / ITEM_SZ, fy1 = ((dy + 1) * ICON_CELL) / ITEM_SZ;
+            const yS = Math.floor(fy0), yE = Math.min(ICON_CELL - 1, Math.ceil(fy1) - 1);
+            for (let dx = 0; dx < ITEM_SZ; dx++) {
+              const fx0 = (dx * ICON_CELL) / ITEM_SZ, fx1 = ((dx + 1) * ICON_CELL) / ITEM_SZ;
+              const xS = Math.floor(fx0), xE = Math.min(ICON_CELL - 1, Math.ceil(fx1) - 1);
+              let sR = 0, sG = 0, sB = 0, sW = 0;
+              for (let sy = yS; sy <= yE; sy++) {
+                const wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy);
+                if (wy <= 0) continue;
+                const rowOff = (oy + sy) * iAtlasW;
+                for (let sx = xS; sx <= xE; sx++) {
+                  const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx);
+                  if (wx <= 0) continue;
+                  const wt = wx * wy;
+                  const off = (rowOff + ox + sx) * 4;
+                  const af = iAtlas[off + 3] / 255;
+                  sR += (iAtlas[off] * af + 7 * (1 - af)) * wt;
+                  sG += (iAtlas[off + 1] * af + 8 * (1 - af)) * wt;
+                  sB += (iAtlas[off + 2] * af + 11 * (1 - af)) * wt;
+                  sW += wt;
+                }
+              }
+              const inv = sW > 0 ? 1 / sW : 0;
+              const q = (dy * ITEM_SZ + dx) * 3;
+              const r = sR * inv, g = sG * inv, b = sB * inv;
+              rgb[q] = Math.round(r); rgbF[q] = r;
+              rgb[q + 1] = Math.round(g); rgbF[q + 1] = g;
+              rgb[q + 2] = Math.round(b); rgbF[q + 2] = b;
+            }
           }
           itemTemplates.push({ id, rgb, vec: normalizeZeroMeanUnit(rgbF) });
         }
@@ -321,11 +347,11 @@
       const d = imgData.data;
       const isWhite = (x, y) => {
         const i = (y * w + x) * 4;
-        return d[i] > 220 && d[i + 1] > 220 && d[i + 2] > 220;
+        return d[i] > 210 && d[i + 1] > 210 && d[i + 2] > 210;
       };
 
       const hLines = [];
-      for (let y = Math.floor(h * 0.02); y < Math.floor(h * 0.96); y++) {
+      for (let y = 0; y < h; y++) {
         let count = 0;
         for (let x = 0; x < w; x += 2) if (isWhite(x, y)) count++;
         if (count > w * 0.25) hLines.push(y);
@@ -333,7 +359,7 @@
       const vLines = [];
       for (let x = 0; x < w; x++) {
         let count = 0;
-        for (let y = Math.floor(h * 0.05); y < Math.floor(h * 0.92); y += 2) if (isWhite(x, y)) count++;
+        for (let y = 0; y < h; y += 2) if (isWhite(x, y)) count++;
         if (count > h * 0.22) vLines.push(x);
       }
 
@@ -348,18 +374,19 @@
       const hc = cluster(hLines, 4);
       const vc = cluster(vLines, 4);
 
+      // 1. Primary: all 4 white Victory panel borders (including tightly cropped shots right on the edge)
       let best = null;
       for (let i = 0; i < hc.length; i++) {
         for (let j = i + 1; j < hc.length; j++) {
           const ph = hc[j] - hc[i];
-          if (ph < h * 0.45 || ph > h * 0.90) continue;
+          if (ph < h * 0.35 || ph > h) continue;
           for (let a = 0; a < vc.length; a++) {
             for (let b = a + 1; b < vc.length; b++) {
               const pw = vc[b] - vc[a];
-              if (pw < w * 0.60) continue;
+              if (pw < w * 0.50) continue;
               const aspect = pw / ph;
               const err = Math.abs(aspect - (1780 / 780));
-              if (err < 0.12 && (!best || err < best.err)) {
+              if (err < 0.14 && (!best || err < best.err)) {
                 best = { x0: vc[a], y0: hc[i], x1: vc[b], y1: hc[j], err };
               }
             }
@@ -378,6 +405,54 @@
           detectedByBorder: true,
         };
       }
+
+      // 2. Fallback for asymmetric crops that cut off 1 outer border: match top border + header divider (dy = 140)
+      //    paired with left/right vertical border(s) or full width.
+      if (hc.length >= 2 && vc.length >= 1) {
+        let bestHalf = null;
+        for (let i = 0; i < hc.length; i++) {
+          for (let j = i + 1; j < hc.length; j++) {
+            const dy = hc[j] - hc[i];
+            const sy = dy / 140;
+            const estPh = 780 * sy;
+            if (estPh < h * 0.45 || estPh > h * 1.45) continue;
+            // Prefer matching a pair of vertical borders whose width matches 1780 * sy
+            if (vc.length >= 2) {
+              for (let a = 0; a < vc.length; a++) {
+                for (let b = a + 1; b < vc.length; b++) {
+                  const pw = vc[b] - vc[a];
+                  const sx = pw / 1780;
+                  const err = Math.abs(sx - sy) / Math.max(sx, sy);
+                  if (err < 0.08 && (!bestHalf || err < bestHalf.err)) {
+                    bestHalf = { x0: vc[a], y0: hc[i], x1: vc[b], y1: hc[i] + 780 * sy, sx, sy, err };
+                  }
+                }
+              }
+            }
+            // Or single left/right border with square aspect sx = sy
+            if (!bestHalf) {
+              const sx = sy;
+              const leftV = vc[0] < w * 0.25 ? vc[0] : null;
+              const rightV = vc[vc.length - 1] > w * 0.75 ? vc[vc.length - 1] : null;
+              if (leftV != null || rightV != null) {
+                const x0 = leftV != null ? leftV : rightV - 1780 * sx;
+                const x1 = x0 + 1780 * sx;
+                bestHalf = { x0, y0: hc[i], x1, y1: hc[i] + 780 * sy, sx, sy, err: 0.09 };
+              }
+            }
+          }
+        }
+        if (bestHalf) {
+          return {
+            x0: bestHalf.x0, y0: bestHalf.y0, x1: bestHalf.x1, y1: bestHalf.y1,
+            sx: bestHalf.sx, sy: bestHalf.sy,
+            originX: bestHalf.x0 - 70 * bestHalf.sx,
+            originY: bestHalf.y0 - 100 * bestHalf.sy,
+            detectedByBorder: true,
+          };
+        }
+      }
+
       const sx = w / 1920, sy = h / 1080;
       return {
         x0: 70 * sx, y0: 100 * sy, x1: 1850 * sx, y1: 880 * sy,
@@ -805,43 +880,92 @@
         const items = [];
         const rowYs = [505, 585];
         const colDxs = [-100, 0, 100];
-        for (let ri = 0; ri < 2; ri++) {
-          for (let ci = 0; ci < 3; ci++) {
-            const ix0 = panel.originX + (cx + colDxs[ci] - 40) * panel.sx;
-            const iy0 = panel.originY + (rowYs[ri] - 40) * panel.sy;
-            iCtx.drawImage(src, ix0, iy0, 80 * panel.sx, 80 * panel.sy, 0, 0, ITEM_SZ, ITEM_SZ);
-            const d = iCtx.getImageData(0, 0, ITEM_SZ, ITEM_SZ).data;
-            const rgb = new Uint8Array(ITEM_SZ * ITEM_SZ * 3);
-            const rgbF = new Float32Array(ITEM_SZ * ITEM_SZ * 3);
-            let fgPx = 0;
-            for (let p = 0, q = 0; p < d.length; p += 4) {
-              const r = d[p], g = d[p + 1], b = d[p + 2];
-              rgb[q] = r; rgbF[q] = r; q++;
-              rgb[q] = g; rgbF[q] = g; q++;
-              rgb[q] = b; rgbF[q] = b; q++;
+        const itemSrcData = fullData.data;
+        const sampleItemArea = (ix0, iy0, isw, ish, rgb, rgbF) => {
+          let fgPx = 0;
+          for (let dy = 0; dy < ITEM_SZ; dy++) {
+            const fy0 = iy0 + (dy * ish) / ITEM_SZ;
+            const fy1 = iy0 + ((dy + 1) * ish) / ITEM_SZ;
+            const yS = Math.max(0, Math.floor(fy0));
+            const yE = Math.min(h - 1, Math.ceil(fy1) - 1);
+            for (let dx = 0; dx < ITEM_SZ; dx++) {
+              const fx0 = ix0 + (dx * isw) / ITEM_SZ;
+              const fx1 = ix0 + ((dx + 1) * isw) / ITEM_SZ;
+              const xS = Math.max(0, Math.floor(fx0));
+              const xE = Math.min(w - 1, Math.ceil(fx1) - 1);
+              let sR = 0, sG = 0, sB = 0, sW = 0;
+              for (let sy = yS; sy <= yE; sy++) {
+                const wy = Math.min(fy1, sy + 1) - Math.max(fy0, sy);
+                if (wy <= 0) continue;
+                const rowOff = sy * w;
+                for (let sx = xS; sx <= xE; sx++) {
+                  const wx = Math.min(fx1, sx + 1) - Math.max(fx0, sx);
+                  if (wx <= 0) continue;
+                  const wt = wx * wy;
+                  const off = (rowOff + sx) * 4;
+                  sR += itemSrcData[off] * wt;
+                  sG += itemSrcData[off + 1] * wt;
+                  sB += itemSrcData[off + 2] * wt;
+                  sW += wt;
+                }
+              }
+              const inv = sW > 0 ? 1 / sW : 0;
+              const r = sR * inv, g = sG * inv, b = sB * inv;
+              const q = (dy * ITEM_SZ + dx) * 3;
+              rgb[q] = Math.round(r); rgbF[q] = r;
+              rgb[q + 1] = Math.round(g); rgbF[q + 1] = g;
+              rgb[q + 2] = Math.round(b); rgbF[q + 2] = b;
               if (Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB) > 48) fgPx++;
             }
+          }
+          return fgPx;
+        };
+
+        const rgb = new Uint8Array(ITEM_SZ * ITEM_SZ * 3);
+        const rgbF = new Float32Array(ITEM_SZ * ITEM_SZ * 3);
+        for (let ri = 0; ri < 2; ri++) {
+          for (let ci = 0; ci < 3; ci++) {
+            const baseIx0 = panel.originX + (cx + colDxs[ci] - 40) * panel.sx;
+            const baseIy0 = panel.originY + (rowYs[ri] - 40) * panel.sy;
+            const isw = 80 * panel.sx, ish = 80 * panel.sy;
+            const fgPx = sampleItemArea(baseIx0, baseIy0, isw, ish, rgb, rgbF);
             if (fgPx < 18) {
               items.push({ id: null, empty: true, score: 0, top3: [] });
               continue;
             }
             const cvec = normalizeZeroMeanUnit(rgbF);
-            let top = [
-              { id: 0, score: -1e9, l1: 999, ncc: -1 },
-              { id: 0, score: -1e9, l1: 999, ncc: -1 },
-              { id: 0, score: -1e9, l1: 999, ncc: -1 },
-            ];
+            // Pass 1: rank all 280 templates at center to shortlist top 10 candidates
+            const prelim = [];
             for (let ti = 0; ti < state.itemTemplates.length; ti++) {
               const tmpl = state.itemTemplates[ti];
               const ncc = dot(cvec, tmpl.vec);
               const l1 = l1Dist(rgb, tmpl.rgb);
-              const sc = ncc - l1 / 85;
-              if (sc > top[2].score) {
-                top[2] = { id: tmpl.id, score: sc, l1, ncc };
-                if (top[2].score > top[1].score) { const t = top[1]; top[1] = top[2]; top[2] = t; }
-                if (top[1].score > top[0].score) { const t = top[0]; top[0] = top[1]; top[1] = t; }
+              prelim.push({ ti, id: tmpl.id, score: ncc - l1 / 85, l1, ncc });
+            }
+            prelim.sort((a, b) => b.score - a.score);
+            const cands = prelim.slice(0, 10);
+
+            // Pass 2: fine ±2px alignment sweep on shortlisted candidates (handles 1-2px panel/card rounding)
+            for (const ody of [-2, 0, 2]) {
+              for (const odx of [-2, 0, 2]) {
+                if (odx === 0 && ody === 0) continue;
+                sampleItemArea(baseIx0 + odx * panel.sx, baseIy0 + ody * panel.sy, isw, ish, rgb, rgbF);
+                const sv = normalizeZeroMeanUnit(rgbF);
+                for (let k = 0; k < cands.length; k++) {
+                  const tmpl = state.itemTemplates[cands[k].ti];
+                  const ncc = dot(sv, tmpl.vec);
+                  const l1 = l1Dist(rgb, tmpl.rgb);
+                  const sc = ncc - l1 / 85;
+                  if (sc > cands[k].score) {
+                    cands[k].score = sc;
+                    cands[k].l1 = l1;
+                    cands[k].ncc = ncc;
+                  }
+                }
               }
             }
+            cands.sort((a, b) => b.score - a.score);
+            const top = cands.slice(0, 3);
             items.push({
               id: top[0].id,
               empty: false,

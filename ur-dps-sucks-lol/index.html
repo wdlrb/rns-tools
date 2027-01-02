@@ -330,7 +330,7 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
 
 <script src="../loot/item-text.js"></script>
 <script src="./rnssp-wasm.js"></script>
-<script src="./extractor.js?v=4"></script>
+<script src="./extractor.js?v=5"></script>
 <script>
 (() => {
   'use strict';
@@ -672,7 +672,10 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
     const areaBadgeClass = cand.areaMatches === areaTotal ? 'ok' : (cand.areaMatches >= areaTotal - 1 ? 'warn' : 'neg');
     const gemBadgeClass = cand.gemInvalid === 0 ? 'ok' : 'warn';
 
-    const notesHtml = (cand.transformedNotes || []).map(n => {
+    const partialNote = (cand.itemTotal >= 4 && cand.itemMatches <= cand.itemTotal - 2)
+      ? `<span class="pill-tag warn" title="Seed matching assumes all 20 item sets are unlocked (1.1+); missing item-set unlocks or modded loot shifts every chest's RNG.">Partial seed match (save may be missing item-set unlocks)</span>`
+      : '';
+    const notesHtml = partialNote + (cand.transformedNotes || []).map(n => {
       const pCls = CLS_META[currentExtracted.players[n.player]?.cls]?.name || `P${n.player + 1}`;
       return `<span class="pill-tag warn" title="${esc(n.reason)}">${esc(pCls)} C${n.chest + 1}: ${esc(itemName(n.shownId))} → ${esc(itemName(n.chestId))} (${esc(n.reason)})</span>`;
     }).join('') + (cand.itemTotal > 0 ? (cand.skippedNotes || []).map(n => {
@@ -680,7 +683,18 @@ footer{color:var(--faint);font-size:13px;padding-top:12px;border-top:1px solid v
       return `<span class="pill-tag warn" title="No item from Chest ${n.chest + 1} in end-of-run inventory (skipped, consumed, or broken)">${esc(pCls)} skipped C${n.chest + 1}</span>`;
     }).join('') : '');
 
-    const candButtons = (currentMatch.candidates && currentMatch.candidates.length > 1)
+    const topCand = currentMatch.candidates && currentMatch.candidates[0];
+    const hasCompetingSeed = !!(topCand && currentMatch.candidates.some((c, idx) =>
+      idx > 0 && c.itemKey !== topCand.itemKey && c.totalScore >= topCand.totalScore - 2
+    ));
+    const hasDiscrepancy = !!(topCand && (
+      (topCand.itemTotal > 0 && topCand.itemMatches < topCand.itemTotal) ||
+      topCand.areaMatches < (topCand.areaTotal || 5) ||
+      topCand.gemInvalid > 0 ||
+      hasCompetingSeed ||
+      currentCandidateIdx !== 0
+    ));
+    const candButtons = (hasDiscrepancy && currentMatch.candidates && currentMatch.candidates.length > 1)
       ? `<div class="cand-pills"><span style="font-size:12px;color:var(--faint);align-self:center">Top matches:</span>` +
         currentMatch.candidates.slice(0, 6).map((c, idx) => {
           const rStr = `${c.modeLabel} · ${c.itemMatches}/${c.itemTotal} items · ${c.areaMatches}/${c.areaTotal || 5} zones`;
