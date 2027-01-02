@@ -464,7 +464,7 @@ function rotationText(g, r) {
   if (tch.trig && p.trig) out.push('An ability goes first when its "when you use it" loot is ready.');
   if (tch.noRepeat && p.noRepeat) out.push('No ability is used twice in a row (Dark Wings).');
   if (tch.dnever && p.dnever) out.push('Smokestep is never used, so loot that ends on it lasts.');
-  if (tch.sFirst && p.sFirst) out.push('Lat Fire goes before no-GCD abilities when open, so the next no-GCD use unbars it (Unsacred Pendant / Dark Wings).');
+  if (tch.sFirst && p.sFirst) out.push('Lat Fire goes before no-GCD abilities when open.');
   return out;
 }
 function renderSelected() {

@@ -169,7 +169,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <ul class="rules mute">
       <li>GCD builder priority: Primary first, Secondary first (Opal 0.6 s battery, Sapphire 110×2, Garnet Charges), or Garnet Secondary only while Doublesmash needs a Charge.</li>
       <li>Doublesmash spending: pool (Opal 4-cast cooldown reset streak, Ruby 5-stock burst, Garnet+Garnet D Rabbitluck prep, Garnet S Charge prep), spend at 3+ (Ruby) or when a cooldown is running (Opal), spend immediately, or skip.</li>
-      <li>Wheel Swing timing: weave right after any GCD, weave only after long GCDs (&ge; 0.84 s remaining, avoiding overcapping 5/5 Special stock), cast immediately, or never cast (for 0-damage Secondary or loot that ends on Defensive). Opal Wheel Swing also chooses between splitting its 2 stocks across two GCDs or bursting both back-to-back.</li>
+      <li>Wheel Swing timing: weave right after any GCD, weave only after long GCDs (&ge; 1.15 s remaining, avoiding overcapping 5/5 Special stock), cast immediately, or never cast (for 0-damage Secondary or loot that ends on Defensive). Opal Wheel Swing also chooses between splitting its 2 stocks across two GCDs or bursting both back-to-back.</li>
       <li>Ruby Rabbitsmash Burn upkeep (refresh when Burn expires, fill with Secondary/Special while Burn is active, or wait briefly) and Ruby Step &amp; Swing Berserk timing (refresh on expiry, cast on cooldown, or skip).</li>
     </ul>
   </details>
@@ -405,7 +405,7 @@ function rotationText(g, r) {
   else if (g.D === 'garnet') out.push(p.dsync === 'long' && tch.dsync ? 'Hold Garnet Wheel Swing until Special stock is ready, then pop Rabbitluck.' : 'Cast Garnet Wheel Swing off-GCD on cooldown for Rabbitluck.');
   else {
     const opalNote = g.D === 'opal' && tch.opalD ? (p.opalD === 'split' ? ' (split 2 stocks across separate GCDs)' : ' (burst both stocks back-to-back)') : '';
-    if (p.dsync === 'long') out.push('Weave Wheel Swing after long GCDs (≥ 0.84 s left, avoiding 5/5 Special overcap)' + opalNote + '.');
+    if (p.dsync === 'long') out.push('Weave Wheel Swing after long GCDs (≥ 1.15 s left, avoiding 5/5 Special overcap)' + opalNote + '.');
     else if (p.dsync === 'weave') out.push('Weave Wheel Swing right after a GCD cast to overlap its 1.5 s GCD run' + opalNote + '.');
     else out.push('Cast Wheel Swing immediately when ready' + opalNote + '.');
   }
